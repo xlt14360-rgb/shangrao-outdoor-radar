@@ -283,21 +283,28 @@
       els.endDateInput.max = maxD;
       applyDatePreset("3days");
     } else {
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = formatLocalDate(new Date());
       els.startDateInput.value = todayStr;
       els.endDateInput.value = todayStr;
     }
   }
 
+  function formatLocalDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
   function applyDatePreset(preset) {
     const sampleDays = (state.spots.find((s) => s.weather_days && s.weather_days.length) || {}).weather_days || [];
-    const baseStr = sampleDays.length ? sampleDays[0].date : new Date().toISOString().slice(0, 10);
+    const baseStr = sampleDays.length ? sampleDays[0].date : formatLocalDate(new Date());
     const maxStr = sampleDays.length ? sampleDays[sampleDays.length - 1].date : baseStr;
 
     const addDays = (dateStr, n) => {
       const d = new Date(dateStr + "T00:00:00");
       d.setDate(d.getDate() + n);
-      const res = d.toISOString().slice(0, 10);
+      const res = formatLocalDate(d);
       return res > maxStr ? maxStr : res;
     };
 
