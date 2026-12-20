@@ -47,6 +47,7 @@
     amapRoadNetLayer: null,
     amapMarkers: [],
     amapOverlays: [],
+    amapLastClusterZoomKey: null,
     mapLayer: "spots", // 'all' | 'spots' | 'trails'
     mapPhenom: "all", // 'all' | 'cloud' | 'snow' | 'sunny' | 'free'
     mapSelected: null, // { type, id }
@@ -1555,6 +1556,7 @@
       (a, b) => (b.meta.priority || 0) - (a.meta.priority || 0)
     );
     sorted.forEach(({ marker, el, meta }) => {
+      if (meta.isCluster) return;
       if (!allowLabels) {
         el.classList.remove("show-label");
         return;
@@ -1577,6 +1579,27 @@
     });
   }
 
+  function getDefaultAmapView() {
+    const isMobile = window.innerWidth < 640;
+    return isMobile
+      ? { zoom: 3.2, center: [104.5, 35.8] }
+      : { zoom: 4.5, center: [104.2, 35.8] };
+  }
+
+  function getAmapClusterRadius(zoom) {
+    const isMobile = window.innerWidth < 640;
+    if (zoom >= 8.2) return 0; // 放大到市级以下不再聚合
+    if (isMobile) {
+      if (zoom < 4.4) return 52;
+      if (zoom < 5.8) return 44;
+      if (zoom < 7.0) return 36;
+      return 28;
+    }
+    if (zoom < 4.8) return 42;
+    if (zoom < 6.2) return 32;
+    return 24;
+  }
+
   function clearAmapLayers() {
     if (!state.amap) return;
     if (state.amapMarkers.length) {
@@ -1589,11 +1612,21 @@
     }
   }
 
+  function hexToRgba(hex, alpha) {
+    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || "");
+    if (!m) return `rgba(21,128,61,${alpha})`;
+    return `rgba(${parseInt(m[1], 16)},${parseInt(m[2], 16)},${parseInt(m[3], 16)},${alpha})`;
+  }
+
   function renderAmapLayers() {
     if (!state.amap || !window.AMap || state.activeTab !== "map") return;
     clearAmapLayers();
 
     const AMap = window.AMap;
+    const zoom = state.amap.getZoom();
+    const isMobile = window.innerWidth < 640;
+    state.amapLastClusterZoomKey = Math.round(zoom * 2);
+
     const orig = state.userPrefs.origin;
     const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
     if (hasOrigin) {
@@ -1628,59 +1661,182 @@
 
     const items = getMapItems();
     const orderRank = { mid: 0, sunny: 1, snow: 2, cloud: 3, warn: 4 };
-    items.sort((a, b) => {
-      const va = classifyMapVisual(a);
-      const vb = classifyMapVisual(b);
-      if (orderRank[va.key] !== orderRank[vb.key]) return orderRank[va.key] - orderRank[vb.key];
-      return a.eval.beautyScore - b.eval.beautyScore;
-    });
-
+    const entries = [];
     items.forEach((it) => {
       const d = it.data;
       if (typeof d.lat !== "number" || typeof d.lon !== "number") return;
       const pos = wgs84ToGcj02(d.lat, d.lon);
       const vis = classifyMapVisual(it);
-      const isSel = state.mapSelected && state.mapSelected.type === it.type && state.mapSelected.id === d.id;
-      const label = shortPinLabel(d.name);
+      const isSel = !!(state.mapSelected && state.mapSelected.type === it.type && state.mapSelected.id === d.id);
       const priority =
         (vis.key === "cloud" ? 300 : vis.key === "snow" ? 220 : vis.key === "warn" ? 200 : vis.key === "sunny" ? 120 : 40) +
         it.eval.beautyScore +
         (isSel ? 500 : 0);
+      const pxObj = state.amap.lngLatToContainer(pos);
+      const sx = pxObj && typeof pxObj.getX === "function" ? pxObj.getX() : null;
+      const sy = pxObj && typeof pxObj.getY === "function" ? pxObj.getY() : null;
+      entries.push({ it, d, pos, vis, isSel, priority, sx, sy });
+    });
 
-      const el = document.createElement("div");
-      el.className = `qcz-amap-pin${isSel ? " is-selected" : ""}`;
-      el.style.opacity = isSel ? "1" : String(vis.opacity);
-      el.innerHTML = `
-        ${vis.key === "cloud" || isSel ? `<span class="qcz-amap-halo" style="color:${vis.color}"></span>` : ""}
-        <span class="qcz-amap-dot" style="background:${vis.color}">
-          <svg viewBox="-7 -7 14 14" aria-hidden="true">${renderPinGlyph(it.kind)}</svg>
-        </span>
-        <span class="qcz-amap-label">${escapeHtml(label)}</span>`;
+    // 高优先级先入桶（云海/雪景/选中点优先保留独立位置）
+    entries.sort((a, b) => b.priority - a.priority);
 
-      const marker = new AMap.Marker({
-        position: pos,
-        content: el,
-        anchor: "center",
-        zIndex: isSel ? 300 : 100 + orderRank[vis.key] * 20,
+    const clusterRadius = getAmapClusterRadius(zoom);
+    const canCluster = clusterRadius > 0 && entries.every((e) => e.sx !== null && e.sy !== null);
+    const clusters = [];
+    if (canCluster) {
+      entries.forEach((entry) => {
+        if (entry.isSel) {
+          clusters.push({ members: [entry], sx: entry.sx, sy: entry.sy, pinned: true });
+          return;
+        }
+        let bestCluster = null;
+        let bestDist = clusterRadius;
+        for (const c of clusters) {
+          if (c.pinned) continue;
+          const dist = Math.hypot(entry.sx - c.sx, entry.sy - c.sy);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestCluster = c;
+          }
+        }
+        if (bestCluster) {
+          const n = bestCluster.members.length;
+          bestCluster.members.push(entry);
+          bestCluster.sx = (bestCluster.sx * n + entry.sx) / (n + 1);
+          bestCluster.sy = (bestCluster.sy * n + entry.sy) / (n + 1);
+        } else {
+          clusters.push({ members: [entry], sx: entry.sx, sy: entry.sy, pinned: false });
+        }
       });
+    } else {
+      entries.forEach((entry) => clusters.push({ members: [entry], sx: entry.sx, sy: entry.sy, pinned: false }));
+    }
 
-      marker.on("mouseover", (ev) => {
-        if (!els.mapTooltip || !ev.pixel) return;
-        els.mapTooltip.textContent = `${shortSpotTitle(d.name)} · ${it.eval.beautyScore}分${it.eval.bestDayObj ? " · " + it.eval.bestDayObj.icon : ""}`;
-        els.mapTooltip.style.left = `${ev.pixel.x}px`;
-        els.mapTooltip.style.top = `${ev.pixel.y - 10}px`;
-        els.mapTooltip.hidden = false;
-      });
-      marker.on("mouseout", () => {
-        if (els.mapTooltip) els.mapTooltip.hidden = true;
-      });
-      marker.on("click", () => {
-        if (els.mapTooltip) els.mapTooltip.hidden = true;
-        state.mapSelected = { type: it.type, id: d.id };
-        renderAmapLayers();
-      });
+    const compactSingle = isMobile && zoom < 5.6;
 
-      state.amapMarkers.push({ marker, el, meta: { priority, label } });
+    clusters.forEach((cluster) => {
+      if (cluster.members.length === 1) {
+        const { it, d, pos, vis, isSel, priority } = cluster.members[0];
+        const label = shortPinLabel(d.name);
+        const el = document.createElement("div");
+        el.className = `qcz-amap-pin${isSel ? " is-selected" : ""}${compactSingle && !isSel ? " is-compact" : ""}`;
+        el.style.opacity = isSel ? "1" : String(vis.opacity);
+        el.innerHTML = `
+          ${vis.key === "cloud" || isSel ? `<span class="qcz-amap-halo" style="color:${vis.color}"></span>` : ""}
+          <span class="qcz-amap-dot" style="background:${vis.color}">
+            <svg viewBox="-7 -7 14 14" aria-hidden="true">${renderPinGlyph(it.kind)}</svg>
+          </span>
+          <span class="qcz-amap-label">${escapeHtml(label)}</span>`;
+
+        const marker = new AMap.Marker({
+          position: pos,
+          content: el,
+          anchor: "center",
+          zIndex: isSel ? 300 : 100 + orderRank[vis.key] * 20,
+        });
+
+        marker.on("mouseover", (ev) => {
+          if (!els.mapTooltip || !ev.pixel) return;
+          els.mapTooltip.textContent = `${shortSpotTitle(d.name)} · ${it.eval.beautyScore}分${it.eval.bestDayObj ? " · " + it.eval.bestDayObj.icon : ""}`;
+          els.mapTooltip.style.left = `${ev.pixel.x}px`;
+          els.mapTooltip.style.top = `${ev.pixel.y - 10}px`;
+          els.mapTooltip.hidden = false;
+        });
+        marker.on("mouseout", () => {
+          if (els.mapTooltip) els.mapTooltip.hidden = true;
+        });
+        marker.on("click", () => {
+          if (els.mapTooltip) els.mapTooltip.hidden = true;
+          state.mapSelected = { type: it.type, id: d.id };
+          renderAmapLayers();
+        });
+
+        state.amapMarkers.push({ marker, el, meta: { priority, label, isCluster: false } });
+      } else {
+        // 渲染天气色聚合气泡（数字=该区域景点数，颜色=该区域最强气象看点）
+        const count = cluster.members.length;
+        let avgLng = 0;
+        let avgLat = 0;
+        let minLng = Infinity;
+        let maxLng = -Infinity;
+        let minLat = Infinity;
+        let maxLat = -Infinity;
+        let hasCloud = false;
+        let hasSnow = false;
+        let hasSunny = false;
+        let allWarn = true;
+        let maxScore = 0;
+
+        cluster.members.forEach((m) => {
+          const [lng, lat] = m.pos;
+          avgLng += lng;
+          avgLat += lat;
+          if (lng < minLng) minLng = lng;
+          if (lng > maxLng) maxLng = lng;
+          if (lat < minLat) minLat = lat;
+          if (lat > maxLat) maxLat = lat;
+          if (m.vis.key === "cloud") hasCloud = true;
+          if (m.vis.key === "snow") hasSnow = true;
+          if (m.vis.key === "sunny") hasSunny = true;
+          if (m.vis.key !== "warn") allWarn = false;
+          if (m.it.eval.beautyScore > maxScore) maxScore = m.it.eval.beautyScore;
+        });
+        avgLng /= count;
+        avgLat /= count;
+
+        const color = hasCloud
+          ? "#d97706"
+          : hasSnow
+          ? "#0284c7"
+          : hasSunny
+          ? "#15803d"
+          : allWarn
+          ? "#c94034"
+          : "#64748b";
+        const size = count >= 20 ? (isMobile ? 36 : 40) : count >= 10 ? (isMobile ? 32 : 35) : isMobile ? 28 : 31;
+        const ringColor = hexToRgba(color, 0.28);
+
+        const el = document.createElement("div");
+        el.className = "qcz-amap-cluster";
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.background = color;
+        el.style.boxShadow = `0 0 0 5px ${ringColor}, 0 3px 10px rgba(15, 23, 20, 0.26)`;
+        el.textContent = String(count);
+
+        const marker = new AMap.Marker({
+          position: [avgLng, avgLat],
+          content: el,
+          anchor: "center",
+          zIndex: hasCloud ? 240 : hasSnow ? 220 : 180,
+        });
+
+        marker.on("mouseover", (ev) => {
+          if (!els.mapTooltip || !ev.pixel) return;
+          const tag = hasCloud ? " · 含云海" : hasSnow ? " · 含雪景" : "";
+          els.mapTooltip.textContent = `此区域 ${count} 处 · 最高 ${maxScore}分${tag}（点击展开）`;
+          els.mapTooltip.style.left = `${ev.pixel.x}px`;
+          els.mapTooltip.style.top = `${ev.pixel.y - 12}px`;
+          els.mapTooltip.hidden = false;
+        });
+        marker.on("mouseout", () => {
+          if (els.mapTooltip) els.mapTooltip.hidden = true;
+        });
+        marker.on("click", () => {
+          if (els.mapTooltip) els.mapTooltip.hidden = true;
+          const spanLng = maxLng - minLng;
+          const spanLat = maxLat - minLat;
+          if (spanLng < 0.04 && spanLat < 0.04) {
+            state.amap.setZoomAndCenter(Math.min(12, Math.max(state.amap.getZoom() + 2.2, 9)), [avgLng, avgLat]);
+          } else {
+            const bounds = new AMap.Bounds([minLng, minLat], [maxLng, maxLat]);
+            state.amap.setBounds(bounds, false, [64, 54, 72, 54]);
+          }
+        });
+
+        state.amapMarkers.push({ marker, el, meta: { priority: 0, label: "", isCluster: true } });
+      }
     });
 
     if (state.amapMarkers.length) {
@@ -1743,16 +1899,24 @@
       if (els.amapStyleToggle) els.amapStyleToggle.hidden = false;
       els.mapStage?.classList.add("is-amap");
 
+      const initView = getDefaultAmapView();
       state.amap = new AMap.Map(els.amapContainer, {
         viewMode: "2D",
-        zoom: 4.5,
+        zoom: initView.zoom,
         zooms: [3, 18],
-        center: [104.2, 35.8],
+        center: initView.center,
         mapStyle: "amap://styles/normal",
         resizeEnable: true,
         showBuildingBlock: false,
       });
-      state.amap.on("zoomend", updateAmapLabels);
+      state.amap.on("zoomend", () => {
+        const key = Math.round(state.amap.getZoom() * 2);
+        if (key !== state.amapLastClusterZoomKey) {
+          renderAmapLayers();
+        } else {
+          updateAmapLabels();
+        }
+      });
       state.amap.on("moveend", updateAmapLabels);
       state.amap.on("click", () => {
         if (state.mapSelected) {
@@ -3044,7 +3208,8 @@
     });
     els.mapZoomReset?.addEventListener("click", () => {
       if (state.mapEngine === "amap" && state.amap) {
-        state.amap.setZoomAndCenter(4.5, [104.2, 35.8]);
+        const v = getDefaultAmapView();
+        state.amap.setZoomAndCenter(v.zoom, v.center);
         return;
       }
       state.mapView = { scale: 1, tx: 0, ty: 0 };
