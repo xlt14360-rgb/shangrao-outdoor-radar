@@ -20,7 +20,7 @@ def format_markdown_report(
     origin_city: str = "上饶",
 ) -> str:
     today = dt.date.today().strftime("%Y-%m-%d")
-    lines = [f"## 晴山志 · 户外风光与优惠速递 ({today})", ""]
+    lines = [f"## 晴川志 · 户外风光与优惠速递 ({today})", ""]
 
     if top_spots:
         lines.append(f"### ✨ 近期高颜值+好天气推荐（从 {origin_city} 出发参考）")
@@ -174,7 +174,7 @@ def notify_all(
         return {"sent": False, "reason": "no_new_deals", "channels": {}}
 
     dashboard_url = os.getenv("DASHBOARD_URL", "").strip()
-    title = f"晴山志：推荐 {len(top_spots)} 处绝美天气目的地 + {len(selected_deals)} 条新优惠"
+    title = f"晴川志：推荐 {len(top_spots)} 处绝美天气目的地 + {len(selected_deals)} 条新优惠"
     body = format_markdown_report(selected_deals, top_spots=top_spots, dashboard_url=dashboard_url, origin_city=origin_city)
 
     if dry_run:

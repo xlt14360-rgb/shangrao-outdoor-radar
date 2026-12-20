@@ -49,7 +49,7 @@ python3 run.py --dry-run
      - （可选）名称填 `DASHBOARD_URL`，值填你刚才的 GitHub Pages 网址。
      - （可选）如果你有 DeepSeek / 硅基流动 / 智谱等免费或廉价 API Key，填上 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`，过滤和总结会更精准；**不填也能用内置规则引擎稳定运行**。
 4. **立即手动试跑一次**：
-   - 打开仓库顶部 `Actions` -> 左侧选 `Shangrao Outdoor Deals Radar` -> 点右上角 `Run workflow`。
+   - 打开仓库顶部 `Actions` -> 左侧选 `Qingchuanzhi Outdoor Radar` -> 点右上角 `Run workflow`。
    - 之后每周二、四、六晚上 8 点会自动跑一次，只推送**新发现**的优惠，不刷屏。
 
 ---

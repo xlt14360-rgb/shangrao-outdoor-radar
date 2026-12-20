@@ -9,7 +9,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional
 
 
-USER_AGENT = "ChinaOutdoorRadar/2.0 (https://github.com/xlt14360-rgb/shangrao-outdoor-radar)"
+USER_AGENT = "Qingchuanzhi/2.0 (https://qingchuanzhi.pages.dev)"
 
 
 def _fetch_json(url: str, timeout: int = 10) -> Optional[Dict[str, Any]]:

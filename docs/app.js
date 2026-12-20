@@ -48,6 +48,9 @@
 
   const els = {
     headerMeta: document.getElementById("headerMeta"),
+    migrationBanner: document.getElementById("migrationBanner"),
+    copyNewUrlBtn: document.getElementById("copyNewUrlBtn"),
+    closeMigrationBtn: document.getElementById("closeMigrationBtn"),
     tabBtns: document.querySelectorAll(".seg-btn"),
     tabSpotsCount: document.getElementById("tabSpotsCount"),
     tabTrailsCount: document.getElementById("tabTrailsCount"),
@@ -550,7 +553,7 @@
       `- 旅行偏好：${travelStyle}`,
       `- 目的地顺序（可按交通最优调整）：${names}`,
       "",
-      "### 各目的地实时数据（由晴山志整理）",
+      "### 各目的地实时数据（由晴川志整理）",
     ];
 
     spotList.forEach((s, idx) => {
@@ -1245,7 +1248,7 @@
     return [
       `请作为资深领队，帮我制定「${t.name}」的徒步执行方案与安全检查表。`,
       "",
-      "### 路线与实时气象信息（由晴山志整理）",
+      "### 路线与实时气象信息（由晴川志整理）",
       `- 出发地：${originText} ｜ 计划窗口：${startD} ~ ${endD}`,
       `- 轨迹概览：${t.route}`,
       `- 强度数据：全长 ${t.trail_km}km ｜ 累计爬升 ${t.elevation_gain}m ｜ 最高海拔 ${t.elevation_max}m ｜ 建议耗时 ${t.duration} ｜ 难度：${t.difficulty} ｜ 门票：${t.free_trail ? "0元野线/基本免费" : "需景区门票"}`,
@@ -2485,7 +2488,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `outdoor-radar-backup-${formatLocalDate(new Date())}.json`;
+      a.download = `qingchuanzhi-backup-${formatLocalDate(new Date())}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("已导出收藏与备注备份");
@@ -2686,7 +2689,34 @@
     }
   }
 
+  const NEW_SITE_URL = "https://qingchuanzhi.pages.dev";
+  const OLD_SITE_HOSTS = new Set(["xlt14360-rgb.github.io"]);
+  const MIGRATION_DISMISS_KEY = "qcz_migration_dismissed";
+
+  function initMigrationNotice() {
+    if (!els.migrationBanner) return;
+    if (!OLD_SITE_HOSTS.has(window.location.hostname)) return;
+    try {
+      if (sessionStorage.getItem(MIGRATION_DISMISS_KEY) === "1") return;
+    } catch (_) {}
+
+    els.migrationBanner.hidden = false;
+
+    els.copyNewUrlBtn?.addEventListener("click", async () => {
+      const ok = await copyToClipboard(NEW_SITE_URL);
+      showToast(ok ? `已复制新网址：${NEW_SITE_URL}` : `复制失败，请手动复制：${NEW_SITE_URL}`);
+    });
+
+    els.closeMigrationBtn?.addEventListener("click", () => {
+      els.migrationBanner.hidden = true;
+      try {
+        sessionStorage.setItem(MIGRATION_DISMISS_KEY, "1");
+      } catch (_) {}
+    });
+  }
+
   async function init() {
+    initMigrationNotice();
     bindEvents();
     await detectLocalMode();
     await loadData();

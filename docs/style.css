@@ -1682,6 +1682,112 @@ button, input, select {
   margin-left: 4px;
 }
 
+/* 旧域名迁移公告条（仅在 github.io 旧址展示） */
+.migration-banner[hidden] {
+  display: none;
+}
+
+.migration-banner {
+  background: linear-gradient(90deg, #e8f3ee 0%, #f3f7f4 100%);
+  border-bottom: 1px solid #cfe0d7;
+}
+
+.migration-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.migration-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 420px;
+  min-width: 0;
+  font-size: 13px;
+  color: #1f3329;
+  line-height: 1.5;
+}
+
+.migration-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.migration-text a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.migration-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.migration-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #bfd3c8;
+  background: #ffffff;
+  color: #1f3329;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.migration-btn:hover {
+  background: #f5faf7;
+  border-color: var(--accent);
+}
+
+.migration-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.migration-btn.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.migration-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #54685d;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.migration-close:hover {
+  background: rgba(29, 91, 66, 0.1);
+  color: #1a1f1c;
+}
+
 /* 响应式 */
 @media (max-width: 1024px) {
   .cards-grid {
@@ -1694,6 +1800,9 @@ button, input, select {
   .topbar-inner {
     padding: 10px 16px;
     flex-wrap: wrap;
+  }
+  .migration-inner {
+    padding: 10px 16px;
   }
   .topbar-center {
     order: 3;
