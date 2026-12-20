@@ -48,6 +48,9 @@
     amapMarkers: [],
     amapOverlays: [],
     amapLastModeKey: null,
+    amapRenderedBounds: null,
+    amapRenderTimer: null,
+    amapNeedsResize: true,
     myLiveLocation: null, // { lat, lon, ts }
     mapLayer: "spots", // 'all' | 'spots' | 'trails'
     mapPhenom: "all", // 'all' | 'cloud' | 'snow' | 'sunny' | 'free'
@@ -1611,9 +1614,33 @@
   }
 
   function getAmapZoomModeKey(zoom) {
-    // zoom >= 7.6 切到全量细节图标模式；以下使用「方案 A：代表微胶囊 + 微缩柔光小点」
-    if (zoom >= 7.6) return `detail:${Math.round(zoom * 2)}`;
-    return `rep:${Math.round(zoom * 2)}`;
+    // 3 档离散层级（避免缩放过程中频繁销毁重建全部标记引发卡顿）
+    if (zoom < 5.4) return "rep-national";
+    if (zoom < 7.6) return "rep-region";
+    return "detail";
+  }
+
+  function getAmapPaddedBounds(padFactor = 0.35) {
+    const b = state.amap?.getBounds?.();
+    if (!b || typeof b.getSouthWest !== "function" || typeof b.getNorthEast !== "function") return null;
+    const sw = b.getSouthWest();
+    const ne = b.getNorthEast();
+    const dLng = (ne.lng - sw.lng) * padFactor;
+    const dLat = (ne.lat - sw.lat) * padFactor;
+    return {
+      minLng: sw.lng - dLng,
+      maxLng: ne.lng + dLng,
+      minLat: sw.lat - dLat,
+      maxLat: ne.lat + dLat,
+    };
+  }
+
+  function scheduleAmapRender(delayMs = 80) {
+    if (state.amapRenderTimer) clearTimeout(state.amapRenderTimer);
+    state.amapRenderTimer = setTimeout(() => {
+      state.amapRenderTimer = null;
+      renderAmapLayers();
+    }, delayMs);
   }
 
   function renderAmapLayers() {
@@ -1623,8 +1650,10 @@
     const AMap = window.AMap;
     const zoom = state.amap.getZoom();
     const isMobile = window.innerWidth < 640;
-    const isRepMode = zoom < 7.6;
-    state.amapLastModeKey = getAmapZoomModeKey(zoom);
+    const modeKey = getAmapZoomModeKey(zoom);
+    const isRepMode = modeKey !== "detail";
+    state.amapLastModeKey = modeKey;
+    state.amapRenderedBounds = isRepMode ? null : getAmapPaddedBounds(0.35);
 
     const orig = state.userPrefs.origin;
     const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
@@ -1673,36 +1702,47 @@
       state.amapOverlays.push(liveMarker);
     }
 
-    if (state.amapOverlays.length) {
-      state.amap.add(state.amapOverlays);
-    }
-
     const items = getMapItems();
     const orderRank = { mid: 0, sunny: 1, snow: 2, cloud: 3, warn: 4 };
     const entries = [];
+    const boundsBox = state.amapRenderedBounds;
+
     items.forEach((it) => {
       const d = it.data;
       if (typeof d.lat !== "number" || typeof d.lon !== "number") return;
-      const pos = wgs84ToGcj02(d.lat, d.lon);
-      const vis = classifyMapVisual(it);
+      const pos = d._gcj || (d._gcj = wgs84ToGcj02(d.lat, d.lon));
       const isSel = !!(state.mapSelected && state.mapSelected.type === it.type && state.mapSelected.id === d.id);
+      // 放大到市级以下时只创建视野范围（含外扩缓冲）内的节点，将 DOM 节点从 200+ 降到 ~20 个
+      if (!isRepMode && boundsBox && !isSel) {
+        if (pos[0] < boundsBox.minLng || pos[0] > boundsBox.maxLng || pos[1] < boundsBox.minLat || pos[1] > boundsBox.maxLat) {
+          return;
+        }
+      }
+      const vis = classifyMapVisual(it);
       const label = shortPinLabel(d.name);
       const priority =
         (vis.key === "cloud" ? 300 : vis.key === "snow" ? 220 : vis.key === "warn" ? 200 : vis.key === "sunny" ? 120 : 40) +
         it.eval.beautyScore +
         (isSel ? 500 : 0);
-      const pxObj = state.amap.lngLatToContainer(pos);
-      const sx = pxObj && typeof pxObj.getX === "function" ? pxObj.getX() : null;
-      const sy = pxObj && typeof pxObj.getY === "function" ? pxObj.getY() : null;
+      let sx = null;
+      let sy = null;
+      if (isRepMode) {
+        const pxObj = state.amap.lngLatToContainer(pos);
+        sx = pxObj && typeof pxObj.getX === "function" ? pxObj.getX() : pxObj?.x ?? null;
+        sy = pxObj && typeof pxObj.getY === "function" ? pxObj.getY() : pxObj?.y ?? null;
+      }
       entries.push({ it, d, pos, vis, isSel, label, priority, sx, sy });
     });
 
     const attachPinEvents = (marker, it, d, isMicro = false) => {
       marker.on("mouseover", (ev) => {
         if (!els.mapTooltip || !ev.pixel) return;
+        const px = ev.pixel.x ?? ev.pixel.getX?.();
+        const py = ev.pixel.y ?? ev.pixel.getY?.();
+        if (typeof px !== "number") return;
         els.mapTooltip.textContent = `${shortSpotTitle(d.name)} · ${it.eval.beautyScore}分${it.eval.bestDayObj ? " · " + it.eval.bestDayObj.icon : ""}`;
-        els.mapTooltip.style.left = `${ev.pixel.x}px`;
-        els.mapTooltip.style.top = `${ev.pixel.y - (isMicro ? 8 : 12)}px`;
+        els.mapTooltip.style.left = `${px}px`;
+        els.mapTooltip.style.top = `${py - (isMicro ? 8 : 12)}px`;
         els.mapTooltip.hidden = false;
       });
       marker.on("mouseout", () => {
@@ -1716,15 +1756,14 @@
     };
 
     if (isRepMode && entries.every((e) => e.sx !== null && e.sy !== null)) {
-      // 方案 A：高优先级代表点渲染为精巧「微胶囊」，周围其余景点降噪为「微缩柔光小点」
+      // 方案 A：代表点渲染为精巧「微胶囊」；其余景点改用高德原生 Canvas CircleMarker 绘制（零 DOM 卡顿）
       entries.sort((a, b) => b.priority - a.priority);
       const placedPillBoxes = [];
       const placedMicroPts = [];
-      const padX = isMobile ? 16 : 14;
-      const padY = isMobile ? 14 : 11;
-      const microMinDist = isMobile ? 11 : 9;
+      const padX = modeKey === "rep-region" ? 8 : isMobile ? 16 : 14;
+      const padY = modeKey === "rep-region" ? 6 : isMobile ? 14 : 11;
+      const microMinDist = modeKey === "rep-region" ? 7 : isMobile ? 11 : 9;
 
-      // 先逆序绘制微点，最后画代表胶囊，保证胶囊永远浮在最上层
       const reps = [];
       const micros = [];
 
@@ -1744,7 +1783,6 @@
           placedPillBoxes.push(box);
           reps.push(entry);
         } else {
-          // 同城/同山脉极近重叠微点（<10px）只保留最高优先级几个，保持画面通透
           const tooCloseMicro = placedMicroPts.some((p) => Math.hypot(entry.sx - p.x, entry.sy - p.y) < microMinDist);
           if (!tooCloseMicro) {
             placedMicroPts.push({ x: entry.sx, y: entry.sy });
@@ -1755,19 +1793,20 @@
 
       micros.forEach((entry) => {
         const { it, d, pos, vis } = entry;
-        const el = document.createElement("div");
-        el.className = "qcz-amap-micro";
-        el.style.background = vis.color;
-        el.style.opacity = vis.key === "mid" ? "0.52" : "0.85";
-        el.style.boxShadow = `0 0 0 2.5px ${hexToRgba(vis.color, 0.22)}`;
-        const marker = new AMap.Marker({
-          position: pos,
-          content: el,
-          anchor: "center",
+        const cm = new AMap.CircleMarker({
+          center: pos,
+          radius: isMobile ? 4.5 : 5,
+          strokeColor: "#ffffff",
+          strokeWeight: 1.2,
+          strokeOpacity: 0.92,
+          fillColor: vis.color,
+          fillOpacity: vis.key === "mid" ? 0.55 : 0.88,
           zIndex: 60 + orderRank[vis.key] * 5,
+          cursor: "pointer",
+          bubble: false,
         });
-        attachPinEvents(marker, it, d, true);
-        state.amapMarkers.push({ marker, el, meta: { priority: 0, label: "", isCluster: true } });
+        attachPinEvents(cm, it, d, true);
+        state.amapOverlays.push(cm);
       });
 
       reps.forEach((entry) => {
@@ -1790,7 +1829,7 @@
         state.amapMarkers.push({ marker, el, meta: { priority: entry.priority, label: entry.label, isCluster: true } });
       });
     } else {
-      // 放大到市级以下：全部展开为清晰 ⛰️/🏛️/🥾 图标 + 避让文字标签
+      // 放大到市级以下：只针对视野内景点渲染清晰 ⛰️/🏛️/🥾 图标 + 避让标签（仅对选中点开动画避免多点耗性能）
       entries.sort((a, b) => a.priority - b.priority);
       entries.forEach((entry) => {
         const { it, d, pos, vis, isSel, label, priority } = entry;
@@ -1798,7 +1837,7 @@
         el.className = `qcz-amap-pin${isSel ? " is-selected" : ""}`;
         el.style.opacity = isSel ? "1" : String(vis.opacity);
         el.innerHTML = `
-          ${vis.key === "cloud" || isSel ? `<span class="qcz-amap-halo" style="color:${vis.color}"></span>` : ""}
+          ${isSel ? `<span class="qcz-amap-halo" style="color:${vis.color}"></span>` : ""}
           <span class="qcz-amap-dot" style="background:${vis.color}">
             <svg viewBox="-7 -7 14 14" aria-hidden="true">${renderPinGlyph(it.kind)}</svg>
           </span>
@@ -1815,6 +1854,9 @@
       });
     }
 
+    if (state.amapOverlays.length) {
+      state.amap.add(state.amapOverlays);
+    }
     if (state.amapMarkers.length) {
       state.amap.add(state.amapMarkers.map((x) => x.marker));
     }
@@ -1843,7 +1885,10 @@
   async function ensureMapAndRender() {
     if (state.mapEngine === "amap") {
       requestAnimationFrame(() => {
-        state.amap?.resize();
+        if (state.amapNeedsResize) {
+          state.amap?.resize();
+          state.amapNeedsResize = false;
+        }
         renderAmapLayers();
       });
       return;
@@ -1887,13 +1932,34 @@
       });
       state.amap.on("zoomend", () => {
         const key = getAmapZoomModeKey(state.amap.getZoom());
-        if (key !== state.amapLastModeKey) {
-          renderAmapLayers();
+        if (key !== state.amapLastModeKey || key === "detail") {
+          scheduleAmapRender(70);
         } else {
           updateAmapLabels();
         }
       });
-      state.amap.on("moveend", updateAmapLabels);
+      state.amap.on("moveend", () => {
+        const mode = getAmapZoomModeKey(state.amap.getZoom());
+        if (mode === "detail") {
+          const cur = state.amap.getBounds?.();
+          const b = state.amapRenderedBounds;
+          const sw = cur?.getSouthWest?.();
+          const ne = cur?.getNorthEast?.();
+          const escaped =
+            !b ||
+            !sw ||
+            !ne ||
+            sw.lng < b.minLng ||
+            ne.lng > b.maxLng ||
+            sw.lat < b.minLat ||
+            ne.lat > b.maxLat;
+          if (escaped) {
+            scheduleAmapRender(80);
+            return;
+          }
+          updateAmapLabels();
+        }
+      });
       state.amap.on("click", () => {
         toggleMapFilterDrawer(false);
         if (state.mapSelected) {
@@ -2552,7 +2618,11 @@
     // 顶部 Tab 切换
     els.tabBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.activeTab = btn.dataset.tab;
+        const nextTab = btn.dataset.tab;
+        if (nextTab === "map" && state.activeTab !== "map") {
+          state.amapNeedsResize = true;
+        }
+        state.activeTab = nextTab;
         els.tabBtns.forEach((b) => {
           const active = b.dataset.tab === state.activeTab;
           b.classList.toggle("active", active);
