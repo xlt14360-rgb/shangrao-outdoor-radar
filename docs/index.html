@@ -9,8 +9,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261220j" />
   <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg?v=20261220j" />
   <link rel="apple-touch-icon" href="favicon.svg?v=20261220j" />
-  <link rel="manifest" href="manifest.json?v=20261220q" />
-  <link rel="stylesheet" href="style.css?v=20261220q" />
+  <link rel="manifest" href="manifest.json?v=20261220r" />
+  <link rel="stylesheet" href="style.css?v=20261220r" />
 </head>
 <body>
   <!-- 极简顶部导航 -->
@@ -264,6 +264,12 @@
       </div>
 
       <div class="map-stage" id="mapStage">
+        <div id="amapContainer" class="amap-container" hidden aria-label="高德全国风光与徒步实时天气地图"></div>
+        <div id="amapStyleToggle" class="amap-style-toggle" hidden role="group" aria-label="底图风格">
+          <button type="button" class="active" data-amap-style="normal">标准</button>
+          <button type="button" data-amap-style="whitesmoke">素雅</button>
+          <button type="button" data-amap-style="satellite">卫星</button>
+        </div>
         <svg id="chinaMapSvg" viewBox="0 0 1000 680" role="img" aria-label="全国风光与徒步实时天气分布图"></svg>
 
         <!-- 悬停提示 -->
@@ -322,6 +328,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261220q"></script>
+  <script src="app.js?v=20261220r"></script>
 </body>
 </html>

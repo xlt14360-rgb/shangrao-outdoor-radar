@@ -224,7 +224,12 @@ class RadarPipelineTests(unittest.TestCase):
         self.assertIn("migrationBanner", index_html)
         self.assertIn("importFavBtn", index_html)
         self.assertIn("importFavInput", index_html)
+        self.assertIn("amapContainer", index_html)
+        self.assertIn("amapStyleToggle", index_html)
         self.assertIn("https://qingchuanzhi.pages.dev", index_html)
+        repo_root = web_server.DOCS_DIR.parent
+        self.assertTrue((repo_root / "functions" / "api" / "map-config.js").exists())
+        self.assertTrue((repo_root / "functions" / "_AMapService" / "[[path]].js").exists())
         self.assertIn("favicon.svg", index_html)
         self.assertIn("originCitySelect", index_html)
         self.assertIn("detailModal", index_html)

@@ -1389,6 +1389,157 @@ button, input, select {
   cursor: grabbing;
 }
 
+.map-stage.is-amap {
+  cursor: default;
+  touch-action: auto;
+}
+
+.amap-container[hidden],
+.amap-style-toggle[hidden],
+#chinaMapSvg[hidden],
+.map-scs-inset[hidden] {
+  display: none;
+}
+
+.amap-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.amap-style-toggle {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 12;
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  box-shadow: 0 2px 10px rgba(15, 28, 22, 0.08);
+}
+
+.amap-style-toggle button {
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.amap-style-toggle button:hover {
+  color: var(--ink);
+}
+
+.amap-style-toggle button.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* 高德自定义天气图标徽章 */
+.qcz-amap-pin {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.qcz-amap-pin:hover,
+.qcz-amap-pin.is-selected {
+  transform: scale(1.18);
+  z-index: 10;
+}
+
+.qcz-amap-dot {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.8px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 20, 0.3);
+}
+
+.qcz-amap-pin.is-selected .qcz-amap-dot {
+  border-color: #1a1f1c;
+  border-width: 2px;
+}
+
+.qcz-amap-dot svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.qcz-amap-halo {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0.72;
+  animation: qczAmapPulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes qczAmapPulse {
+  0% { transform: scale(0.8); opacity: 0.78; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+.qcz-amap-label {
+  position: absolute;
+  left: 25px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  color: #18221d;
+  text-shadow:
+    -1px -1px 0 rgba(255, 255, 255, 0.94),
+     1px -1px 0 rgba(255, 255, 255, 0.94),
+    -1px  1px 0 rgba(255, 255, 255, 0.94),
+     1px  1px 0 rgba(255, 255, 255, 0.94),
+     0 1px 3px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.qcz-amap-pin.show-label .qcz-amap-label,
+.qcz-amap-pin.is-selected .qcz-amap-label {
+  opacity: 1;
+}
+
+.amap-stage-sat .qcz-amap-label {
+  color: #ffffff;
+  text-shadow:
+    -1px -1px 0 rgba(0, 0, 0, 0.78),
+     1px -1px 0 rgba(0, 0, 0, 0.78),
+    -1px  1px 0 rgba(0, 0, 0, 0.78),
+     1px  1px 0 rgba(0, 0, 0, 0.78);
+}
+
+.amap-logo,
+.amap-copyright {
+  bottom: 40px !important;
+}
+
 #chinaMapSvg {
   width: 100%;
   height: 100%;
