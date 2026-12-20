@@ -30,6 +30,10 @@
     lastGeneratedPrompt: "",
     showPromptBox: false,
     showPromptPreview: false,
+    lookupQuery: "",
+    lookupLoading: false,
+    lookupCandidates: [],
+    lookupError: "",
     userPrefs: loadUserPrefs(),
   };
 
@@ -76,6 +80,7 @@
     resultCount: document.getElementById("resultCount"),
     openPlannerBtn: document.getElementById("openPlannerBtn"),
     plannerCount: document.getElementById("plannerCount"),
+    liveLookupBar: document.getElementById("liveLookupBar"),
     updatedAt: document.getElementById("updatedAt"),
     cardsGrid: document.getElementById("cardsGrid"),
     detailModal: document.getElementById("detailModal"),
@@ -90,12 +95,18 @@
       saved: {},
       visited: {},
       notes: {},
+      customSpots: [],
     };
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaults;
       const parsed = JSON.parse(raw);
-      return { ...defaults, ...parsed, origin: parsed.origin || defaults.origin };
+      return {
+        ...defaults,
+        ...parsed,
+        origin: parsed.origin || defaults.origin,
+        customSpots: Array.isArray(parsed.customSpots) ? parsed.customSpots : [],
+      };
     } catch {
       return defaults;
     }
@@ -604,13 +615,240 @@
     }
   }
 
+  const WMO_MAP = {
+    0: ["☀️", "晴朗"], 1: ["🌤️", "大部晴"], 2: ["⛅", "多云"], 3: ["☁️", "阴天"],
+    45: ["🌫️", "大雾"], 48: ["🌫️", "冻雾/雾凇"], 51: ["🌦️", "毛毛雨"], 53: ["🌦️", "小雨"],
+    55: ["🌧️", "细雨"], 56: ["🌨️", "冻毛雨"], 57: ["🌨️", "冻雨"], 61: ["🌦️", "小雨"],
+    63: ["🌧️", "中雨"], 65: ["⛈️", "大雨"], 66: ["🌨️", "轻冻雨"], 67: ["🌨️", "强冻雨"],
+    71: ["❄️", "小雪"], 73: ["❄️", "中雪"], 75: ["❄️", "大雪"], 77: ["❄️", "雪粒"],
+    80: ["🌦️", "阵雨"], 81: ["🌧️", "中阵雨"], 82: ["⛈️", "强阵雨"], 85: ["🌨️", "阵雪"],
+    86: ["❄️", "强阵雪"], 95: ["⛈️", "雷阵雨"], 96: ["⛈️", "雷暴冰雹"], 99: ["⛈️", "强雷暴"],
+  };
+
+  const PROV_REGION_MAP = {
+    江西: "华东", 浙江: "华东", 安徽: "华东", 福建: "华东", 江苏: "华东", 上海: "华东", 山东: "华东",
+    湖南: "华中", 湖北: "华中", 河南: "华中",
+    广东: "华南", 广西: "华南", 海南: "华南",
+    四川: "西南", 云南: "西南", 贵州: "西南", 重庆: "西南", 西藏: "西南",
+    陕西: "西北", 甘肃: "西北", 青海: "西北", 宁夏: "西北", 新疆: "西北",
+    北京: "华北", 天津: "华北", 河北: "华北", 山西: "华北", 内蒙古: "华北",
+    辽宁: "东北", 吉林: "东北", 黑龙江: "东北",
+  };
+
+  function normalizeProvName(raw) {
+    return String(raw || "").replace(/(?:省|市|壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区)$/g, "").trim();
+  }
+
+  async function geocodeCustomPlace(query) {
+    // 1. 优先用 OpenStreetMap Nominatim（中文地名/县区/山名覆盖极全）
+    try {
+      const nomUrl =
+        "https://nominatim.openstreetmap.org/search?" +
+        new URLSearchParams({
+          q: query,
+          format: "json",
+          limit: "5",
+          "accept-language": "zh-CN",
+          addressdetails: "1",
+          countrycodes: "cn",
+        }).toString();
+      const resp = await fetch(nomUrl);
+      if (resp.ok) {
+        const list = await resp.json();
+        if (Array.isArray(list) && list.length) {
+          const seen = new Set();
+          const candidates = [];
+          for (const item of list) {
+            const addr = item.address || {};
+            const prov = normalizeProvName(addr.state || addr.province || addr.region || "");
+            const city = normalizeProvName(addr.city || addr.county || addr.town || addr.state_district || item.name || query);
+            const name = item.name || city || query;
+            const lat = parseFloat(item.lat);
+            const lon = parseFloat(item.lon);
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+            const key = `${name}-${prov}-${lat.toFixed(1)}-${lon.toFixed(1)}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            candidates.push({ name, province: prov || "中国", city: city || name, lat, lon, elev: null });
+          }
+          if (candidates.length) return candidates;
+        }
+      }
+    } catch {
+      // 网络受限或失败时降级到 Open-Meteo
+    }
+
+    // 2. 兜底 Open-Meteo Geocoding API
+    const omUrl =
+      "https://geocoding-api.open-meteo.com/v1/search?" +
+      new URLSearchParams({ name: query, count: "5", language: "zh", format: "json" }).toString();
+    const resp2 = await fetch(omUrl);
+    if (!resp2.ok) throw new Error(`地理查询失败 (HTTP ${resp2.status})`);
+    const data2 = await resp2.json();
+    const results = Array.isArray(data2.results) ? data2.results : [];
+    return results.map((r) => ({
+      name: r.name || query,
+      province: normalizeProvName(r.admin1 || r.country || "中国"),
+      city: normalizeProvName(r.admin2 || r.name || query),
+      lat: Number(r.latitude),
+      lon: Number(r.longitude),
+      elev: typeof r.elevation === "number" ? Math.round(r.elevation) : null,
+    }));
+  }
+
+  async function fetchAndAddCustomSpot(cand) {
+    state.lookupLoading = true;
+    state.lookupError = "";
+    renderLookupBar();
+    try {
+      const url =
+        "https://api.open-meteo.com/v1/forecast?" +
+        new URLSearchParams({
+          latitude: cand.lat.toFixed(4),
+          longitude: cand.lon.toFixed(4),
+          daily:
+            "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,cloud_cover_mean,wind_speed_10m_max",
+          timezone: "Asia/Shanghai",
+          forecast_days: "14",
+        }).toString();
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`天气接口失败 (HTTP ${resp.status})`);
+      const data = await resp.json();
+      const daily = data.daily || {};
+      const times = daily.time || [];
+      const weatherDays = times.map((t, i) => {
+        const wc = daily.weather_code?.[i] ?? 2;
+        const [icon, label] = WMO_MAP[wc] || ["🌤️", "多云"];
+        return {
+          date: t,
+          wcode: wc,
+          icon,
+          label,
+          tmax: daily.temperature_2m_max?.[i] != null ? Math.round(daily.temperature_2m_max[i] * 10) / 10 : null,
+          tmin: daily.temperature_2m_min?.[i] != null ? Math.round(daily.temperature_2m_min[i] * 10) / 10 : null,
+          precip_mm: daily.precipitation_sum?.[i] != null ? Math.round(daily.precipitation_sum[i] * 10) / 10 : 0,
+          precip_prob: daily.precipitation_probability_max?.[i] != null ? Math.round(daily.precipitation_probability_max[i]) : 0,
+          cloud: daily.cloud_cover_mean?.[i] != null ? Math.round(daily.cloud_cover_mean[i]) : 50,
+          wind_max: daily.wind_speed_10m_max?.[i] != null ? Math.round(daily.wind_speed_10m_max[i] * 10) / 10 : 0,
+        };
+      });
+
+      const elev = typeof data.elevation === "number" ? Math.round(data.elevation) : cand.elev || 100;
+      const prov = normalizeProvName(cand.province || "其他");
+      const spotId = `custom-${cand.lat.toFixed(2)}-${cand.lon.toFixed(2)}`;
+      const customSpot = {
+        id: spotId,
+        name: cand.name,
+        province: prov,
+        region: PROV_REGION_MAP[prov] || "全国",
+        city: cand.city || cand.name,
+        lat: cand.lat,
+        lon: cand.lon,
+        elevation: elev,
+        landscape_type: "自定义地点",
+        style_group: "nature",
+        beauty_base: 84,
+        best_months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        season_notes: "实时自定义查询地点 · 已拉取未来 14 天 Open-Meteo 气象预报，并自动匹配附近顺路景点。",
+        ticket_normal: "请以当地最新公告为准",
+        hiking_tip: "自定义查询地点暂无专属避坑说明，建议点下方「公告 ↗」或直接「复制 AI 行程指令」让 AI 补全交通与避坑攻略。",
+        weather_days: weatherDays,
+        matched_deals: [],
+        has_deal: false,
+        has_free_deal: false,
+        image_url: null,
+        isCustom: true,
+      };
+
+      // 写入本地缓存（同 ID 覆盖更新天气）
+      const others = (state.userPrefs.customSpots || []).filter((x) => x.id !== spotId);
+      state.userPrefs.customSpots = [customSpot, ...others].slice(0, 20);
+      saveUserPrefs();
+
+      state.spots = [customSpot, ...state.spots.filter((x) => x.id !== spotId)];
+      state.lookupCandidates = [];
+      state.lookupError = "";
+      render();
+      openSpotModal(spotId);
+      showToast(`已获取「${cand.name}」未来 14 天实时天气`);
+    } catch (err) {
+      state.lookupError = `查询失败：${err.message}`;
+    } finally {
+      state.lookupLoading = false;
+      renderLookupBar();
+    }
+  }
+
+  function renderLookupBar() {
+    const kw = els.searchInput.value.trim();
+    const shouldShow = state.activeTab === "spots" && kw.length >= 2;
+    if (!shouldShow) {
+      els.liveLookupBar.hidden = true;
+      return;
+    }
+
+    els.liveLookupBar.hidden = false;
+    if (state.lookupLoading) {
+      els.liveLookupBar.innerHTML = `<span>正在在线定位并获取「${escapeHtml(kw)}」14 天实时天气...</span>`;
+      return;
+    }
+
+    if (state.lookupCandidates.length) {
+      const chips = state.lookupCandidates
+        .map(
+          (c, i) =>
+            `<button type="button" class="pill-sm" data-pick-cand="${i}">${escapeHtml(c.name)} · ${escapeHtml(c.province)}</button>`
+        )
+        .join("");
+      els.liveLookupBar.innerHTML = `
+        <span>找到多个同名地点，请选择：</span>
+        <div class="lookup-candidates">${chips}</div>`;
+      return;
+    }
+
+    const errText = state.lookupError ? `<span style="color:var(--warn-ink);">${escapeHtml(state.lookupError)}</span>` : "";
+    els.liveLookupBar.innerHTML = `
+      <span>${errText || `库外也能查：想直接看「<strong>${escapeHtml(kw)}</strong>」的实时天气与周边联游？`}</span>
+      <button type="button" class="btn-soft" data-run-lookup="1">在线查「${escapeHtml(kw)}」14天天气</button>`;
+  }
+
+  async function runCustomLookup(query) {
+    const q = String(query || "").trim();
+    if (q.length < 2) return;
+    state.lookupQuery = q;
+    state.lookupLoading = true;
+    state.lookupError = "";
+    state.lookupCandidates = [];
+    renderLookupBar();
+    try {
+      const candidates = await geocodeCustomPlace(q);
+      if (!candidates.length) {
+        state.lookupError = `未找到「${q}」，试试加上省/市名（如“江西 铅山”或“浙江 安吉”）`;
+        return;
+      }
+      if (candidates.length === 1) {
+        await fetchAndAddCustomSpot(candidates[0]);
+        return;
+      }
+      state.lookupCandidates = candidates;
+    } catch (err) {
+      state.lookupError = `查询失败：${err.message}`;
+    } finally {
+      state.lookupLoading = false;
+      renderLookupBar();
+    }
+  }
+
   async function loadData() {
     const endpoint = state.isLocal ? "/api/deals" : `data/deals.json?t=${Date.now()}`;
     try {
       const resp = await fetch(endpoint, { cache: "no-store" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
-      state.spots = Array.isArray(data.spots) ? data.spots : [];
+      const baseSpots = Array.isArray(data.spots) ? data.spots : [];
+      const baseIds = new Set(baseSpots.map((s) => s.id));
+      const savedCustom = (state.userPrefs.customSpots || []).filter((s) => s && s.id && !baseIds.has(s.id));
+      state.spots = [...savedCustom, ...baseSpots];
       state.deals = Array.isArray(data.deals) ? data.deals : [];
       state.cities = Array.isArray(data.cities) ? data.cities : [];
       state.updatedAt = data.updated_at || "";
@@ -837,6 +1075,7 @@
         ? deals.map(renderDealCard).join("")
         : `<div class="empty-state">当前条件下没有匹配的优惠，试试放宽距离或切换大区。</div>`;
     }
+    renderLookupBar();
   }
 
   function openSpotModal(id, keepSelection = false) {
@@ -963,6 +1202,11 @@
             <button type="button" class="btn-action" data-modal-action="visit" data-id="${escapeHtml(s.id)}">
               ${isVisited ? "✓ 已打卡" : "标记打卡"}
             </button>
+            ${
+              s.isCustom
+                ? `<button type="button" class="btn-action" data-modal-action="delete-custom" data-id="${escapeHtml(s.id)}" style="color:var(--warn-ink);">移除</button>`
+                : ""
+            }
           </div>
           <div class="btn-group" style="flex-wrap:wrap;">
             <button type="button" class="btn-action primary" data-modal-action="gen-spot-prompt" data-id="${escapeHtml(s.id)}">
@@ -1317,6 +1561,35 @@
       }
     });
 
+    // 搜索框回车触发在线查地点，改动关键词时清空旧候选并刷新提示条
+    els.searchInput.addEventListener("input", () => {
+      state.lookupCandidates = [];
+      state.lookupError = "";
+      renderLookupBar();
+    });
+    els.searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && state.activeTab === "spots" && els.searchInput.value.trim().length >= 2) {
+        if (state.renderedSpots.length === 0) {
+          e.preventDefault();
+          runCustomLookup(els.searchInput.value.trim());
+        }
+      }
+    });
+
+    // 在线查任意地点交互
+    els.liveLookupBar.addEventListener("click", (e) => {
+      if (e.target.closest("[data-run-lookup]")) {
+        runCustomLookup(els.searchInput.value.trim());
+        return;
+      }
+      const candBtn = e.target.closest("[data-pick-cand]");
+      if (candBtn) {
+        const idx = Number(candBtn.dataset.pickCand);
+        const cand = state.lookupCandidates[idx];
+        if (cand) fetchAndAddCustomSpot(cand);
+      }
+    });
+
     // 多日联游打包器入口
     els.openPlannerBtn.addEventListener("click", () => openPlannerModal(false));
 
@@ -1407,6 +1680,18 @@
         const ok = await copyToClipboard(prompt);
         showToast(ok ? `已复制 ${chosen.length} 处联游指令！` : "已生成指令，点「预览/微调」手动复制");
         openPlannerModal(true);
+        return;
+      }
+
+      if (action === "delete-custom") {
+        state.userPrefs.customSpots = (state.userPrefs.customSpots || []).filter((x) => x.id !== id);
+        delete state.userPrefs.saved[id];
+        delete state.userPrefs.visited[id];
+        state.spots = state.spots.filter((x) => x.id !== id);
+        saveUserPrefs();
+        closeModal();
+        render();
+        showToast("已移除自定义地点");
         return;
       }
 

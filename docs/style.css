@@ -1034,6 +1034,32 @@ button, input, select {
 }
 
 /* 行程规划入口与以点带面模块 */
+.lookup-bar {
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.lookup-bar[hidden] {
+  display: none;
+}
+
+.lookup-candidates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
 .result-right {
   display: flex;
   align-items: center;
