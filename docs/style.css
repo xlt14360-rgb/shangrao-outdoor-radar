@@ -1439,15 +1439,32 @@ button, input, select {
 
 .map-pin {
   cursor: pointer;
-  transition: transform 0.14s ease;
 }
 
-.map-pin-core {
-  transition: r 0.14s ease;
+.map-pin-bg {
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 20, 0.24));
+  transition: filter 0.14s ease;
 }
 
-.map-pin:hover .map-pin-core {
-  filter: brightness(1.08);
+.map-pin:hover .map-pin-bg {
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 20, 0.36)) brightness(1.08);
+}
+
+.map-pin-label {
+  fill: #1f2933;
+  font-size: 9.5px;
+  font-weight: 600;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.94);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.map-pin-label.is-visible {
+  opacity: 1;
 }
 
 .map-pin-halo {
@@ -1459,8 +1476,8 @@ button, input, select {
 }
 
 @keyframes mapPulse {
-  0% { r: 6; opacity: 0.75; }
-  100% { r: 16; opacity: 0; }
+  0% { r: 8; opacity: 0.75; }
+  100% { r: 19; opacity: 0; }
 }
 
 .map-tooltip {
@@ -1654,12 +1671,16 @@ button, input, select {
   border-radius: 50%;
 }
 
-.dot-great { background: #15803d; }
-.dot-good { background: #4f8f75; }
-.dot-mid { background: #9ca8a2; }
+.dot-cloud { background: #d97706; }
+.dot-snow { background: #0284c7; }
+.dot-sunny { background: #15803d; }
+.dot-mid { background: #94a39e; }
 .dot-warn { background: #c94034; }
-.dot-deal { background: #15803d; border: 2px solid #eab308; width: 10px; height: 10px; }
 .dot-origin { background: #2563eb; border: 2px solid #ffffff; width: 10px; height: 10px; }
+
+.map-legend .lg-sep {
+  margin-left: 4px;
+}
 
 /* 响应式 */
 @media (max-width: 1024px) {

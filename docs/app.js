@@ -40,7 +40,7 @@
     chinaGeo: null,
     chinaGeoLoading: false,
     mapLayer: "all", // 'all' | 'spots' | 'trails'
-    mapOnlyHighlight: false,
+    mapPhenom: "all", // 'all' | 'cloud' | 'snow' | 'sunny' | 'free'
     mapSelected: null, // { type, id }
     mapView: { scale: 1, tx: 0, ty: 0 },
     userPrefs: loadUserPrefs(),
@@ -102,7 +102,7 @@
     mapTooltip: document.getElementById("mapTooltip"),
     mapPreviewCard: document.getElementById("mapPreviewCard"),
     mapLayerToggle: document.getElementById("mapLayerToggle"),
-    mapOnlyHighlightBtn: document.getElementById("mapOnlyHighlightBtn"),
+    mapPhenomToggle: document.getElementById("mapPhenomToggle"),
     mapDatePresets: document.getElementById("mapDatePresets"),
     mapZoomIn: document.getElementById("mapZoomIn"),
     mapZoomOut: document.getElementById("mapZoomOut"),
@@ -1378,21 +1378,54 @@
     return out;
   }
 
+  function classifyMapVisual(item) {
+    const ev = item.eval;
+    const isCloud = ev.phenomenaList.some((p) => p.includes("云海"));
+    const isSnow = ev.phenomenaList.some((p) => p.includes("雪"));
+    const isSunny = ev.phenomenaList.some((p) => p.includes("晴"));
+    if (ev.isBestDaySevere) return { key: "warn", color: "#c94034", opacity: 0.96, rScale: 1.0 };
+    if (isCloud) return { key: "cloud", color: "#d97706", opacity: 0.98, rScale: 1.12 };
+    if (isSnow) return { key: "snow", color: "#0284c7", opacity: 0.96, rScale: 1.04 };
+    if (isSunny) return { key: "sunny", color: "#15803d", opacity: 0.95, rScale: 0.98 };
+    return { key: "mid", color: "#94a39e", opacity: 0.72, rScale: 0.82 };
+  }
+
+  function renderPinGlyph(kind) {
+    if (kind === "trail") {
+      // 徒步登山者（带登山杖）
+      return `<circle cx="0.6" cy="-4.1" r="1.45" fill="#ffffff"/><path d="M0.3,-2.3 L-0.9,1.2 L-2.9,4.7 M-0.5,0.8 L1.9,2.3 L2.6,4.7 M-0.4,-1.4 L2.2,-0.1 L4.4,-0.8 M4.4,-1.8 L3.2,4.7" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    if (kind === "culture") {
+      // 人文古迹（飞檐亭台楼阁 / 宫殿轮廓）
+      return `<path d="M-5.5,-1.1 Q0,-5.1 5.5,-1.1 Z M-4.1,0 L4.1,0 L4.1,1.1 L-4.1,1.1 Z M-3.2,1.1 L-3.2,4.3 M0,1.1 L0,4.3 M3.2,1.1 L3.2,4.3 M-4.7,4.3 L4.7,4.3" fill="#ffffff" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    // 自然风光（叠嶂山峰）
+    return `<path d="M-5.4,3.8 L-1.5,-3.6 L1.8,1.5 L3.6,-1.1 L5.5,3.8 Z" fill="#ffffff"/>`;
+  }
+
   function getMapItems() {
     const items = [];
     if (state.mapLayer === "all" || state.mapLayer === "spots") {
-      state.renderedSpots.forEach((s) => items.push({ type: "spot", data: s, eval: s.eval, hasDeal: !!s.has_free_deal }));
+      state.renderedSpots.forEach((s) =>
+        items.push({ type: "spot", kind: s.style_group === "culture" ? "culture" : "nature", data: s, eval: s.eval, hasDeal: !!s.has_free_deal })
+      );
     }
     if (state.mapLayer === "all" || state.mapLayer === "trails") {
-      state.renderedTrails.forEach((t) => items.push({ type: "trail", data: t, eval: t.eval, hasDeal: !!t.free_trail }));
-    }
-    if (state.mapOnlyHighlight) {
-      return items.filter(
-        (it) =>
-          (it.eval.beautyScore >= 90 && !it.eval.isBestDaySevere) ||
-          it.hasDeal ||
-          it.eval.phenomenaList.some((p) => p.includes("云海") || p.includes("雪"))
+      state.renderedTrails.forEach((t) =>
+        items.push({ type: "trail", kind: "trail", data: t, eval: t.eval, hasDeal: !!t.free_trail })
       );
+    }
+    if (state.mapPhenom === "cloud") {
+      return items.filter((it) => it.eval.phenomenaList.some((p) => p.includes("云海")));
+    }
+    if (state.mapPhenom === "snow") {
+      return items.filter((it) => it.eval.phenomenaList.some((p) => p.includes("雪")));
+    }
+    if (state.mapPhenom === "sunny") {
+      return items.filter((it) => !it.eval.isBestDaySevere && it.eval.phenomenaList.some((p) => p.includes("晴")));
+    }
+    if (state.mapPhenom === "free") {
+      return items.filter((it) => it.hasDeal);
     }
     return items;
   }
@@ -1408,7 +1441,7 @@
     if (!state.chinaGeo && !state.chinaGeoLoading) {
       state.chinaGeoLoading = true;
       try {
-        const resp = await fetch("data/china.json?v=20261220l");
+        const resp = await fetch("data/china.json?v=20261220n");
         if (resp.ok) {
           state.chinaGeo = await resp.json();
         }
@@ -1427,15 +1460,20 @@
     const { scale, tx, ty } = state.mapView;
     vp.setAttribute("transform", `translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) scale(${scale.toFixed(3)})`);
 
-    // 缩放时反比例调节圆点大小，避免放大后重叠成坨
-    const inv = 1 / Math.sqrt(scale);
-    vp.querySelectorAll(".map-pin-core").forEach((el) => {
-      const baseR = Number(el.dataset.baseR || 5);
-      el.setAttribute("r", (baseR * inv).toFixed(2));
-      el.setAttribute("stroke-width", (Number(el.dataset.baseSw || 1.4) * inv).toFixed(2));
+    // 缩放时反比例调节图标徽章大小，避免放大后变巨型贴纸
+    const pinInv = 1 / Math.pow(scale, 0.72);
+    const labelInv = 1 / Math.sqrt(scale);
+    const showLabels = scale >= 1.85;
+    vp.querySelectorAll(".map-pin").forEach((el) => {
+      const px = Number(el.dataset.x || 0);
+      const py = Number(el.dataset.y || 0);
+      const bs = Number(el.dataset.baseS || 1);
+      el.setAttribute("transform", `translate(${px.toFixed(1)}, ${py.toFixed(1)}) scale(${(bs * pinInv).toFixed(3)})`);
+      const lbl = el.querySelector(".map-pin-label");
+      if (lbl) lbl.classList.toggle("is-visible", showLabels);
     });
     vp.querySelectorAll(".prov-label").forEach((el) => {
-      el.setAttribute("font-size", (10.5 * inv).toFixed(1));
+      el.setAttribute("font-size", (10.5 * labelInv).toFixed(1));
     });
   }
 
@@ -1496,10 +1534,15 @@
         </g>`;
     }
 
-    // 景点/徒步动态气象点
+    // 景点/徒步动态气象图标徽章（颜色=天气看点，内部图标=自然山峰/人文亭阁/徒步人）
     const items = getMapItems();
-    // 把低分放下面，绝佳高分与选中的放最上层
-    items.sort((a, b) => a.eval.beautyScore - b.eval.beautyScore);
+    const orderRank = { mid: 0, sunny: 1, snow: 2, cloud: 3, warn: 4 };
+    items.sort((a, b) => {
+      const va = classifyMapVisual(a);
+      const vb = classifyMapVisual(b);
+      if (orderRank[va.key] !== orderRank[vb.key]) return orderRank[va.key] - orderRank[vb.key];
+      return a.eval.beautyScore - b.eval.beautyScore;
+    });
 
     const pinsSvg = items
       .map((it) => {
@@ -1508,45 +1551,20 @@
         const [x, y] = projectMain(d.lon, d.lat);
         if (x < 0 || x > MAP_W || y < 0 || y > MAP_H) return "";
 
-        const sc = it.eval.beautyScore;
-        const isWarn = !!it.eval.isBestDaySevere;
-        const isPhenom = it.eval.phenomenaList.some((p) => p.includes("云海") || p.includes("雪"));
-        let fill = "#9ca8a2";
-        let baseR = 4.6;
-        if (isWarn) {
-          fill = "#c94034";
-          baseR = 5.2;
-        } else if (sc >= 90) {
-          fill = "#15803d";
-          baseR = 6.2;
-        } else if (sc >= 80) {
-          fill = "#4f8f75";
-          baseR = 5.0;
-        }
-        const stroke = it.hasDeal ? "#eab308" : "#ffffff";
-        const baseSw = it.hasDeal ? 2.2 : 1.3;
+        const vis = classifyMapVisual(it);
         const isSel = state.mapSelected && state.mapSelected.type === it.type && state.mapSelected.id === d.id;
-        if (isSel) baseR += 2.2;
-
+        const baseS = vis.rScale * (isSel ? 1.18 : it.eval.beautyScore >= 96 ? 0.88 : 0.76);
         const halo =
-          !isWarn && sc >= 90 && isPhenom
-            ? `<circle class="map-pin-halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" stroke="${it.hasDeal ? "#eab308" : "#15803d"}" />`
+          (vis.key === "cloud" || isSel)
+            ? `<circle class="map-pin-halo" cx="0" cy="0" r="9.5" stroke="${vis.color}" />`
             : "";
 
         return `
-          <g class="map-pin" data-map-type="${it.type}" data-map-id="${escapeHtml(d.id)}">
+          <g class="map-pin" data-map-type="${it.type}" data-map-id="${escapeHtml(d.id)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" data-base-s="${baseS.toFixed(2)}" opacity="${isSel ? 1 : vis.opacity}">
             ${halo}
-            <circle
-              class="map-pin-core"
-              cx="${x.toFixed(1)}"
-              cy="${y.toFixed(1)}"
-              r="${baseR}"
-              data-base-r="${baseR}"
-              fill="${fill}"
-              stroke="${stroke}"
-              stroke-width="${baseSw}"
-              data-base-sw="${baseSw}"
-            />
+            <circle class="map-pin-bg" cx="0" cy="0" r="9" fill="${vis.color}" stroke="${isSel ? "#1a1f1c" : "#ffffff"}" stroke-width="${isSel ? 2 : 1.5}" />
+            <g pointer-events="none">${renderPinGlyph(it.kind)}</g>
+            <text class="map-pin-label" x="12" y="3.5">${escapeHtml(shortSpotTitle(d.name))}</text>
           </g>`;
       })
       .join("");
@@ -2437,20 +2455,22 @@
       showToast("已导出收藏与备注备份");
     });
 
-    // ===== 地图交互：图层切换、时间窗、缩放/拖拽、悬停/点击预览 =====
+    // ===== 地图交互：图层切换、看点筛选、时间窗、缩放/拖拽、悬停/点击预览 =====
     els.mapLayerToggle?.addEventListener("click", (e) => {
       const layerBtn = e.target.closest("[data-map-layer]");
       if (layerBtn) {
         state.mapLayer = layerBtn.dataset.mapLayer;
         els.mapLayerToggle.querySelectorAll("[data-map-layer]").forEach((b) => b.classList.toggle("active", b === layerBtn));
         render();
-        return;
       }
-      if (e.target.closest("#mapOnlyHighlightBtn")) {
-        state.mapOnlyHighlight = !state.mapOnlyHighlight;
-        els.mapOnlyHighlightBtn.classList.toggle("active", state.mapOnlyHighlight);
-        render();
-      }
+    });
+
+    els.mapPhenomToggle?.addEventListener("click", (e) => {
+      const pBtn = e.target.closest("[data-map-phenom]");
+      if (!pBtn) return;
+      state.mapPhenom = pBtn.dataset.mapPhenom;
+      els.mapPhenomToggle.querySelectorAll("[data-map-phenom]").forEach((b) => b.classList.toggle("active", b === pBtn));
+      render();
     });
 
     els.mapDatePresets?.addEventListener("click", (e) => {

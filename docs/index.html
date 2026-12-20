@@ -10,7 +10,7 @@
   <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg?v=20261220j" />
   <link rel="apple-touch-icon" href="favicon.svg?v=20261220j" />
   <link rel="manifest" href="manifest.json?v=20261220j" />
-  <link rel="stylesheet" href="style.css?v=20261220m" />
+  <link rel="stylesheet" href="style.css?v=20261220n" />
 </head>
 <body>
   <!-- 极简顶部导航 -->
@@ -224,7 +224,13 @@
           <button type="button" class="pill-sm active" data-map-layer="all">全部</button>
           <button type="button" class="pill-sm" data-map-layer="spots">风光</button>
           <button type="button" class="pill-sm" data-map-layer="trails">徒步</button>
-          <button type="button" class="pill-sm" id="mapOnlyHighlightBtn">仅看亮点</button>
+        </div>
+        <div class="pill-row" id="mapPhenomToggle">
+          <button type="button" class="pill-sm active" data-map-phenom="all">不限天气</button>
+          <button type="button" class="pill-sm" data-map-phenom="cloud">☁️ 云海</button>
+          <button type="button" class="pill-sm" data-map-phenom="snow">❄️ 雪景</button>
+          <button type="button" class="pill-sm" data-map-phenom="sunny">☀️ 晴朗</button>
+          <button type="button" class="pill-sm" data-map-phenom="free">免票/野线</button>
         </div>
         <div class="pill-row" id="mapDatePresets">
           <button type="button" class="pill-sm" data-map-preset="today">今天</button>
@@ -258,13 +264,25 @@
           <button type="button" id="mapZoomReset" title="重置视角">重置</button>
         </div>
 
-        <!-- 颜色图例 -->
+        <!-- 颜色与分类图标图例 -->
         <div class="map-legend">
-          <span><i class="dot dot-great"></i>90+绝佳</span>
-          <span><i class="dot dot-good"></i>晴好</span>
+          <span><i class="dot dot-cloud"></i>云海</span>
+          <span><i class="dot dot-snow"></i>雾凇雪景</span>
+          <span><i class="dot dot-sunny"></i>晴朗</span>
           <span><i class="dot dot-mid"></i>一般</span>
-          <span><i class="dot dot-warn"></i>雨风预警</span>
-          <span><i class="dot dot-deal"></i>金环=免票/野线</span>
+          <span><i class="dot dot-warn"></i>预警</span>
+          <span class="lg-sep">
+            <svg viewBox="-7 -7 14 14" width="12" height="12" aria-hidden="true"><path d="M-5.2,3.5 L-1.4,-3.5 L1.8,1.5 L3.6,-1 L5.4,3.5 Z" fill="#475569"/></svg>
+            自然
+          </span>
+          <span>
+            <svg viewBox="-7 -7 14 14" width="12" height="12" aria-hidden="true"><path d="M-5.4,-1 Q0,-5 5.4,-1 Z M-4,0 L4,0 L4,1.2 L-4,1.2 Z M-3.2,1.2 L-3.2,4.2 M0,1.2 L0,4.2 M3.2,1.2 L3.2,4.2 M-4.6,4.2 L4.6,4.2" fill="#475569" stroke="#475569" stroke-width="0.9" stroke-linecap="round"/></svg>
+            人文
+          </span>
+          <span>
+            <svg viewBox="-7 -7 14 14" width="12" height="12" aria-hidden="true"><circle cx="0.6" cy="-4" r="1.4" fill="#475569"/><path d="M0.3,-2.3 L-0.8,1.2 L-2.8,4.6 M-0.4,0.8 L1.9,2.3 L2.6,4.6 M-0.4,-1.4 L2.2,-0.2 L4.4,-0.8 M4.4,-1.8 L3.2,4.6" fill="none" stroke="#475569" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            徒步
+          </span>
           <span><i class="dot dot-origin"></i>出发地</span>
         </div>
       </div>
@@ -283,6 +301,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261220m"></script>
+  <script src="app.js?v=20261220n"></script>
 </body>
 </html>
