@@ -206,6 +206,13 @@ def build_scenic_spots_payload(
         for s in existing_spots
         if isinstance(s, dict) and s.get("id")
     }
+    images_path = Path(__file__).resolve().parent / "spot_images.json"
+    spot_images: Dict[str, str] = {}
+    if images_path.exists():
+        try:
+            spot_images = json.loads(images_path.read_text(encoding="utf-8"))
+        except Exception:
+            spot_images = {}
     orig = ORIGIN_CITIES.get(origin_city, ORIGIN_CITIES["上饶"])
 
     # 将未过期优惠按匹配到的景点 ID 归组
@@ -238,6 +245,7 @@ def build_scenic_spots_payload(
         spots_out.append(
             {
                 **base_spot,
+                "image_url": spot_images.get(sid),
                 "style_group": base_spot.get("style_group", "nature"),
                 "region": PROVINCE_TO_REGION.get(base_spot["province"], "全国"),
                 "distance_km": km,

@@ -54,7 +54,7 @@
 
   function loadUserPrefs() {
     const defaults = {
-      origin: { mode: "city", name: "上饶", province: "江西", lat: 28.4549, lon: 117.9434 },
+      origin: { mode: "none", name: "", province: "", lat: null, lon: null },
       maxRadiusKm: 4000,
       saved: {},
       visited: {},
@@ -238,15 +238,19 @@
   }
 
   function populateSelectors() {
-    // 城市下拉
+    // 城市下拉（默认不定位）
     const cities = state.cities.length
       ? state.cities
       : [{ name: "上饶", province: "江西", region: "华东", lat: 28.4549, lon: 117.9434 }];
-    els.originCitySelect.innerHTML = cities
-      .map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.province)} · ${escapeHtml(c.name)}</option>`)
-      .join("");
-    if (state.userPrefs.origin.mode === "city") {
+    els.originCitySelect.innerHTML =
+      `<option value="">-- 不定位（全国视角）--</option>` +
+      cities
+        .map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.province)} · ${escapeHtml(c.name)}</option>`)
+        .join("");
+    if (state.userPrefs.origin.mode === "city" && state.userPrefs.origin.name) {
       els.originCitySelect.value = state.userPrefs.origin.name;
+    } else {
+      els.originCitySelect.value = "";
     }
 
     // 景观类型下拉
@@ -347,10 +351,13 @@
     const o = state.userPrefs.origin;
     if (o.mode === "gps") {
       els.originBadge.textContent = `🎯 出发地：当前 GPS 定位`;
-      els.originHint.textContent = `已使用当前定位 (${o.lat.toFixed(2)}, ${o.lon.toFixed(2)})`;
-    } else {
+      els.originHint.textContent = `已使用当前定位 (${o.lat.toFixed(2)}, ${o.lon.toFixed(2)})，可按距离筛选`;
+    } else if (o.mode === "city" && o.name) {
       els.originBadge.textContent = `📍 出发地：${o.province} · ${o.name}`;
-      els.originHint.textContent = "支持切换全国城市或点击右侧一键定位";
+      els.originHint.textContent = "已按所选城市计算全国距离（选回“不定位”可恢复全国视角）";
+    } else {
+      els.originBadge.textContent = `🌏 全国视角 · 未设置出发地`;
+      els.originHint.textContent = "默认不定位；如需按距离筛选，可选择城市或点击一键定位";
     }
   }
 
@@ -416,10 +423,11 @@
     const onlySaved = els.onlySaved.checked;
     const sortBy = els.sortFilter.value;
 
+    const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
     const list = [];
     for (const s of state.spots) {
-      const km = haversineKm(orig.lat, orig.lon, s.lat, s.lon);
-      if (maxKm < 4000 && km !== null && km > maxKm) continue;
+      const km = hasOrigin ? haversineKm(orig.lat, orig.lon, s.lat, s.lon) : null;
+      if (hasOrigin && maxKm < 4000 && km !== null && km > maxKm) continue;
       if (state.region !== "all" && s.region !== state.region) continue;
       if (prov !== "all" && s.province !== prov) continue;
       if (styleGroup !== "all" && (s.style_group || "nature") !== styleGroup) continue;
@@ -440,7 +448,7 @@
       list.push({
         ...s,
         km,
-        travelLabel: formatTravelLabel(km),
+        travelLabel: hasOrigin ? formatTravelLabel(km) : `${s.province} · ${s.city}`,
         eval: evalRes,
         combinedScore: evalRes.beautyScore + dealBonus,
       });
@@ -475,6 +483,7 @@
     const onlySaved = els.onlySaved.checked;
     const sortBy = els.sortFilter.value;
 
+    const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
     const list = [];
     for (const d of state.deals) {
       if (hideExpired && d.status === "expired") continue;
@@ -483,8 +492,8 @@
       if (dealType !== "all" && d.deal_type !== dealType) continue;
       if (onlySaved && !state.userPrefs.saved[d.id]) continue;
 
-      const km = haversineKm(orig.lat, orig.lon, d.lat, d.lon);
-      if (maxKm < 4000 && km !== null && km > maxKm) continue;
+      const km = hasOrigin ? haversineKm(orig.lat, orig.lon, d.lat, d.lon) : null;
+      if (hasOrigin && maxKm < 4000 && km !== null && km > maxKm) continue;
 
       if (kw) {
         const hay = `${d.spot_name} ${d.title} ${d.summary} ${d.province} ${d.city} ${d.audience} ${d.hiking_tip}`.toLowerCase();
@@ -494,7 +503,7 @@
       list.push({
         ...d,
         km,
-        travelLabel: km !== null ? formatTravelLabel(km) : d.travel_label || "全国/跨省",
+        travelLabel: hasOrigin && km !== null ? formatTravelLabel(km) : `${d.province} · ${d.city}`,
       });
     }
 
@@ -513,6 +522,8 @@
     const isVisited = !!state.userPrefs.visited[s.id];
     const note = state.userPrefs.notes[s.id] || "";
     const scoreClass = s.eval.warning ? "score-pill score-warn" : "score-pill";
+    const shortName = String(s.name).split("（")[0].split("&")[0].trim();
+    const coverFallbackCls = `${s.style_group === "culture" ? "culture-fallback" : ""} ${s.image_url ? "" : "no-img"}`;
 
     const weatherChips = (s.eval.windowDays || [])
       .map((d) => {
@@ -542,59 +553,69 @@
 
     return `
       <article class="card" data-id="${escapeHtml(s.id)}">
-        <div class="card-top">
-          <div class="badges">
+        <div class="card-cover ${coverFallbackCls}">
+          ${s.image_url ? `<img src="${escapeHtml(s.image_url)}" loading="lazy" alt="${escapeHtml(s.name)}" onerror="this.parentElement.classList.add('no-img'); this.remove();" />` : ""}
+          <div class="cover-overlay-top">
             <span class="tag ${s.style_group === "culture" ? "tag-amber" : "tag-purple"}">${s.style_group === "culture" ? "🏯" : "⛰️"} ${escapeHtml(s.landscape_type)}</span>
+            <span class="${scoreClass}">✨ ${escapeHtml(s.eval.beautyScore)}分</span>
+          </div>
+          <div class="cover-overlay-bottom">
+            <h2 class="spot-name">
+              ${escapeHtml(s.name)}
+              <span class="spot-sub">海拔${escapeHtml(s.elevation)}m</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="badges">
             <span class="tag tag-blue">📍 ${escapeHtml(s.travelLabel)}</span>
             ${s.has_free_deal ? `<span class="tag tag-green">🎫 可免票/有优惠</span>` : ""}
           </div>
-          <span class="${scoreClass}">✨ ${escapeHtml(s.eval.beautyScore)}分</span>
-        </div>
 
-        <h2 class="spot-name">
-          ${escapeHtml(s.name)}
-          <span class="spot-sub">${escapeHtml(s.province)}·${escapeHtml(s.city)} · 海拔${escapeHtml(s.elevation)}m</span>
-        </h2>
+          <p class="card-summary">${escapeHtml(s.season_notes)}</p>
 
-        <p class="card-summary">${escapeHtml(s.season_notes)}</p>
-
-        <div class="phenomenon-bar">
-          气象看点：${escapeHtml(s.eval.phenomenon)}
-        </div>
-
-        ${s.eval.warning ? `<div class="warning-bar">${escapeHtml(s.eval.warning)}</div>` : ""}
-
-        ${weatherChips ? `<div class="weather-strip">${weatherChips}</div>` : ""}
-
-        ${dealsHtml}
-
-        <div class="info-list">
-          <div><strong>门票参考：</strong>${escapeHtml(s.ticket_normal)}</div>
-          <div><strong>颜值底分：</strong>${escapeHtml(s.beauty_base)}分</div>
-        </div>
-
-        <div class="pitfall-box">
-          <strong>🥾 户外贴士：</strong>${escapeHtml(s.hiking_tip)}
-        </div>
-
-        <input
-          class="note-input"
-          type="text"
-          data-note-id="${escapeHtml(s.id)}"
-          value="${escapeHtml(note)}"
-          placeholder="写点出行备忘（如：带冰爪、蹲日照金山）..."
-        />
-
-        <div class="card-footer">
-          <div class="action-group">
-            <button class="mini-btn ${isSaved ? "active-star" : ""}" data-action="save" data-id="${escapeHtml(s.id)}">
-              ${isSaved ? "⭐ 已加想去" : "☆ 想去"}
-            </button>
-            <button class="mini-btn ${isVisited ? "active-done" : ""}" data-action="visit" data-id="${escapeHtml(s.id)}">
-              ${isVisited ? "✅ 已打卡" : "打卡"}
-            </button>
+          <div class="phenomenon-bar">
+            气象看点：${escapeHtml(s.eval.phenomenon)}
           </div>
-          <a class="link-btn" href="https://www.bing.com/search?q=${encodeURIComponent(s.name + " 最新门票 预约 攻略")}" target="_blank" rel="noopener noreferrer">搜实时公告 ↗</a>
+
+          ${s.eval.warning ? `<div class="warning-bar">${escapeHtml(s.eval.warning)}</div>` : ""}
+
+          ${weatherChips ? `<div class="weather-strip">${weatherChips}</div>` : ""}
+
+          ${dealsHtml}
+
+          <div class="info-list">
+            <div><strong>门票参考：</strong>${escapeHtml(s.ticket_normal)}</div>
+            <div><strong>颜值底分：</strong>${escapeHtml(s.beauty_base)}分</div>
+          </div>
+
+          <div class="pitfall-box">
+            <strong>🥾 贴士：</strong>${escapeHtml(s.hiking_tip)}
+          </div>
+
+          <input
+            class="note-input"
+            type="text"
+            data-note-id="${escapeHtml(s.id)}"
+            value="${escapeHtml(note)}"
+            placeholder="写点出行备忘（如：带冰爪、蹲日照金山）..."
+          />
+
+          <div class="card-footer">
+            <div class="action-group">
+              <button class="mini-btn ${isSaved ? "active-star" : ""}" data-action="save" data-id="${escapeHtml(s.id)}">
+                ${isSaved ? "⭐ 已加想去" : "☆ 想去"}
+              </button>
+              <button class="mini-btn ${isVisited ? "active-done" : ""}" data-action="visit" data-id="${escapeHtml(s.id)}">
+                ${isVisited ? "✅ 已打卡" : "打卡"}
+              </button>
+            </div>
+            <div class="action-group">
+              <a class="link-btn" href="https://search.bilibili.com/all?keyword=${encodeURIComponent(shortName + " 风景 航拍")}" target="_blank" rel="noopener noreferrer">🎬 实景视频</a>
+              <a class="link-btn" href="https://www.bing.com/search?q=${encodeURIComponent(shortName + " 最新门票 预约")}" target="_blank" rel="noopener noreferrer">公告 ↗</a>
+            </div>
+          </div>
         </div>
       </article>`;
   }
@@ -609,7 +630,7 @@
         : `<span class="tag tag-green">实时采集</span>`;
 
     return `
-      <article class="card ${d.status === "expired" ? "expired" : ""}" data-id="${escapeHtml(d.id)}">
+      <article class="card deal-card ${d.status === "expired" ? "expired" : ""}" data-id="${escapeHtml(d.id)}">
         <div class="card-top">
           <div class="badges">
             <span class="tag tag-green">${escapeHtml(d.deal_type || "优惠")}</span>
@@ -691,8 +712,15 @@
   }
 
   function bindEvents() {
-    // 切换出发城市
+    // 切换出发城市（支持切回“不定位”）
     els.originCitySelect.addEventListener("change", () => {
+      if (!els.originCitySelect.value) {
+        state.userPrefs.origin = { mode: "none", name: "", province: "", lat: null, lon: null };
+        saveUserPrefs();
+        updateOriginBadge();
+        render();
+        return;
+      }
       const chosen = state.cities.find((c) => c.name === els.originCitySelect.value);
       if (!chosen) return;
       state.userPrefs.origin = {
