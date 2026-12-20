@@ -1444,21 +1444,23 @@ button, input, select {
   color: #ffffff;
 }
 
-/* 高德自定义天气图标徽章 */
+/* 高德自定义天气气泡钉（定位针尖落在景点，圆头与字抬高在上方，避开底图原生文字重影） */
 .qcz-amap-pin {
   position: relative;
   width: 24px;
-  height: 24px;
+  height: 33px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   cursor: pointer;
+  transform-origin: bottom center;
   transition: transform 0.14s ease;
 }
 
 .qcz-amap-pin:hover,
 .qcz-amap-pin.is-selected {
-  transform: scale(1.18);
+  transform: scale(1.16);
   z-index: 10;
 }
 
@@ -1472,6 +1474,30 @@ button, input, select {
   justify-content: center;
   border: 1.8px solid #ffffff;
   box-shadow: 0 2px 6px rgba(15, 23, 20, 0.3);
+  z-index: 2;
+}
+
+.qcz-amap-stem {
+  width: 2.5px;
+  height: 10px;
+  margin-top: -1px;
+  background: #ffffff;
+  border-radius: 0 0 2px 2px;
+  box-shadow: 0 1px 3px rgba(15, 23, 20, 0.45);
+  position: relative;
+}
+
+.qcz-amap-stem::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  transform: translateX(-50%);
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #1d5b42;
+  border: 1px solid #ffffff;
 }
 
 .qcz-amap-pin.is-selected .qcz-amap-dot {
@@ -1487,7 +1513,10 @@ button, input, select {
 
 .qcz-amap-halo {
   position: absolute;
-  inset: -4px;
+  top: -3px;
+  left: -2px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 2px solid currentColor;
   opacity: 0.72;
@@ -1503,7 +1532,7 @@ button, input, select {
 .qcz-amap-label {
   position: absolute;
   left: 25px;
-  top: 50%;
+  top: 11px;
   transform: translateY(-50%);
   white-space: nowrap;
   font-size: 11px;
@@ -1546,6 +1575,7 @@ button, input, select {
   align-items: center;
   gap: 5px;
   padding: 3px 8px 3px 5px;
+  margin-bottom: 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.96);
   border: 1.5px solid rgba(255, 255, 255, 0.98);
@@ -1555,7 +1585,26 @@ button, input, select {
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
+  transform-origin: bottom center;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.qcz-amap-pill::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid rgba(255, 255, 255, 0.97);
+  filter: drop-shadow(0 1px 1px rgba(15, 23, 20, 0.2));
+}
+
+.qcz-amap-pill.is-selected::after {
+  border-top-color: #1a1f1c;
 }
 
 .qcz-amap-pill:hover,

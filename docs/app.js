@@ -45,7 +45,6 @@
     amapStyle: "normal",
     amapSatelliteLayer: null,
     amapRoadNetLayer: null,
-    amapCityLabelsLayer: null,
     amapMarkers: [],
     amapOverlays: [],
     amapLastModeKey: null,
@@ -1566,12 +1565,10 @@
     if (isSat) {
       if (!state.amapSatelliteLayer) state.amapSatelliteLayer = new window.AMap.TileLayer.Satellite();
       if (!state.amapRoadNetLayer) state.amapRoadNetLayer = new window.AMap.TileLayer.RoadNet();
-      if (state.amapCityLabelsLayer) state.amapCityLabelsLayer.hide();
       state.amap.add([state.amapSatelliteLayer, state.amapRoadNetLayer]);
     } else {
       if (state.amapSatelliteLayer) state.amap.remove(state.amapSatelliteLayer);
       if (state.amapRoadNetLayer) state.amap.remove(state.amapRoadNetLayer);
-      if (state.amapCityLabelsLayer) state.amapCityLabelsLayer.show();
       state.amap.setMapStyle(styleName === "whitesmoke" ? "amap://styles/whitesmoke" : "amap://styles/normal");
     }
   }
@@ -1596,7 +1593,7 @@
       const sx = px.getX();
       const sy = px.getY();
       const textLen = (meta.label || "").length;
-      const box = { x1: sx + 12, y1: sy - 10, x2: sx + 22 + textLen * 11.5, y2: sy + 10 };
+      const box = { x1: sx + 12, y1: sy - 32, x2: sx + 22 + textLen * 11.5, y2: sy - 12 };
       const collides = placedBoxes.some(
         (b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2)
       );
@@ -1837,7 +1834,7 @@
         const marker = new AMap.Marker({
           position: pos,
           content: el,
-          anchor: "center",
+          anchor: "bottom-center",
           zIndex: isSel ? 350 : 150 + orderRank[vis.key] * 20,
         });
         attachPinEvents(marker, it, d, false);
@@ -1856,12 +1853,13 @@
           <span class="qcz-amap-dot" style="background:${vis.color}">
             <svg viewBox="-7 -7 14 14" aria-hidden="true">${renderPinGlyph(it.kind)}</svg>
           </span>
+          <span class="qcz-amap-stem" aria-hidden="true"></span>
           <span class="qcz-amap-label">${escapeHtml(label)}</span>`;
 
         const marker = new AMap.Marker({
           position: pos,
           content: el,
-          anchor: "center",
+          anchor: "bottom-center",
           zIndex: isSel ? 350 : 120 + orderRank[vis.key] * 20,
         });
         attachPinEvents(marker, it, d, false);
@@ -1942,43 +1940,9 @@
         zooms: [3, 18],
         center: initView.center,
         mapStyle: "amap://styles/normal",
-        features: ["bg", "road", "building"],
         resizeEnable: true,
         showBuildingBlock: false,
       });
-
-      // 关闭底图自带的绿色景点 POI 后，用 LabelsLayer 补回克制的城市锚点名（避免与天气图标重影）
-      if (typeof AMap.LabelsLayer === "function" && typeof AMap.LabelMarker === "function" && state.cities.length) {
-        const cityLayer = new AMap.LabelsLayer({
-          zooms: [5, 16],
-          zIndex: 40,
-          collision: true,
-          allowCollision: false,
-        });
-        const cityMarkers = state.cities
-          .filter((c) => typeof c.lat === "number" && typeof c.lon === "number" && c.name)
-          .map(
-            (c) =>
-              new AMap.LabelMarker({
-                position: wgs84ToGcj02(c.lat, c.lon),
-                zooms: [5.2, 16],
-                text: {
-                  content: c.name,
-                  direction: "center",
-                  style: {
-                    fontSize: 11,
-                    fontWeight: "normal",
-                    fillColor: "#6c7670",
-                    strokeColor: "#ffffff",
-                    strokeWidth: 2,
-                  },
-                },
-              })
-          );
-        cityLayer.add(cityMarkers);
-        state.amap.add(cityLayer);
-        state.amapCityLabelsLayer = cityLayer;
-      }
       state.amap.on("zoomend", () => {
         const key = getAmapZoomModeKey(state.amap.getZoom());
         if (key !== state.amapLastModeKey || key === "detail") {
