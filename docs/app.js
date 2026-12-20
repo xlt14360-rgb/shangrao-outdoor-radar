@@ -39,7 +39,7 @@
     lookupError: "",
     chinaGeo: null,
     chinaGeoLoading: false,
-    mapLayer: "all", // 'all' | 'spots' | 'trails'
+    mapLayer: "spots", // 'all' | 'spots' | 'trails'
     mapPhenom: "all", // 'all' | 'cloud' | 'snow' | 'sunny' | 'free'
     mapSelected: null, // { type, id }
     mapView: { scale: 1, tx: 0, ty: 0 },
@@ -1454,6 +1454,14 @@
     renderChinaMap();
   }
 
+  function shortPinLabel(name) {
+    const clean = shortSpotTitle(name)
+      .split(/[→+·\s]/)[0]
+      .replace(/(?:南部登山|正穿轻徒步|反穿|大环线|轻徒步|徒步线|景区合法线|传统夜爬登顶线|绝壁穿越|经典徒步|奇石钻洞环线|一线天登顶徒步|国清寺|森林步道|竹海国家健身步道|高空栈道|红门)/g, "")
+      .trim();
+    return clean.length > 6 ? clean.slice(0, 6) : clean || shortSpotTitle(name).slice(0, 5);
+  }
+
   function applyMapTransform() {
     const vp = document.getElementById("mapViewport");
     if (!vp) return;
@@ -1463,14 +1471,37 @@
     // 缩放时反比例调节图标徽章大小，避免放大后变巨型贴纸
     const pinInv = 1 / Math.pow(scale, 0.72);
     const labelInv = 1 / Math.sqrt(scale);
-    const showLabels = scale >= 1.85;
-    vp.querySelectorAll(".map-pin").forEach((el) => {
+    const allowLabels = scale >= 1.9;
+    const placedBoxes = [];
+
+    // 高分/云海/雪景优先保留标签，碰撞重叠的自动隐藏，彻底告别密集堆字
+    const pins = Array.from(vp.querySelectorAll(".map-pin")).sort(
+      (a, b) => Number(b.dataset.priority || 0) - Number(a.dataset.priority || 0)
+    );
+    pins.forEach((el) => {
       const px = Number(el.dataset.x || 0);
       const py = Number(el.dataset.y || 0);
       const bs = Number(el.dataset.baseS || 1);
       el.setAttribute("transform", `translate(${px.toFixed(1)}, ${py.toFixed(1)}) scale(${(bs * pinInv).toFixed(3)})`);
       const lbl = el.querySelector(".map-pin-label");
-      if (lbl) lbl.classList.toggle("is-visible", showLabels);
+      if (!lbl) return;
+      if (!allowLabels) {
+        lbl.classList.remove("is-visible");
+        return;
+      }
+      const sx = px * scale + tx;
+      const sy = py * scale + ty;
+      const textLen = (lbl.textContent || "").length;
+      const box = { x1: sx + 8, y1: sy - 9, x2: sx + 16 + textLen * 10.5, y2: sy + 9 };
+      const collides = placedBoxes.some(
+        (b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2)
+      );
+      if (collides) {
+        lbl.classList.remove("is-visible");
+      } else {
+        placedBoxes.push(box);
+        lbl.classList.add("is-visible");
+      }
     });
     vp.querySelectorAll(".prov-label").forEach((el) => {
       el.setAttribute("font-size", (10.5 * labelInv).toFixed(1));
@@ -1559,12 +1590,17 @@
             ? `<circle class="map-pin-halo" cx="0" cy="0" r="9.5" stroke="${vis.color}" />`
             : "";
 
+        const priority =
+          (vis.key === "cloud" ? 300 : vis.key === "snow" ? 220 : vis.key === "warn" ? 200 : vis.key === "sunny" ? 120 : 40) +
+          it.eval.beautyScore +
+          (isSel ? 500 : 0);
+
         return `
-          <g class="map-pin" data-map-type="${it.type}" data-map-id="${escapeHtml(d.id)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" data-base-s="${baseS.toFixed(2)}" opacity="${isSel ? 1 : vis.opacity}">
+          <g class="map-pin" data-map-type="${it.type}" data-map-id="${escapeHtml(d.id)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" data-base-s="${baseS.toFixed(2)}" data-priority="${priority}" opacity="${isSel ? 1 : vis.opacity}">
             ${halo}
             <circle class="map-pin-bg" cx="0" cy="0" r="9" fill="${vis.color}" stroke="${isSel ? "#1a1f1c" : "#ffffff"}" stroke-width="${isSel ? 2 : 1.5}" />
             <g pointer-events="none">${renderPinGlyph(it.kind)}</g>
-            <text class="map-pin-label" x="12" y="3.5">${escapeHtml(shortSpotTitle(d.name))}</text>
+            <text class="map-pin-label" x="12" y="3.5">${escapeHtml(shortPinLabel(d.name))}</text>
           </g>`;
       })
       .join("");
