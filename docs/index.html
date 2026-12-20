@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>风光雷达 · 全国天气与免票</title>
-  <link rel="stylesheet" href="style.css?v=20261220g" />
+  <link rel="stylesheet" href="style.css?v=20261220h" />
 </head>
 <body>
   <!-- 极简顶部导航 -->
@@ -22,6 +22,9 @@
         <div class="segmented" role="tablist" aria-label="视图切换">
           <button class="seg-btn active" data-tab="spots" role="tab" aria-selected="true">
             风光 <span class="seg-count" id="tabSpotsCount">0</span>
+          </button>
+          <button class="seg-btn" data-tab="trails" role="tab" aria-selected="false">
+            徒步 <span class="seg-count" id="tabTrailsCount">0</span>
           </button>
           <button class="seg-btn" data-tab="deals" role="tab" aria-selected="false">
             优惠情报 <span class="seg-count" id="tabDealsCount">0</span>
@@ -109,6 +112,7 @@
             <button type="button" class="pill-sm" data-preset="weekend">本周末</button>
             <button type="button" class="pill-sm active" data-preset="3days">未来3天</button>
             <button type="button" class="pill-sm" data-preset="7days">未来7天</button>
+            <button type="button" class="pill-sm" data-preset="14days">14天</button>
           </div>
           <div class="date-inputs">
             <input id="startDateInput" type="date" aria-label="出发日期" />
@@ -141,6 +145,13 @@
               <option value="all">全部景观类型</option>
             </select>
 
+            <select id="difficultyFilter" class="trail-only-control" hidden aria-label="徒步难度">
+              <option value="all">全部难度</option>
+              <option value="入门">入门（新手友好）</option>
+              <option value="进阶">进阶（需体能）</option>
+              <option value="硬核">硬核（重装/强体能）</option>
+            </select>
+
             <select id="dealTypeFilter" class="deal-only-control" hidden aria-label="优惠类型">
               <option value="all">全部优惠类型</option>
               <option value="首道免票">首道免票</option>
@@ -158,6 +169,10 @@
             <label class="toggle-item spot-only-control">
               <input type="checkbox" id="onlyHasDeal" />
               <span>有免票/优惠</span>
+            </label>
+            <label class="toggle-item trail-only-control" hidden>
+              <input type="checkbox" id="onlyFreeTrail" />
+              <span>只看 0 元野线</span>
             </label>
             <label class="toggle-item deal-only-control" hidden>
               <input type="checkbox" id="hideExpired" checked />
@@ -206,6 +221,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261220g"></script>
+  <script src="app.js?v=20261220h"></script>
 </body>
 </html>

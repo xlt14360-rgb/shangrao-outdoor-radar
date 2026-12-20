@@ -17,6 +17,7 @@ from .geo_db import (
     export_frontend_cities,
     haversine_km,
 )
+from .trails_db import TRAILS_DB
 from .weather import evaluate_scenic_window
 
 
@@ -266,6 +267,66 @@ def build_scenic_spots_payload(
     return spots_out
 
 
+def build_trails_payload(
+    weather_by_id: Dict[str, List[Dict[str, Any]]],
+    existing_trails: List[Dict[str, Any]],
+    origin_city: str = "上饶",
+    today: Optional[dt.date] = None,
+) -> List[Dict[str, Any]]:
+    """装配全国精选合法徒步路线数据：注入 14 天天气、风险评估与参考实景封面图。"""
+    today = today or dt.date.today()
+    end_3d = (today + dt.timedelta(days=2)).strftime("%Y-%m-%d")
+    start_str = today.strftime("%Y-%m-%d")
+
+    prev_weather_map = {
+        t.get("id"): t.get("weather_days", [])
+        for t in existing_trails
+        if isinstance(t, dict) and t.get("id")
+    }
+    images_path = Path(__file__).resolve().parent / "spot_images.json"
+    spot_images: Dict[str, str] = {}
+    if images_path.exists():
+        try:
+            spot_images = json.loads(images_path.read_text(encoding="utf-8"))
+        except Exception:
+            spot_images = {}
+    orig = ORIGIN_CITIES.get(origin_city, ORIGIN_CITIES["上饶"])
+
+    out: List[Dict[str, Any]] = []
+    for base_t in TRAILS_DB:
+        tid = base_t["id"]
+        days = weather_by_id.get(tid) or prev_weather_map.get(tid) or []
+        pseudo_spot = {
+            "beauty_base": 92 if base_t["difficulty"] == "硬核" else 89,
+            "elevation": base_t["elevation_max"],
+            "best_months": base_t["best_months"],
+            "style_group": "nature",
+        }
+        eval_res = evaluate_scenic_window(pseudo_spot, days, start_date=start_str, end_date=end_3d)
+        km = haversine_km(orig[2], orig[3], base_t["lat"], base_t["lon"])
+        ref_spot_id = base_t.get("image_ref_spot")
+        out.append(
+            {
+                **base_t,
+                "elevation": base_t["elevation_max"],
+                "beauty_base": pseudo_spot["beauty_base"],
+                "region": PROVINCE_TO_REGION.get(base_t["province"], "全国"),
+                "image_url": spot_images.get(ref_spot_id) if ref_spot_id else None,
+                "distance_km": km,
+                "travel_label": estimate_travel_label(km),
+                "weather_days": days,
+                "beauty_score": eval_res["beauty_score"],
+                "weather_badge": eval_res["weather_badge"],
+                "phenomenon": eval_res["phenomenon"],
+                "best_day": eval_res["best_day"],
+                "warning": eval_res["warning"],
+            }
+        )
+
+    out.sort(key=lambda x: x["beauty_score"], reverse=True)
+    return out
+
+
 def merge_and_save_deals(
     data_path: Path,
     incoming_deals: List[Dict[str, Any]],
@@ -281,6 +342,7 @@ def merge_and_save_deals(
     existing_store = load_store(data_path)
     existing_deals: List[Dict[str, Any]] = existing_store.get("deals", [])
     existing_spots: List[Dict[str, Any]] = existing_store.get("spots", [])
+    existing_trails: List[Dict[str, Any]] = existing_store.get("trails", [])
 
     orig = ORIGIN_CITIES.get(origin_city, ORIGIN_CITIES["上饶"])
     by_id: Dict[str, Dict[str, Any]] = {}
@@ -355,6 +417,12 @@ def merge_and_save_deals(
         origin_city=origin_city,
         today=today,
     )
+    trails_payload = build_trails_payload(
+        weather_by_id=weather_by_id or {},
+        existing_trails=existing_trails,
+        origin_city=origin_city,
+        today=today,
+    )
 
     active_deals_count = sum(1 for d in all_deals if d["status"] != "expired")
     free_deals_count = sum(1 for d in all_deals if d["status"] != "expired" and "免" in d.get("deal_type", ""))
@@ -366,9 +434,11 @@ def merge_and_save_deals(
         "home_city": origin_city,
         "cities": export_frontend_cities(),
         "spots": spots_payload,
+        "trails": trails_payload,
         "deals": all_deals,
         "stats": {
             "spots_total": len(spots_payload),
+            "trails_total": len(trails_payload),
             "high_beauty": high_beauty_count,
             "cloud_sea": cloud_sea_count,
             "total": len(all_deals),

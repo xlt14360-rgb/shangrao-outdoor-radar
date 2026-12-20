@@ -12,6 +12,7 @@ from .geo_db import SCENIC_SPOTS_DB
 from .notifier import notify_all
 from .parser import parse_articles
 from .storage import merge_and_save_deals
+from .trails_db import TRAILS_DB
 from .weather import fetch_batch_weather
 
 
@@ -62,7 +63,7 @@ def run_pipeline(
     else:
         raw_articles, fetch_stats = fetch_all_sources(config)
         parsed_deals = parse_articles(raw_articles, config)
-        weather_by_id, weather_stats = fetch_batch_weather(SCENIC_SPOTS_DB, forecast_days=14)
+        weather_by_id, weather_stats = fetch_batch_weather(SCENIC_SPOTS_DB + TRAILS_DB, forecast_days=14)
 
     store, newly_added = merge_and_save_deals(
         data_path=out_path,

@@ -13,6 +13,7 @@
 
   const state = {
     spots: [],
+    trails: [],
     deals: [],
     cities: [],
     updatedAt: "",
@@ -20,9 +21,11 @@
     activeTab: "spots",
     region: "all",
     styleGroup: "all",
+    activeDatePreset: "3days",
     renderedSpots: [],
+    renderedTrails: [],
     renderedDeals: [],
-    openModalItem: null, // { type: 'spot' | 'deal' | 'planner', id?: string }
+    openModalItem: null, // { type: 'spot' | 'trail' | 'deal' | 'planner', id?: string }
     modalNearbySelected: new Set(),
     plannerOrder: [], // spot ids
     plannerChecked: new Set(),
@@ -41,6 +44,7 @@
     headerMeta: document.getElementById("headerMeta"),
     tabBtns: document.querySelectorAll(".seg-btn"),
     tabSpotsCount: document.getElementById("tabSpotsCount"),
+    tabTrailsCount: document.getElementById("tabTrailsCount"),
     tabDealsCount: document.getElementById("tabDealsCount"),
     refreshBtn: document.getElementById("refreshBtn"),
     exportFavBtn: document.getElementById("exportFavBtn"),
@@ -69,9 +73,11 @@
     regionPills: document.getElementById("regionPills"),
     provinceFilter: document.getElementById("provinceFilter"),
     landscapeFilter: document.getElementById("landscapeFilter"),
+    difficultyFilter: document.getElementById("difficultyFilter"),
     dealTypeFilter: document.getElementById("dealTypeFilter"),
     onlyGoodWeather: document.getElementById("onlyGoodWeather"),
     onlyHasDeal: document.getElementById("onlyHasDeal"),
+    onlyFreeTrail: document.getElementById("onlyFreeTrail"),
     hideExpired: document.getElementById("hideExpired"),
     onlySaved: document.getElementById("onlySaved"),
     statSaved: document.getElementById("statSaved"),
@@ -385,14 +391,48 @@
     } else if (preset === "7days") {
       end = addDays(baseStr, 6);
       label = "未来 7 天";
+    } else if (preset === "14days") {
+      end = maxStr;
+      label = "未来 14 天";
     }
 
+    state.activeDatePreset = preset;
     els.startDateInput.value = start;
     els.endDateInput.value = end;
     els.dateTriggerText.textContent = label;
     els.datePresets.querySelectorAll(".pill-sm").forEach((b) => {
       b.classList.toggle("active", b.dataset.preset === preset);
     });
+  }
+
+  function renderModalDateBar() {
+    const startD = els.startDateInput.value;
+    const endD = els.endDateInput.value;
+    const minD = els.startDateInput.min || "";
+    const maxD = els.endDateInput.max || "";
+    const presets = [
+      ["today", "今天"],
+      ["tomorrow", "明天"],
+      ["weekend", "本周末"],
+      ["3days", "3天"],
+      ["7days", "7天"],
+      ["14days", "14天"],
+    ];
+    const pills = presets
+      .map(
+        ([k, lbl]) =>
+          `<button type="button" class="pill-sm ${state.activeDatePreset === k ? "active" : ""}" data-modal-preset="${k}">${lbl}</button>`
+      )
+      .join("");
+    return `
+      <div class="modal-date-bar">
+        <div class="pill-row">${pills}</div>
+        <div class="date-inputs">
+          <input type="date" data-modal-date="start" value="${escapeHtml(startD)}" min="${escapeHtml(minD)}" max="${escapeHtml(maxD)}" aria-label="弹窗出发日期" />
+          <span>—</span>
+          <input type="date" data-modal-date="end" value="${escapeHtml(endD)}" min="${escapeHtml(minD)}" max="${escapeHtml(maxD)}" aria-label="弹窗返程日期" />
+        </div>
+      </div>`;
   }
 
   function updateOriginUI() {
@@ -577,9 +617,11 @@
       state.region !== "all" ||
       els.provinceFilter.value !== "all" ||
       els.landscapeFilter.value !== "all" ||
+      els.difficultyFilter.value !== "all" ||
       els.dealTypeFilter.value !== "all" ||
       els.onlyGoodWeather.checked ||
       els.onlyHasDeal.checked ||
+      els.onlyFreeTrail.checked ||
       els.onlySaved.checked;
     els.filterDot.hidden = !hasExtra;
   }
@@ -849,6 +891,7 @@
       const baseIds = new Set(baseSpots.map((s) => s.id));
       const savedCustom = (state.userPrefs.customSpots || []).filter((s) => s && s.id && !baseIds.has(s.id));
       state.spots = [...savedCustom, ...baseSpots];
+      state.trails = Array.isArray(data.trails) ? data.trails : [];
       state.deals = Array.isArray(data.deals) ? data.deals : [];
       state.cities = Array.isArray(data.cities) ? data.cities : [];
       state.updatedAt = data.updated_at || "";
@@ -1046,29 +1089,174 @@
       </article>`;
   }
 
+  function computeFilteredTrails() {
+    const orig = state.userPrefs.origin;
+    const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
+    const maxKm = Number(state.userPrefs.maxRadiusKm || 4000);
+    const startD = els.startDateInput.value;
+    const endD = els.endDateInput.value;
+    const kw = els.searchInput.value.trim().toLowerCase();
+    const prov = els.provinceFilter.value;
+    const diff = els.difficultyFilter.value;
+    const onlyFree = els.onlyFreeTrail.checked;
+    const onlySaved = els.onlySaved.checked;
+    const sortBy = els.sortFilter.value;
+
+    const list = [];
+    for (const t of state.trails) {
+      const km = hasOrigin ? haversineKm(orig.lat, orig.lon, t.lat, t.lon) : null;
+      if (hasOrigin && maxKm < 4000 && km !== null && km > maxKm) continue;
+      if (state.region !== "all" && t.region !== state.region) continue;
+      if (prov !== "all" && t.province !== prov) continue;
+      if (diff !== "all" && t.difficulty !== diff) continue;
+      if (onlyFree && !t.free_trail) continue;
+      if (onlySaved && !state.userPrefs.saved[t.id]) continue;
+
+      const evalRes = evaluateSpotWindow(t, startD, endD);
+      if (kw) {
+        const hay = `${t.name} ${t.route} ${t.province} ${t.city} ${t.difficulty} ${t.season_notes} ${t.supply_note}`.toLowerCase();
+        if (!hay.includes(kw)) continue;
+      }
+
+      list.push({
+        ...t,
+        km,
+        locCompact: hasOrigin && km !== null ? `${t.province} · ${formatShortDistance(km)}` : `${t.province} · ${t.city}`,
+        travelLabel: hasOrigin ? formatTravelLabel(km) : `${t.province} · ${t.city}`,
+        eval: evalRes,
+      });
+    }
+
+    list.sort((a, b) => {
+      if (sortBy === "distance") return (a.km ?? 99999) - (b.km ?? 99999);
+      if (sortBy === "value") {
+        if (a.free_trail !== b.free_trail) return a.free_trail ? -1 : 1;
+        return b.eval.beautyScore - a.eval.beautyScore;
+      }
+      return b.eval.beautyScore - a.eval.beautyScore;
+    });
+
+    return list;
+  }
+
+  function renderTrailCard(t) {
+    const isSaved = !!state.userPrefs.saved[t.id];
+    const isVisited = !!state.userPrefs.visited[t.id];
+    const fallbackCls = t.image_url ? "" : "no-img";
+    const best = t.eval.bestDayObj;
+    const weatherLine = best
+      ? `${best.icon} ${best.date.slice(5)} ${best.tmin}~${best.tmax}°C · ${t.trail_km}km · ↗${t.elevation_gain}m`
+      : `${t.trail_km}km · ↗${t.elevation_gain}m · ${t.duration}`;
+
+    const tags = [];
+    if (t.eval.warning) tags.push(`<span class="subtle-tag warn">天气风险</span>`);
+    else if (t.free_trail) tags.push(`<span class="subtle-tag deal">0元野线</span>`);
+    tags.push(`<span class="subtle-tag ${t.difficulty === "硬核" ? "highlight" : ""}">${escapeHtml(t.difficulty)} · ${escapeHtml(t.duration)}</span>`);
+    if (isVisited) tags.push(`<span class="subtle-tag">已走过</span>`);
+
+    return `
+      <article class="spot-card" data-open-type="trail" data-open-id="${escapeHtml(t.id)}">
+        <div class="cover-wrap ${fallbackCls}">
+          ${
+            t.image_url
+              ? `<img src="${escapeHtml(t.image_url)}" loading="lazy" alt="${escapeHtml(t.name)}" onerror="this.parentElement.classList.add('no-img'); this.remove();" />`
+              : ""
+          }
+          <button
+            type="button"
+            class="cover-fav-btn ${isSaved ? "is-saved" : ""}"
+            data-action="save"
+            data-id="${escapeHtml(t.id)}"
+            title="${isSaved ? "取消想去" : "加入想去"}"
+          >${isSaved ? "★" : "☆"}</button>
+          <span class="cover-score ${t.eval.warning ? "is-warn" : ""}">${escapeHtml(t.eval.beautyScore)} 分</span>
+        </div>
+
+        <div class="spot-body">
+          <div class="spot-title-row">
+            <h2 class="spot-title">${escapeHtml(shortSpotTitle(t.name))}</h2>
+            <span class="spot-loc">${escapeHtml(t.locCompact)}</span>
+          </div>
+          <p class="spot-weather-line">${escapeHtml(weatherLine)}</p>
+          <div class="spot-meta-row">${tags.slice(0, 2).join("")}</div>
+        </div>
+      </article>`;
+  }
+
+  function buildTrailPrompt(t) {
+    const orig = state.userPrefs.origin;
+    const originText =
+      orig.mode === "city" && orig.name
+        ? `${orig.province}·${orig.name}`
+        : orig.mode === "gps" && typeof orig.lat === "number"
+        ? `当前GPS位置(${orig.lat.toFixed(2)}, ${orig.lon.toFixed(2)})`
+        : "[请填写出发城市]";
+    const startD = els.startDateInput.value || formatLocalDate(new Date());
+    const endD = els.endDateInput.value || startD;
+    const ev = evaluateSpotWindow(t, startD, endD);
+    const wStr = ev.windowDays
+      .map((d) => `${d.date.slice(5)} ${d.label} ${d.tmin}~${d.tmax}°C(雨${d.precip_prob}%, 风${d.wind_max}km/h)`)
+      .join("；");
+    const note = state.userPrefs.notes[t.id];
+
+    return [
+      `请作为资深领队，帮我制定「${t.name}」的徒步执行方案与安全检查表。`,
+      "",
+      "### 路线与实时气象信息（由风光雷达整理）",
+      `- 出发地：${originText} ｜ 计划窗口：${startD} ~ ${endD}`,
+      `- 轨迹概览：${t.route}`,
+      `- 强度数据：全长 ${t.trail_km}km ｜ 累计爬升 ${t.elevation_gain}m ｜ 最高海拔 ${t.elevation_max}m ｜ 建议耗时 ${t.duration} ｜ 难度：${t.difficulty} ｜ 门票：${t.free_trail ? "0元野线/基本免费" : "需景区门票"}`,
+      `- 预报天气：${wStr || "暂无"}`,
+      `- 气象评估：${ev.phenomenon}${ev.warning ? `（⚠️ ${ev.warning}）` : ""}`,
+      `- 补给与下撤：${t.supply_note}`,
+      `- 已知提醒：${t.hiking_tip}`,
+      note ? `- 我的备忘：${note}` : "",
+      "",
+      "### 请按以下结构输出",
+      "1. **当前天气窗口是否适合出发**（结合气温/降水/风速判断失温、滑坠、大雾风险及最佳起登日）",
+      "2. **起点与终点交通接驳方案**（从出发地如何到达徒步起点、终点如何返程）",
+      "3. **分段行程与时间节点**（含关门/天黑前安全下撤点、营地/客栈建议）",
+      "4. **水粮配比与核心装备清单**（衣服分层、防雨防风、冰爪/头灯/登山杖/护膝/充电宝）",
+      "5. **省钱攻略与应急预案**（天气突变如何安全下撤或平替周边路线）",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
   function render() {
     const spots = computeFilteredSpots();
+    const trails = computeFilteredTrails();
     const deals = computeFilteredDeals();
     state.renderedSpots = spots;
+    state.renderedTrails = trails;
     state.renderedDeals = deals;
 
     const cloudCount = spots.filter((s) => s.eval.phenomenaList.some((p) => p.includes("云海"))).length;
     const freeDealsCount = state.deals.filter((d) => d.status !== "expired" && String(d.deal_type || "").includes("免")).length;
-    els.headerMeta.textContent = `${state.spots.length} 处风光 · ${cloudCount} 处云海窗口 · ${freeDealsCount} 条免票`;
+    els.headerMeta.textContent = `${state.spots.length} 处风光 · ${state.trails.length} 条徒步 · ${freeDealsCount} 条免票`;
     els.tabSpotsCount.textContent = spots.length;
+    if (els.tabTrailsCount) els.tabTrailsCount.textContent = trails.length;
     els.tabDealsCount.textContent = deals.length;
     updateSavedCount();
     updateFilterDot();
 
     const isSpot = state.activeTab === "spots";
+    const isTrail = state.activeTab === "trails";
+    const isDeal = state.activeTab === "deals";
     document.querySelectorAll(".spot-only-control").forEach((el) => (el.hidden = !isSpot));
-    document.querySelectorAll(".deal-only-control").forEach((el) => (el.hidden = isSpot));
+    document.querySelectorAll(".trail-only-control").forEach((el) => (el.hidden = !isTrail));
+    document.querySelectorAll(".deal-only-control").forEach((el) => (el.hidden = !isDeal));
 
     if (isSpot) {
-      els.resultCount.textContent = `共 ${spots.length} 处 · 点击卡片查看多日天气、攻略与视频`;
+      els.resultCount.textContent = `共 ${spots.length} 处 · 点击卡片查看 14 天天气、顺路联游与 AI 指令`;
       els.cardsGrid.innerHTML = spots.length
         ? spots.map(renderSpotCard).join("")
         : `<div class="empty-state">当前条件下没有匹配的风光，试试放宽距离或重置筛选。</div>`;
+    } else if (isTrail) {
+      els.resultCount.textContent = `共 ${trails.length} 条合法精选路线 · 务必下载两步路/六只脚离线轨迹`;
+      els.cardsGrid.innerHTML = trails.length
+        ? trails.map(renderTrailCard).join("")
+        : `<div class="empty-state">当前条件下没有匹配的徒步路线，试试放宽难度或距离。</div>`;
     } else {
       els.resultCount.textContent = `共 ${deals.length} 条景区免票与优惠情报`;
       els.cardsGrid.innerHTML = deals.length
@@ -1169,6 +1357,7 @@
 
         <div>
           <h3 class="modal-section-title">所选时间窗天气 · ${escapeHtml(ev.phenomenon)}</h3>
+          ${renderModalDateBar()}
           <div class="modal-weather-strip">${weatherChips || '<span class="muted-meta">暂无逐日预报</span>'}</div>
         </div>
 
@@ -1215,6 +1404,110 @@
             <a class="btn-action" href="https://search.bilibili.com/all?keyword=${encodeURIComponent(shortName + " 风景 航拍")}" target="_blank" rel="noopener noreferrer">B站搜视频</a>
             <a class="btn-action" href="https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(shortName + " 实拍 风景")}" target="_blank" rel="noopener noreferrer">小红书实拍</a>
             <a class="btn-action" href="https://www.bing.com/search?q=${encodeURIComponent(shortName + " 最新门票 预约")}" target="_blank" rel="noopener noreferrer">公告 ↗</a>
+          </div>
+        </div>
+
+        ${renderAiLaunchBox()}
+      </div>`;
+
+    els.detailModal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function openTrailModal(id, keepState = false) {
+    const t = state.renderedTrails.find((x) => x.id === id) || state.trails.find((x) => x.id === id);
+    if (!t) return;
+    if (!keepState) {
+      state.showPromptBox = false;
+      state.showPromptPreview = false;
+    }
+    state.openModalItem = { type: "trail", id };
+    const isSaved = !!state.userPrefs.saved[t.id];
+    const isVisited = !!state.userPrefs.visited[t.id];
+    const note = state.userPrefs.notes[t.id] || "";
+    const shortName = shortSpotTitle(t.name);
+    const ev = evaluateSpotWindow(t, els.startDateInput.value, els.endDateInput.value);
+    const travelLabel =
+      state.userPrefs.origin.mode !== "none" && typeof state.userPrefs.origin.lat === "number"
+        ? formatTravelLabel(haversineKm(state.userPrefs.origin.lat, state.userPrefs.origin.lon, t.lat, t.lon))
+        : `${t.province} · ${t.city}`;
+
+    const weatherChips = (ev.windowDays || [])
+      .map((d) => {
+        const isBest = d.date === ev.bestDay;
+        return `
+          <div class="day-chip ${isBest ? "best-day" : ""}">
+            <div class="d-meta">${escapeHtml(d.date.slice(5))}</div>
+            <div class="d-icon">${escapeHtml(d.icon)}</div>
+            <div class="d-temp">${escapeHtml(d.tmin)}~${escapeHtml(d.tmax)}°</div>
+            <div class="d-meta">雨${escapeHtml(d.precip_prob)}%</div>
+          </div>`;
+      })
+      .join("");
+
+    els.modalContent.innerHTML = `
+      <div class="modal-hero">
+        ${t.image_url ? `<img src="${escapeHtml(t.image_url)}" alt="${escapeHtml(t.name)}" onerror="this.remove();" />` : ""}
+      </div>
+      <div class="modal-body">
+        <div class="modal-title-row">
+          <div>
+            <h2 class="modal-title" id="modalTitle">${escapeHtml(t.name)}</h2>
+            <p class="modal-sub">${escapeHtml(travelLabel)} · ${t.free_trail ? "0元野线/免费" : "需景区门票"} · 最高海拔 ${escapeHtml(t.elevation_max)}m</p>
+          </div>
+          <span class="modal-score-big">${escapeHtml(ev.beautyScore)} 分</span>
+        </div>
+
+        <div class="trail-metrics-grid">
+          <div class="trail-metric-box"><div class="tm-val">${escapeHtml(t.trail_km)} km</div><div class="tm-lbl">全程里程</div></div>
+          <div class="trail-metric-box"><div class="tm-val">↗ ${escapeHtml(t.elevation_gain)} m</div><div class="tm-lbl">累计爬升</div></div>
+          <div class="trail-metric-box"><div class="tm-val">${escapeHtml(t.duration)}</div><div class="tm-lbl">参考耗时</div></div>
+          <div class="trail-metric-box"><div class="tm-val">${escapeHtml(t.difficulty)}</div><div class="tm-lbl">强度等级</div></div>
+        </div>
+
+        <div class="trail-route-line"><strong>路线轨迹：</strong>${escapeHtml(t.route)}</div>
+
+        <p class="modal-sub" style="color:var(--ink);">${escapeHtml(t.season_notes)}</p>
+
+        ${ev.warning ? `<div class="modal-callout warn">⚠️ ${escapeHtml(ev.warning)}（高海拔/脊线徒步请务必评估撤退！）</div>` : ""}
+
+        <div>
+          <h3 class="modal-section-title">所选时间窗天气 · ${escapeHtml(ev.phenomenon)}</h3>
+          ${renderModalDateBar()}
+          <div class="modal-weather-strip">${weatherChips || '<span class="muted-meta">暂无逐日预报</span>'}</div>
+        </div>
+
+        <div>
+          <h3 class="modal-section-title">补给 / 营地 / 下撤点</h3>
+          <div class="modal-callout">${escapeHtml(t.supply_note)}</div>
+        </div>
+
+        <div>
+          <h3 class="modal-section-title">装备与安全提示（安全第一）</h3>
+          <div class="modal-callout">${escapeHtml(t.hiking_tip)} <strong>请务必在「两步路/六只脚」提前下载离线轨迹并关注防火封山通告。</strong></div>
+        </div>
+
+        <input
+          class="modal-note"
+          type="text"
+          data-modal-note-id="${escapeHtml(t.id)}"
+          value="${escapeHtml(note)}"
+          placeholder="记录你的配速、队友、补给备忘..."
+        />
+
+        <div class="modal-actions">
+          <div class="btn-group">
+            <button type="button" class="btn-action ${isSaved ? "active-star" : ""}" data-modal-action="save" data-id="${escapeHtml(t.id)}">
+              ${isSaved ? "★ 已加想去" : "☆ 想去"}
+            </button>
+            <button type="button" class="btn-action" data-modal-action="visit" data-id="${escapeHtml(t.id)}">
+              ${isVisited ? "✓ 已走过" : "打卡完成"}
+            </button>
+          </div>
+          <div class="btn-group" style="flex-wrap:wrap;">
+            <button type="button" class="btn-action primary" data-modal-action="gen-trail-prompt" data-id="${escapeHtml(t.id)}">复制 AI 徒步指令</button>
+            <a class="btn-action" href="https://search.bilibili.com/all?keyword=${encodeURIComponent(shortName + " 徒步 攻略")}" target="_blank" rel="noopener noreferrer">B站搜攻略</a>
+            <a class="btn-action" href="https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(shortName + " 徒步 路况")}" target="_blank" rel="noopener noreferrer">小红书路况</a>
           </div>
         </div>
 
@@ -1496,6 +1789,7 @@
         if (els.startDateInput.value && els.endDateInput.value && els.endDateInput.value < els.startDateInput.value) {
           els.endDateInput.value = els.startDateInput.value;
         }
+        state.activeDatePreset = "";
         els.dateTriggerText.textContent = `${els.startDateInput.value.slice(5)}~${els.endDateInput.value.slice(5)}`;
         els.datePresets.querySelectorAll(".pill-sm").forEach((b) => b.classList.remove("active"));
         render();
@@ -1516,10 +1810,12 @@
       els.searchInput,
       els.provinceFilter,
       els.landscapeFilter,
+      els.difficultyFilter,
       els.dealTypeFilter,
       els.sortFilter,
       els.onlyGoodWeather,
       els.onlyHasDeal,
+      els.onlyFreeTrail,
       els.hideExpired,
       els.onlySaved,
     ].forEach((el) => el.addEventListener("input", render));
@@ -1531,9 +1827,11 @@
       els.searchInput.value = "";
       els.provinceFilter.value = "all";
       els.landscapeFilter.value = "all";
+      els.difficultyFilter.value = "all";
       els.dealTypeFilter.value = "all";
       els.onlyGoodWeather.checked = false;
       els.onlyHasDeal.checked = false;
+      els.onlyFreeTrail.checked = false;
       els.onlySaved.checked = false;
       els.regionPills.querySelectorAll(".pill-sm").forEach((b) => b.classList.toggle("active", b.dataset.region === "all"));
       els.styleSegment.querySelectorAll(".mini-seg").forEach((b) => b.classList.toggle("active", b.dataset.style === "all"));
@@ -1556,6 +1854,8 @@
       if (!card) return;
       if (card.dataset.openType === "spot") {
         openSpotModal(card.dataset.openId);
+      } else if (card.dataset.openType === "trail") {
+        openTrailModal(card.dataset.openId);
       } else {
         openDealModal(card.dataset.openId);
       }
@@ -1603,6 +1903,16 @@
     });
 
     els.modalContent.addEventListener("click", async (e) => {
+      // 弹窗内直接切换天气时间窗快捷档位（无需关闭弹窗）
+      const modalPresetBtn = e.target.closest("[data-modal-preset]");
+      if (modalPresetBtn && state.openModalItem) {
+        applyDatePreset(modalPresetBtn.dataset.modalPreset);
+        render();
+        if (state.openModalItem.type === "spot") openSpotModal(state.openModalItem.id, true);
+        else if (state.openModalItem.type === "trail") openTrailModal(state.openModalItem.id, true);
+        return;
+      }
+
       // 顺路周边勾选
       const nearbyBtn = e.target.closest("[data-nearby-id]");
       if (nearbyBtn && state.openModalItem?.type === "spot") {
@@ -1648,7 +1958,20 @@
       if (action === "toggle-preview") {
         state.showPromptPreview = !state.showPromptPreview;
         if (state.openModalItem?.type === "spot") openSpotModal(state.openModalItem.id, true);
+        else if (state.openModalItem?.type === "trail") openTrailModal(state.openModalItem.id, true);
         else if (state.openModalItem?.type === "planner") openPlannerModal(true);
+        return;
+      }
+
+      if (action === "gen-trail-prompt" && state.openModalItem?.type === "trail") {
+        const trail = state.trails.find((x) => x.id === state.openModalItem.id);
+        if (!trail) return;
+        const prompt = buildTrailPrompt(trail);
+        state.lastGeneratedPrompt = prompt;
+        state.showPromptBox = true;
+        const ok = await copyToClipboard(prompt);
+        showToast(ok ? "徒步执行指令已复制！选个 AI 粘贴即可" : "已生成指令，点「预览/微调」手动复制");
+        openTrailModal(trail.id, true);
         return;
       }
 
@@ -1704,11 +2027,30 @@
       render();
       if (state.openModalItem) {
         if (state.openModalItem.type === "spot") openSpotModal(id, true);
+        else if (state.openModalItem.type === "trail") openTrailModal(id, true);
         else if (state.openModalItem.type === "deal") openDealModal(id);
       }
     });
 
     els.modalContent.addEventListener("change", (e) => {
+      // 弹窗内自定义起止日期直接刷新
+      const modalDateInput = e.target.closest("[data-modal-date]");
+      if (modalDateInput && state.openModalItem) {
+        if (modalDateInput.dataset.modalDate === "start") {
+          els.startDateInput.value = modalDateInput.value;
+          if (els.endDateInput.value < els.startDateInput.value) els.endDateInput.value = els.startDateInput.value;
+        } else {
+          els.endDateInput.value = modalDateInput.value;
+          if (els.endDateInput.value < els.startDateInput.value) els.startDateInput.value = els.endDateInput.value;
+        }
+        state.activeDatePreset = "";
+        els.dateTriggerText.textContent = `${els.startDateInput.value.slice(5)}~${els.endDateInput.value.slice(5)}`;
+        els.datePresets.querySelectorAll(".pill-sm").forEach((b) => b.classList.remove("active"));
+        render();
+        if (state.openModalItem.type === "spot") openSpotModal(state.openModalItem.id, true);
+        else if (state.openModalItem.type === "trail") openTrailModal(state.openModalItem.id, true);
+        return;
+      }
       const plannerCheck = e.target.closest("[data-planner-check]");
       if (plannerCheck && state.openModalItem?.type === "planner") {
         const sid = plannerCheck.dataset.plannerCheck;

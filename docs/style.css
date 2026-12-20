@@ -1271,6 +1271,61 @@ button, input, select {
   cursor: default;
 }
 
+/* 详情弹窗内嵌时间切换与徒步指标 */
+.modal-date-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.modal-date-bar .date-inputs input {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.trail-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.trail-metric-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 10px;
+  text-align: center;
+}
+
+.trail-metric-box .tm-val {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.trail-metric-box .tm-lbl {
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 2px;
+}
+
+.trail-route-line {
+  background: var(--bg);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.trail-route-line strong {
+  color: var(--ink);
+}
+
 /* 响应式 */
 @media (max-width: 1024px) {
   .cards-grid {
@@ -1305,5 +1360,8 @@ button, input, select {
   }
   .modal-body {
     padding: 18px;
+  }
+  .trail-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
