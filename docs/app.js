@@ -45,6 +45,7 @@
     amapStyle: "normal",
     amapSatelliteLayer: null,
     amapRoadNetLayer: null,
+    amapCityLabelsLayer: null,
     amapMarkers: [],
     amapOverlays: [],
     amapLastModeKey: null,
@@ -1565,10 +1566,12 @@
     if (isSat) {
       if (!state.amapSatelliteLayer) state.amapSatelliteLayer = new window.AMap.TileLayer.Satellite();
       if (!state.amapRoadNetLayer) state.amapRoadNetLayer = new window.AMap.TileLayer.RoadNet();
+      if (state.amapCityLabelsLayer) state.amapCityLabelsLayer.hide();
       state.amap.add([state.amapSatelliteLayer, state.amapRoadNetLayer]);
     } else {
       if (state.amapSatelliteLayer) state.amap.remove(state.amapSatelliteLayer);
       if (state.amapRoadNetLayer) state.amap.remove(state.amapRoadNetLayer);
+      if (state.amapCityLabelsLayer) state.amapCityLabelsLayer.show();
       state.amap.setMapStyle(styleName === "whitesmoke" ? "amap://styles/whitesmoke" : "amap://styles/normal");
     }
   }
@@ -1939,9 +1942,43 @@
         zooms: [3, 18],
         center: initView.center,
         mapStyle: "amap://styles/normal",
+        features: ["bg", "road", "building"],
         resizeEnable: true,
         showBuildingBlock: false,
       });
+
+      // 关闭底图自带的绿色景点 POI 后，用 LabelsLayer 补回克制的城市锚点名（避免与天气图标重影）
+      if (typeof AMap.LabelsLayer === "function" && typeof AMap.LabelMarker === "function" && state.cities.length) {
+        const cityLayer = new AMap.LabelsLayer({
+          zooms: [5, 16],
+          zIndex: 40,
+          collision: true,
+          allowCollision: false,
+        });
+        const cityMarkers = state.cities
+          .filter((c) => typeof c.lat === "number" && typeof c.lon === "number" && c.name)
+          .map(
+            (c) =>
+              new AMap.LabelMarker({
+                position: wgs84ToGcj02(c.lat, c.lon),
+                zooms: [5.2, 16],
+                text: {
+                  content: c.name,
+                  direction: "center",
+                  style: {
+                    fontSize: 11,
+                    fontWeight: "normal",
+                    fillColor: "#6c7670",
+                    strokeColor: "#ffffff",
+                    strokeWidth: 2,
+                  },
+                },
+              })
+          );
+        cityLayer.add(cityMarkers);
+        state.amap.add(cityLayer);
+        state.amapCityLabelsLayer = cityLayer;
+      }
       state.amap.on("zoomend", () => {
         const key = getAmapZoomModeKey(state.amap.getZoom());
         if (key !== state.amapLastModeKey || key === "detail") {
@@ -2012,10 +2049,14 @@
   }
 
   function shortPinLabel(name) {
-    const clean = shortSpotTitle(name)
+    let clean = shortSpotTitle(name)
       .split(/[→+·\s]/)[0]
       .replace(/(?:南部登山|正穿轻徒步|反穿|大环线|轻徒步|徒步线|景区合法线|传统夜爬登顶线|绝壁穿越|经典徒步|奇石钻洞环线|一线天登顶徒步|国清寺|森林步道|竹海国家健身步道|高空栈道|红门)/g, "")
       .trim();
+    if (clean.length > 6) {
+      const stripped = clean.replace(/^(?:重庆|张家界|湘西|湖南|湖北|江西|安徽|浙江|福建|云南|四川|贵州|广西|广东|新疆|西藏|青海|甘肃|陕西|山西|河南|河北|山东|江苏|辽宁|吉林|黑龙江|内蒙古)/, "");
+      if (stripped.length >= 2) clean = stripped;
+    }
     return clean.length > 6 ? clean.slice(0, 6) : clean || shortSpotTitle(name).slice(0, 5);
   }
 
