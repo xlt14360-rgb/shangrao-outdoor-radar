@@ -210,8 +210,9 @@ class RadarPipelineTests(unittest.TestCase):
         self.assertEqual(json.loads(h_status.wfile.getvalue().decode("utf-8"))["mode"], "local")
 
         index_html = (web_server.DOCS_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("全国户外风光", index_html)
+        self.assertIn("风光雷达", index_html)
         self.assertIn("originCitySelect", index_html)
+        self.assertIn("detailModal", index_html)
 
 
 if __name__ == "__main__":

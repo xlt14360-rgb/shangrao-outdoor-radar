@@ -3,198 +3,201 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全国风光雷达 · 实时天气与优惠</title>
-  <link rel="stylesheet" href="style.css?v=20261220c" />
+  <title>风光雷达 · 全国天气与免票</title>
+  <link rel="stylesheet" href="style.css?v=20261220d" />
 </head>
 <body>
-  <header class="hero">
-    <div class="hero-inner">
-      <div class="hero-title-group">
-        <span class="badge-home" id="originBadge">🌏 全国视角 · 未设置出发地</span>
-        <h1>全国风光 · 实时天气与优惠雷达</h1>
-        <p class="subtitle">先看实景与实时天气（云海/雾凇/雪景/晴空），支持自定义位置、范围与任意未来日期，顺手匹配景区免票优惠。</p>
+  <!-- 极简顶部导航 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⛰</span>
+        <div class="brand-text">
+          <h1>风光雷达</h1>
+          <span class="brand-meta" id="headerMeta">加载中...</span>
+        </div>
       </div>
-      <div class="hero-actions">
-        <div class="hero-btn-row">
-          <button id="refreshBtn" class="btn btn-primary" hidden>🔄 立即拉取最新天气与优惠</button>
-          <button id="exportFavBtn" class="btn btn-ghost" title="导出你的收藏与备注">💾 备份收藏</button>
+
+      <div class="topbar-center">
+        <div class="segmented" role="tablist" aria-label="视图切换">
+          <button class="seg-btn active" data-tab="spots" role="tab" aria-selected="true">
+            风光 <span class="seg-count" id="tabSpotsCount">0</span>
+          </button>
+          <button class="seg-btn" data-tab="deals" role="tab" aria-selected="false">
+            优惠情报 <span class="seg-count" id="tabDealsCount">0</span>
+          </button>
         </div>
-        <div class="meta-line">
-          <span id="updatedAt">更新于：加载中...</span>
-          <span id="modeBadge" class="mode-tag">在线只读看板</span>
-        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="refreshBtn" class="icon-btn accent-btn" hidden title="立即拉取最新天气与优惠">🔄 刷新</button>
+        <button id="exportFavBtn" class="icon-btn" title="备份收藏与备注">备份</button>
+        <span id="modeBadge" class="subtle-status" hidden>在线</span>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- 顶部统计概览 -->
-    <section class="stats-grid" aria-label="概览统计">
-      <div class="stat-card accent-green">
-        <div class="stat-label">范围内绝美风光</div>
-        <div class="stat-value" id="statSpots">-</div>
-        <div class="stat-sub" id="statSpotsSub">匹配当前位置与范围</div>
-      </div>
-      <div class="stat-card accent-blue">
-        <div class="stat-label">天气极佳 / 云海窗口</div>
-        <div class="stat-value" id="statGreatWeather">-</div>
-        <div class="stat-sub">所选日期内 90分+ 推荐</div>
-      </div>
-      <div class="stat-card accent-amber">
-        <div class="stat-label">范围内免票/优惠</div>
-        <div class="stat-value" id="statDeals">-</div>
-        <div class="stat-sub">含常驻与实时抓取</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">我的想去清单</div>
-        <div class="stat-value" id="statSaved">0</div>
-        <div class="stat-sub">自动保存在本机</div>
-      </div>
-    </section>
-
-    <!-- 我的出行设置（位置 + 目的地范围 + 天气时间窗） -->
-    <section class="trip-config-panel" aria-label="我的出行设置">
-      <div class="config-block">
-        <div class="config-title">📍 我的出发位置</div>
-        <div class="origin-controls">
-          <select id="originCitySelect" aria-label="选择出发城市"></select>
-          <button id="gpsBtn" class="btn btn-outline" type="button">🎯 一键定位</button>
-        </div>
-        <div class="config-hint" id="originHint">支持全国主要城市切换或浏览器 GPS 实时定位</div>
-      </div>
-
-      <div class="config-block">
-        <div class="config-title">
-          <span>🧭 目的地距离范围</span>
-          <strong id="radiusLabel" class="highlight-text">全国不限</strong>
-        </div>
-        <input id="radiusSlider" type="range" min="100" max="4000" step="50" value="4000" />
-        <div class="quick-pills" id="radiusPresets">
-          <button type="button" class="mini-pill" data-radius="150">同城≤150km</button>
-          <button type="button" class="mini-pill" data-radius="400">周末≤400km</button>
-          <button type="button" class="mini-pill" data-radius="1000">跨省≤1000km</button>
-          <button type="button" class="mini-pill active" data-radius="4000">全国不限</button>
-        </div>
-      </div>
-
-      <div class="config-block">
-        <div class="config-title">
-          <span>📅 出行天气时间窗</span>
-          <strong id="dateRangeLabel" class="highlight-text">未来 3 天</strong>
-        </div>
-        <div class="date-inputs">
-          <input id="startDateInput" type="date" aria-label="出发日期" />
-          <span>至</span>
-          <input id="endDateInput" type="date" aria-label="返程日期" />
-        </div>
-        <div class="quick-pills" id="datePresets">
-          <button type="button" class="mini-pill" data-preset="today">今天</button>
-          <button type="button" class="mini-pill" data-preset="tomorrow">明天</button>
-          <button type="button" class="mini-pill" data-preset="weekend">本周末</button>
-          <button type="button" class="mini-pill active" data-preset="3days">未来3天</button>
-          <button type="button" class="mini-pill" data-preset="7days">未来7天</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 视图切换 Tabs -->
-    <div class="view-tabs" role="tablist">
-      <button class="tab-btn active" data-tab="spots" role="tab" aria-selected="true">
-        🏔️ 高颜值风光 & 实时天气 <span class="tab-count" id="tabSpotsCount">0</span>
-      </button>
-      <button class="tab-btn" data-tab="deals" role="tab" aria-selected="false">
-        🎫 全国实时免票 / 优惠情报 <span class="tab-count" id="tabDealsCount">0</span>
-      </button>
-    </div>
-
-    <!-- 筛选条 -->
-    <section class="filter-panel">
-      <div class="filter-row">
-        <div class="search-box">
-          <input id="searchInput" type="search" placeholder="搜景区、城市、景观或优惠关键词（如：武功山、雪山、云海、免门票）..." />
+    <!-- 极简一行控制栏 -->
+    <section class="toolbar" aria-label="搜索与筛选">
+      <div class="toolbar-row">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="搜景点、城市、云海、雪景、免票..." />
         </div>
 
-        <select id="provinceFilter" aria-label="省份筛选">
-          <option value="all">全部省份</option>
-        </select>
+        <button type="button" class="chip-trigger" id="toggleOriginPanel" aria-expanded="false">
+          <span id="originTriggerText">全国视角</span>
+        </button>
 
-        <!-- 风光视图专属筛选 -->
-        <select id="styleGroupFilter" class="spot-only-control" aria-label="自然或人文">
-          <option value="all">全部风格（自然+人文）</option>
-          <option value="nature">⛰️ 只看自然山野</option>
-          <option value="culture">🏯 只看人文古迹/古村</option>
-        </select>
+        <button type="button" class="chip-trigger" id="toggleDatePanel" aria-expanded="false">
+          <span id="dateTriggerText">未来 3 天</span>
+        </button>
 
-        <select id="landscapeFilter" class="spot-only-control" aria-label="景观类型">
-          <option value="all">全部细分类型</option>
-        </select>
+        <div class="mini-segmented spot-only-control" id="styleSegment" role="group" aria-label="景观风格">
+          <button type="button" class="mini-seg active" data-style="all">全部</button>
+          <button type="button" class="mini-seg" data-style="nature">自然</button>
+          <button type="button" class="mini-seg" data-style="culture">人文</button>
+        </div>
 
-        <!-- 优惠视图专属筛选 -->
-        <select id="dealTypeFilter" class="deal-only-control" hidden aria-label="优惠类型">
-          <option value="all">全部优惠类型</option>
-          <option value="首道免票">首道免票</option>
-          <option value="高铁票根">高铁票根</option>
-          <option value="特定人群免票">特定人群免票</option>
-          <option value="文旅消费券">文旅消费券</option>
-          <option value="淡季/折扣">淡季/折扣</option>
-          <option value="门票优惠">其他门票优惠</option>
-        </select>
+        <button type="button" class="chip-trigger" id="toggleMorePanel" aria-expanded="false">
+          筛选 <span class="active-dot" id="filterDot" hidden></span>
+        </button>
 
-        <select id="sortFilter" aria-label="排序方式">
-          <option value="beauty">✨ 颜值+天气最美优先</option>
-          <option value="combined">⚖️ 颜值+省钱综合</option>
-          <option value="distance">📍 离我最近优先</option>
-          <option value="value">💰 有免票/优惠优先</option>
+        <select id="sortFilter" class="sort-select" aria-label="排序方式">
+          <option value="beauty">颜值天气</option>
+          <option value="combined">综合推荐</option>
+          <option value="distance">离我最近</option>
+          <option value="value">免票优先</option>
         </select>
       </div>
 
-      <div class="filter-row secondary-row">
-        <div class="province-pills" id="regionPills">
-          <button class="pill active" data-region="all">全国</button>
-          <button class="pill" data-region="华东">华东</button>
-          <button class="pill" data-region="华中">华中</button>
-          <button class="pill" data-region="华南">华南</button>
-          <button class="pill" data-region="西南">西南</button>
-          <button class="pill" data-region="西北">西北</button>
-          <button class="pill" data-region="华北">华北</button>
-          <button class="pill" data-region="东北">东北</button>
-        </div>
+      <!-- 可折叠：位置与距离 -->
+      <div class="drawer-panel" id="originPanel" hidden>
+        <div class="drawer-grid">
+          <div class="drawer-field">
+            <label class="field-label" for="originCitySelect">出发城市（默认不定位，保护隐私）</label>
+            <div class="inline-group">
+              <select id="originCitySelect"></select>
+              <button id="gpsBtn" class="btn-soft" type="button">定位当前位置</button>
+            </div>
+            <span class="field-hint" id="originHint">选择城市或定位后，自动计算全国距离与预计耗时</span>
+          </div>
 
-        <div class="toggles">
-          <label class="toggle-chip spot-only-control">
-            <input type="checkbox" id="onlyGoodWeather" />
-            <span>☀️ 仅看好天气(≥85分)</span>
-          </label>
-          <label class="toggle-chip spot-only-control">
-            <input type="checkbox" id="onlyHasDeal" />
-            <span>🎫 仅看有免票/优惠</span>
-          </label>
-          <label class="toggle-chip deal-only-control" hidden>
-            <input type="checkbox" id="hideExpired" checked />
-            <span>🙈 隐藏已过期</span>
-          </label>
-          <label class="toggle-chip">
-            <input type="checkbox" id="onlySaved" />
-            <span>⭐ 只看想去</span>
-          </label>
+          <div class="drawer-field">
+            <div class="field-label-row">
+              <label class="field-label" for="radiusSlider">距离范围</label>
+              <span class="field-value" id="radiusLabel">全国不限</span>
+            </div>
+            <input id="radiusSlider" type="range" min="100" max="4000" step="50" value="4000" />
+            <div class="pill-row" id="radiusPresets">
+              <button type="button" class="pill-sm" data-radius="150">≤150km</button>
+              <button type="button" class="pill-sm" data-radius="400">≤400km</button>
+              <button type="button" class="pill-sm" data-radius="1000">≤1000km</button>
+              <button type="button" class="pill-sm active" data-radius="4000">全国不限</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 可折叠：时间窗口 -->
+      <div class="drawer-panel" id="datePanel" hidden>
+        <div class="drawer-date-row">
+          <div class="pill-row" id="datePresets">
+            <button type="button" class="pill-sm" data-preset="today">今天</button>
+            <button type="button" class="pill-sm" data-preset="tomorrow">明天</button>
+            <button type="button" class="pill-sm" data-preset="weekend">本周末</button>
+            <button type="button" class="pill-sm active" data-preset="3days">未来3天</button>
+            <button type="button" class="pill-sm" data-preset="7days">未来7天</button>
+          </div>
+          <div class="date-inputs">
+            <input id="startDateInput" type="date" aria-label="出发日期" />
+            <span>—</span>
+            <input id="endDateInput" type="date" aria-label="返程日期" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 可折叠：更多筛选 -->
+      <div class="drawer-panel" id="morePanel" hidden>
+        <div class="more-stack">
+          <div class="pill-row" id="regionPills">
+            <button type="button" class="pill-sm active" data-region="all">全国大区</button>
+            <button type="button" class="pill-sm" data-region="华东">华东</button>
+            <button type="button" class="pill-sm" data-region="华中">华中</button>
+            <button type="button" class="pill-sm" data-region="华南">华南</button>
+            <button type="button" class="pill-sm" data-region="西南">西南</button>
+            <button type="button" class="pill-sm" data-region="西北">西北</button>
+            <button type="button" class="pill-sm" data-region="华北">华北</button>
+            <button type="button" class="pill-sm" data-region="东北">东北</button>
+          </div>
+
+          <div class="more-controls">
+            <select id="provinceFilter" aria-label="省份筛选">
+              <option value="all">全部省份</option>
+            </select>
+
+            <select id="landscapeFilter" class="spot-only-control" aria-label="景观细分类型">
+              <option value="all">全部景观类型</option>
+            </select>
+
+            <select id="dealTypeFilter" class="deal-only-control" hidden aria-label="优惠类型">
+              <option value="all">全部优惠类型</option>
+              <option value="首道免票">首道免票</option>
+              <option value="高铁票根">高铁票根</option>
+              <option value="特定人群免票">特定人群免票</option>
+              <option value="文旅消费券">文旅消费券</option>
+              <option value="淡季/折扣">淡季/折扣</option>
+              <option value="门票优惠">其他门票优惠</option>
+            </select>
+
+            <label class="toggle-item spot-only-control">
+              <input type="checkbox" id="onlyGoodWeather" />
+              <span>好天气 ≥85分</span>
+            </label>
+            <label class="toggle-item spot-only-control">
+              <input type="checkbox" id="onlyHasDeal" />
+              <span>有免票/优惠</span>
+            </label>
+            <label class="toggle-item deal-only-control" hidden>
+              <input type="checkbox" id="hideExpired" checked />
+              <span>隐藏已过期</span>
+            </label>
+            <label class="toggle-item">
+              <input type="checkbox" id="onlySaved" />
+              <span>只看想去 (<span id="statSaved">0</span>)</span>
+            </label>
+
+            <button type="button" class="link-reset" id="resetFiltersBtn">重置筛选</button>
+          </div>
         </div>
       </div>
     </section>
 
     <div id="toast" class="toast" hidden></div>
 
-    <div class="list-header">
-      <span id="resultCount">正在加载数据...</span>
-      <span class="tip-small">气象数据来自 Open-Meteo 实时预报（未来14天），出行前请留意景区实时封山或预约通告。</span>
+    <!-- 轻量结果行 -->
+    <div class="result-bar">
+      <span id="resultCount">正在加载...</span>
+      <span id="updatedAt" class="muted-meta">更新于 --</span>
     </div>
 
-    <section id="cardsGrid" class="deals-grid" aria-live="polite"></section>
+    <!-- 舒展三栏画册卡片 -->
+    <section id="cardsGrid" class="cards-grid" aria-live="polite"></section>
   </main>
 
   <footer class="footer">
-    <p>全国户外风光 & 优惠雷达 · 零服务器成本（GitHub Actions 自动拉取气象与免票 + GitHub Pages 静态看板）</p>
+    <p>气象来自 Open-Meteo 实时 14 天预报 · 收藏与位置仅保存在你本机浏览器 · 出行前请核对景区官方公告</p>
   </footer>
 
-  <script src="app.js?v=20261220c"></script>
+  <!-- 清爽详情弹窗 -->
+  <div id="detailModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="关闭详情">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="app.js?v=20261220d"></script>
 </body>
 </html>
