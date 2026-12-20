@@ -766,8 +766,9 @@
             </button>
           </div>
           <div class="btn-group">
-            <a class="btn-action primary" href="https://search.bilibili.com/all?keyword=${encodeURIComponent(shortName + " 风景 航拍")}" target="_blank" rel="noopener noreferrer">🎬 看实景视频</a>
-            <a class="btn-action" href="https://www.bing.com/search?q=${encodeURIComponent(shortName + " 最新门票 预约")}" target="_blank" rel="noopener noreferrer">搜公告 ↗</a>
+            <a class="btn-action primary" href="https://search.bilibili.com/all?keyword=${encodeURIComponent(shortName + " 风景 航拍")}" target="_blank" rel="noopener noreferrer">B站搜视频</a>
+            <a class="btn-action" href="https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(shortName + " 实拍 风景")}" target="_blank" rel="noopener noreferrer">小红书实拍</a>
+            <a class="btn-action" href="https://www.bing.com/search?q=${encodeURIComponent(shortName + " 最新门票 预约")}" target="_blank" rel="noopener noreferrer">公告 ↗</a>
           </div>
         </div>
       </div>`;
