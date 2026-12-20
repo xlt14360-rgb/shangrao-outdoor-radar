@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20 04:49:39",
+  "updated_at": "2026-12-20 12:58:59",
   "home_city": "江西上饶",
   "stats": {
     "total": 25,
@@ -8,7 +8,7 @@
     "within_2h": 18,
     "live_count": 20,
     "curated_count": 5,
-    "new_this_run": 1,
+    "new_this_run": 0,
     "fetch": {
       "queries_total": 10,
       "custom_feeds_total": 0,
@@ -45,7 +45,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -71,7 +71,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -97,7 +97,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -123,7 +123,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -149,7 +149,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -175,7 +175,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -201,7 +201,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": 101
     },
@@ -227,7 +227,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": 11
     },
@@ -253,7 +253,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -279,7 +279,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -305,7 +305,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -331,7 +331,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -357,7 +357,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -383,7 +383,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -409,7 +409,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -435,7 +435,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -461,7 +461,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -487,7 +487,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -513,7 +513,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -565,7 +565,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -591,7 +591,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -617,7 +617,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -643,7 +643,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     },
@@ -669,7 +669,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 11:25:59",
-      "last_seen_at": "2026-12-20 04:49:39",
+      "last_seen_at": "2026-12-20 12:58:59",
       "status": "active",
       "days_left": null
     }
