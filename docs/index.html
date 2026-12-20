@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>上饶出发 · 户外山水优惠雷达</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-title-group">
+        <span class="badge-home">📍 江西上饶出发 · 高铁户外雷达</span>
+        <h1>山水景区优惠实时看板</h1>
+        <p class="subtitle">专为预算有限的户外爱好者打造：盯紧周边 4 小时高铁圈的自然名山免票、高铁票根优惠与景交索道避坑。</p>
+      </div>
+      <div class="hero-actions">
+        <button id="refreshBtn" class="btn btn-primary" hidden>🔄 立即采集最新优惠</button>
+        <button id="exportFavBtn" class="btn btn-ghost" title="导出你的收藏与备注">💾 备份收藏</button>
+        <div class="meta-line">
+          <span id="updatedAt">更新于：加载中...</span>
+          <span id="modeBadge" class="mode-tag">静态模式</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 顶部统计概览 -->
+    <section class="stats-grid" aria-label="概览统计">
+      <div class="stat-card">
+        <div class="stat-label">有效优惠</div>
+        <div class="stat-value" id="statActive">-</div>
+        <div class="stat-sub">不含已过期政策</div>
+      </div>
+      <div class="stat-card accent-green">
+        <div class="stat-label">首道免票</div>
+        <div class="stat-value" id="statFree">-</div>
+        <div class="stat-sub">零门票直冲自然风光</div>
+      </div>
+      <div class="stat-card accent-blue">
+        <div class="stat-label">高铁 ≤ 2小时</div>
+        <div class="stat-value" id="statNear">-</div>
+        <div class="stat-sub">周末 1~2 日说走就走</div>
+      </div>
+      <div class="stat-card accent-amber">
+        <div class="stat-label">我的想去清单</div>
+        <div class="stat-value" id="statSaved">0</div>
+        <div class="stat-sub">保存在本机浏览器</div>
+      </div>
+    </section>
+
+    <!-- 筛选控制区 -->
+    <section class="filter-panel">
+      <div class="filter-row">
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="搜景区、城市、关键词（如：江郎山、武夷山、黄山、免门票、高铁）..." />
+        </div>
+        <select id="dealTypeFilter" aria-label="优惠类型">
+          <option value="all">全部优惠类型</option>
+          <option value="首道免票">首道免票</option>
+          <option value="高铁票根">高铁票根</option>
+          <option value="特定人群免票">特定人群免票</option>
+          <option value="文旅消费券">文旅消费券</option>
+          <option value="淡季/折扣">淡季/折扣</option>
+          <option value="门票优惠">其他门票优惠</option>
+        </select>
+        <select id="hsrFilter" aria-label="上饶高铁耗时">
+          <option value="all">不限高铁耗时</option>
+          <option value="1">≤ 1 小时（江山/武夷山/黄山/龟峰）</option>
+          <option value="2">≤ 2 小时（杭州/丽水/庐山/福州）</option>
+          <option value="3.5">≤ 3.5 小时（武功山/温州/长沙/武汉）</option>
+        </select>
+        <select id="sortFilter" aria-label="排序方式">
+          <option value="score">综合推荐度优先</option>
+          <option value="hsr">高铁耗时从近到远</option>
+          <option value="newest">最新发布时间优先</option>
+          <option value="expiring">即将截止优先</option>
+        </select>
+      </div>
+
+      <div class="filter-row secondary-row">
+        <div class="province-pills" id="provincePills">
+          <button class="pill active" data-province="all">全部地区</button>
+          <button class="pill" data-province="江西">江西</button>
+          <button class="pill" data-province="浙江">浙江</button>
+          <button class="pill" data-province="福建">福建</button>
+          <button class="pill" data-province="安徽">安徽</button>
+          <button class="pill" data-province="湖南">湖南</button>
+          <button class="pill" data-province="湖北">湖北</button>
+          <button class="pill" data-province="江苏">江苏</button>
+        </div>
+
+        <div class="toggles">
+          <label class="toggle-chip">
+            <input type="checkbox" id="onlyOutdoor" checked />
+            <span>⛰️ 仅看自然户外</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="hideExpired" checked />
+            <span>🙈 隐藏已过期</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="onlySaved" />
+            <span>⭐ 只看想去</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <!-- 列表头部 -->
+    <div class="list-header">
+      <span id="resultCount">正在加载优惠信息...</span>
+      <span class="tip-small">提示：免门票常不含景交车/索道，出行前务必在官方小程序实名预约并二次核对。</span>
+    </div>
+
+    <!-- 优惠卡片网格 -->
+    <section id="dealsGrid" class="deals-grid" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    <p>上饶户外优惠雷达 · 零服务器成本自用工具（GitHub Actions 自动采集 + GitHub Pages 静态看板）</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+name: Shangrao Outdoor Deals Radar
+
+on:
+  schedule:
+    # 北京时间每周二、四、六 20:00 自动采集并推送（UTC 12:00）
+    - cron: "0 12 * * 2,4,6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run collector, parser and notifier
+        env:
+          # 可选：AI 智能精炼（兼容 OpenAI / DeepSeek / 硅基流动 / 智谱等）
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          # 推送渠道（任选其一或多个，在仓库 Settings -> Secrets and variables -> Actions 中填写）
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_TO: ${{ secrets.SMTP_TO }}
+          # 可选：你的 GitHub Pages 看板地址（附在推送末尾方便手机直达）
+          DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
+        run: python3 run.py
+
+      - name: Commit updated dashboard data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/deals.json
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "chore: update outdoor scenic deals ($(date -u +'%Y-%m-%d'))"
+            git push
+          fi
