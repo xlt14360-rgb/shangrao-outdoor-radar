@@ -1373,9 +1373,9 @@ button, input, select {
 .map-stage {
   position: relative;
   width: 100%;
-  height: calc(100vh - 175px);
-  min-height: 460px;
-  max-height: 820px;
+  height: calc(100vh - 138px);
+  min-height: 490px;
+  max-height: 860px;
   background: linear-gradient(180deg, #edf3f1 0%, #e4eeeb 100%);
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -1541,43 +1541,238 @@ button, input, select {
   bottom: 40px !important;
 }
 
-/* 聚合气泡（低缩放/手机端自动收拢密集点位） */
-.qcz-amap-cluster {
-  display: flex;
+/* 方案 A：代表景点微胶囊 + 微缩柔光小点 */
+.qcz-amap-pill {
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 12.5px;
-  line-height: 1;
-  border: 2.2px solid #ffffff;
+  gap: 5px;
+  padding: 3px 8px 3px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow: 0 2px 10px rgba(15, 23, 20, 0.18), 0 0 0 1px rgba(15, 23, 20, 0.06);
+  color: #18221d;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
-  user-select: none;
-  box-shadow: 0 3px 12px rgba(15, 23, 20, 0.28);
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
-.qcz-amap-cluster:hover,
-.qcz-amap-cluster:active {
-  transform: scale(1.12);
-  box-shadow: 0 5px 16px rgba(15, 23, 20, 0.36);
+.qcz-amap-pill:hover,
+.qcz-amap-pill.is-selected {
+  transform: scale(1.08);
+  box-shadow: 0 4px 16px rgba(15, 23, 20, 0.28);
+  z-index: 20;
 }
 
-.qcz-amap-pin.is-compact {
-  width: 20px;
-  height: 20px;
+.qcz-amap-pill.is-selected {
+  background: #1a1f1c;
+  color: #ffffff;
+  border-color: #ffffff;
 }
 
-.qcz-amap-pin.is-compact .qcz-amap-dot {
-  width: 19px;
-  height: 19px;
-  border-width: 1.5px;
+.qcz-pill-badge {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.qcz-amap-pin.is-compact .qcz-amap-dot svg {
-  width: 11px;
-  height: 11px;
+.qcz-pill-badge svg {
+  width: 10.5px;
+  height: 10.5px;
+  display: block;
+}
+
+.qcz-pill-name {
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.qcz-amap-micro {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.4px solid rgba(255, 255, 255, 0.95);
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.qcz-amap-micro:hover {
+  transform: scale(1.55);
+  opacity: 1 !important;
+  z-index: 15;
+}
+
+/* 地图内部右侧悬浮控制栈与磨砂抽屉 */
+.map-right-dock {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  z-index: 18;
+}
+
+.map-dock-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 46px;
+  padding: 7px 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(211, 215, 209, 0.9);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #1f2924;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(15, 28, 22, 0.12);
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.map-dock-btn:hover,
+.map-dock-btn.is-active {
+  background: #ffffff;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.map-dock-btn.is-located {
+  color: #2563eb;
+  border-color: rgba(37, 99, 235, 0.45);
+}
+
+.map-dock-btn.is-locating svg {
+  animation: qczLocateSpin 1s linear infinite;
+}
+
+@keyframes qczLocateSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.map-filter-dot[hidden] {
+  display: none;
+}
+
+.map-filter-dot {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.map-filter-drawer[hidden] {
+  display: none;
+}
+
+.map-filter-drawer {
+  position: absolute;
+  right: 66px;
+  top: 12px;
+  width: 256px;
+  max-width: calc(100% - 82px);
+  max-height: calc(100% - 60px);
+  overflow-y: auto;
+  z-index: 22;
+  padding: 12px 13px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(211, 215, 209, 0.92);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(15, 28, 22, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.mfd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.mfd-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-subtle);
+  color: var(--ink-2);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mfd-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mfd-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.map-filter-drawer .pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* 实时当前位置蓝点 */
+.qcz-live-loc {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+
+.qcz-live-loc-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.24);
+  animation: qczLocPulse 2.2s ease-out infinite;
+}
+
+.qcz-live-loc-core {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+}
+
+@keyframes qczLocPulse {
+  0% { transform: scale(0.75); opacity: 0.85; }
+  100% { transform: scale(1.75); opacity: 0; }
 }
 
 #chinaMapSvg {
@@ -1806,30 +2001,37 @@ button, input, select {
 }
 
 .map-zoom-controls {
-  position: absolute;
-  right: 14px;
-  top: 14px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  z-index: 10;
+  width: 46px;
+  border: 1px solid rgba(211, 215, 209, 0.9);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(15, 28, 22, 0.12);
 }
 
 .map-zoom-controls button {
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.94);
+  border: none;
+  border-bottom: 1px solid rgba(229, 231, 227, 0.9);
+  background: transparent;
   color: var(--ink);
-  border-radius: 8px;
-  padding: 5px 9px;
-  font-size: 12.5px;
+  padding: 7px 4px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.map-zoom-controls button:last-child {
+  border-bottom: none;
+  font-size: 10.5px;
+  font-weight: 600;
 }
 
 .map-zoom-controls button:hover {
-  background: #ffffff;
-  border-color: var(--accent);
+  background: rgba(29, 91, 66, 0.08);
   color: var(--accent);
 }
 
@@ -2020,27 +2222,9 @@ button, input, select {
   .trail-metrics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .map-topbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-  .map-topbar .pill-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-  }
-  .map-topbar .pill-row::-webkit-scrollbar {
-    display: none;
-  }
-  .map-topbar .pill-sm {
-    flex-shrink: 0;
-  }
   .map-stage {
-    height: calc(100vh - 220px);
-    min-height: 400px;
+    height: calc(100vh - 150px);
+    min-height: 440px;
     border-radius: 16px;
   }
   .amap-style-toggle {
@@ -2052,13 +2236,24 @@ button, input, select {
     padding: 4px 8px;
     font-size: 11.5px;
   }
-  .map-zoom-controls {
-    right: 10px;
+  .map-right-dock {
+    right: 8px;
     top: 10px;
+    gap: 6px;
   }
-  .map-zoom-controls button {
-    padding: 4px 8px;
-    font-size: 12px;
+  .map-dock-btn,
+  .map-zoom-controls {
+    width: 42px;
+  }
+  .map-dock-btn {
+    padding: 6px 3px;
+    font-size: 10px;
+  }
+  .map-filter-drawer {
+    right: 56px;
+    top: 10px;
+    width: 224px;
+    padding: 10px 11px 12px;
   }
   .map-legend {
     flex-wrap: nowrap;

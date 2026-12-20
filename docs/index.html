@@ -10,8 +10,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261220j" />
   <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg?v=20261220j" />
   <link rel="apple-touch-icon" href="favicon.svg?v=20261220j" />
-  <link rel="manifest" href="manifest.json?v=20261220s" />
-  <link rel="stylesheet" href="style.css?v=20261220s" />
+  <link rel="manifest" href="manifest.json?v=20261220t" />
+  <link rel="stylesheet" href="style.css?v=20261220t" />
 </head>
 <body>
   <!-- 极简顶部导航 -->
@@ -239,36 +239,13 @@
     <!-- 舒展三栏画册卡片 -->
     <section id="cardsGrid" class="cards-grid" aria-live="polite"></section>
 
-    <!-- 极简纯矢量全国动态天气地图（按需显示） -->
+    <!-- 沉浸式全国动态天气地图（按需显示） -->
     <section id="mapSection" class="map-section" hidden aria-label="全国实时风光地图">
-      <div class="map-topbar">
-        <div class="pill-row" id="mapLayerToggle">
-          <button type="button" class="pill-sm active" data-map-layer="spots">风光</button>
-          <button type="button" class="pill-sm" data-map-layer="trails">徒步</button>
-          <button type="button" class="pill-sm" data-map-layer="all">全部</button>
-        </div>
-        <div class="pill-row" id="mapPhenomToggle">
-          <button type="button" class="pill-sm active" data-map-phenom="all">不限天气</button>
-          <button type="button" class="pill-sm" data-map-phenom="cloud">☁️ 云海</button>
-          <button type="button" class="pill-sm" data-map-phenom="snow">❄️ 雪景</button>
-          <button type="button" class="pill-sm" data-map-phenom="sunny">☀️ 晴朗</button>
-          <button type="button" class="pill-sm" data-map-phenom="free">免票/野线</button>
-        </div>
-        <div class="pill-row" id="mapDatePresets">
-          <button type="button" class="pill-sm" data-map-preset="today">今天</button>
-          <button type="button" class="pill-sm" data-map-preset="tomorrow">明天</button>
-          <button type="button" class="pill-sm" data-map-preset="weekend">本周末</button>
-          <button type="button" class="pill-sm active" data-map-preset="3days">3天</button>
-          <button type="button" class="pill-sm" data-map-preset="7days">7天</button>
-          <button type="button" class="pill-sm" data-map-preset="14days">14天</button>
-        </div>
-      </div>
-
       <div class="map-stage" id="mapStage">
         <div id="amapContainer" class="amap-container" hidden aria-label="高德全国风光与徒步实时天气地图"></div>
         <div id="amapStyleToggle" class="amap-style-toggle" hidden role="group" aria-label="底图风格">
           <button type="button" class="active" data-amap-style="normal">标准</button>
-          <button type="button" data-amap-style="whitesmoke">素雅</button>
+          <button type="button" class="whitesmoke-opt" data-amap-style="whitesmoke">素雅</button>
           <button type="button" data-amap-style="satellite">卫星</button>
         </div>
         <svg id="chinaMapSvg" viewBox="0 0 1000 680" role="img" aria-label="全国风光与徒步实时天气分布图"></svg>
@@ -285,11 +262,61 @@
           <span>南海诸岛</span>
         </div>
 
-        <!-- 缩放控制 -->
-        <div class="map-zoom-controls">
-          <button type="button" id="mapZoomIn" title="放大">+</button>
-          <button type="button" id="mapZoomOut" title="缩小">−</button>
-          <button type="button" id="mapZoomReset" title="重置视角">重置</button>
+        <!-- 地图内部右侧悬浮控制栏（筛选 + 一键定位 + 缩放） -->
+        <div class="map-right-dock">
+          <button type="button" id="mapFilterBtn" class="map-dock-btn" aria-expanded="false" title="图层、天气与日期筛选">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 5h14M6 10h8M8.5 15h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>筛选</span>
+            <i id="mapFilterDot" class="map-filter-dot" hidden></i>
+          </button>
+
+          <button type="button" id="mapLocateBtn" class="map-dock-btn" title="定位并一键回到我当前位置">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2" fill="currentColor"/><path d="M10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span id="mapLocateText">定位</span>
+          </button>
+
+          <div class="map-zoom-controls">
+            <button type="button" id="mapZoomIn" title="放大">+</button>
+            <button type="button" id="mapZoomOut" title="缩小">−</button>
+            <button type="button" id="mapZoomReset" title="全国全景">全景</button>
+          </div>
+        </div>
+
+        <!-- 地图内部右侧半透明筛选抽屉 -->
+        <div id="mapFilterDrawer" class="map-filter-drawer" hidden role="region" aria-label="地图筛选面板">
+          <div class="mfd-head">
+            <span>地图筛选</span>
+            <button type="button" id="mapFilterClose" class="mfd-close" aria-label="收起筛选">✕</button>
+          </div>
+          <div class="mfd-section">
+            <div class="mfd-label">内容图层</div>
+            <div class="pill-row" id="mapLayerToggle">
+              <button type="button" class="pill-sm active" data-map-layer="spots">风光</button>
+              <button type="button" class="pill-sm" data-map-layer="trails">徒步</button>
+              <button type="button" class="pill-sm" data-map-layer="all">全部</button>
+            </div>
+          </div>
+          <div class="mfd-section">
+            <div class="mfd-label">气象看点</div>
+            <div class="pill-row" id="mapPhenomToggle">
+              <button type="button" class="pill-sm active" data-map-phenom="all">不限</button>
+              <button type="button" class="pill-sm" data-map-phenom="cloud">☁️ 云海</button>
+              <button type="button" class="pill-sm" data-map-phenom="snow">❄️ 雪景</button>
+              <button type="button" class="pill-sm" data-map-phenom="sunny">☀️ 晴朗</button>
+              <button type="button" class="pill-sm" data-map-phenom="free">免票/野线</button>
+            </div>
+          </div>
+          <div class="mfd-section">
+            <div class="mfd-label">时间窗口</div>
+            <div class="pill-row" id="mapDatePresets">
+              <button type="button" class="pill-sm" data-map-preset="today">今天</button>
+              <button type="button" class="pill-sm" data-map-preset="tomorrow">明天</button>
+              <button type="button" class="pill-sm" data-map-preset="weekend">本周末</button>
+              <button type="button" class="pill-sm active" data-map-preset="3days">3天</button>
+              <button type="button" class="pill-sm" data-map-preset="7days">7天</button>
+              <button type="button" class="pill-sm" data-map-preset="14days">14天</button>
+            </div>
+          </div>
         </div>
 
         <!-- 颜色与分类图标图例 -->
@@ -329,6 +356,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261220s"></script>
+  <script src="app.js?v=20261220t"></script>
 </body>
 </html>

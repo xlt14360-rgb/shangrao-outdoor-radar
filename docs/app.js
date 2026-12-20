@@ -47,7 +47,8 @@
     amapRoadNetLayer: null,
     amapMarkers: [],
     amapOverlays: [],
-    amapLastClusterZoomKey: null,
+    amapLastModeKey: null,
+    myLiveLocation: null, // { lat, lon, ts }
     mapLayer: "spots", // 'all' | 'spots' | 'trails'
     mapPhenom: "all", // 'all' | 'cloud' | 'snow' | 'sunny' | 'free'
     mapSelected: null, // { type, id }
@@ -121,6 +122,12 @@
     mapLayerToggle: document.getElementById("mapLayerToggle"),
     mapPhenomToggle: document.getElementById("mapPhenomToggle"),
     mapDatePresets: document.getElementById("mapDatePresets"),
+    mapFilterBtn: document.getElementById("mapFilterBtn"),
+    mapFilterDot: document.getElementById("mapFilterDot"),
+    mapFilterDrawer: document.getElementById("mapFilterDrawer"),
+    mapFilterClose: document.getElementById("mapFilterClose"),
+    mapLocateBtn: document.getElementById("mapLocateBtn"),
+    mapLocateText: document.getElementById("mapLocateText"),
     mapZoomIn: document.getElementById("mapZoomIn"),
     mapZoomOut: document.getElementById("mapZoomOut"),
     mapZoomReset: document.getElementById("mapZoomReset"),
@@ -1325,15 +1332,9 @@
         ? trails.map(renderTrailCard).join("")
         : `<div class="empty-state">当前条件下没有匹配的徒步路线，试试放宽难度或距离。</div>`;
     } else if (isMap) {
-      const mItems = getMapItems();
-      const greatN = mItems.filter((x) => x.eval.beautyScore >= 90 && !x.eval.isBestDaySevere).length;
-      const cloudN = mItems.filter((x) => x.eval.phenomenaList.some((p) => p.includes("云海"))).length;
-      const mapHint =
-        state.mapEngine === "amap"
-          ? "高德地图 · 可无级放大查看山脉、河流与路网"
-          : "可滚轮缩放、拖拽、点圆点";
-      els.resultCount.textContent = `地图展示 ${mItems.length} 处 · ${greatN} 处 90+ 绝佳 · ${cloudN} 处云海窗口（${mapHint}）`;
+      updateMapResultSummary();
       syncMapDatePresetUI();
+      syncMapFilterDotUI();
       ensureMapAndRender();
     } else {
       els.resultCount.textContent = `共 ${deals.length} 条景区免票与优惠情报`;
@@ -1451,11 +1452,34 @@
     return items;
   }
 
+  function updateMapResultSummary() {
+    if (!els.resultCount) return;
+    const mItems = getMapItems();
+    const greatN = mItems.filter((x) => x.eval.beautyScore >= 90 && !x.eval.isBestDaySevere).length;
+    const cloudN = mItems.filter((x) => x.eval.phenomenaList.some((p) => p.includes("云海"))).length;
+    const tag = state.mapEngine === "amap" ? "高德实景" : "离线矢量";
+    els.resultCount.textContent = `地图 ${mItems.length} 处 · ${greatN} 处 90+ 绝佳 · ${cloudN} 处云海（${tag}）`;
+  }
+
   function syncMapDatePresetUI() {
     if (!els.mapDatePresets) return;
     els.mapDatePresets.querySelectorAll("[data-map-preset]").forEach((b) => {
       b.classList.toggle("active", b.dataset.mapPreset === state.activeDatePreset);
     });
+  }
+
+  function syncMapFilterDotUI() {
+    if (!els.mapFilterDot) return;
+    const isCustom = state.mapLayer !== "spots" || state.mapPhenom !== "all" || state.activeDatePreset !== "3days";
+    els.mapFilterDot.hidden = !isCustom;
+  }
+
+  function toggleMapFilterDrawer(forceOpen) {
+    if (!els.mapFilterDrawer || !els.mapFilterBtn) return;
+    const nextOpen = typeof forceOpen === "boolean" ? forceOpen : els.mapFilterDrawer.hidden;
+    els.mapFilterDrawer.hidden = !nextOpen;
+    els.mapFilterBtn.classList.toggle("is-active", nextOpen);
+    els.mapFilterBtn.setAttribute("aria-expanded", String(nextOpen));
   }
 
   // ===== WGS-84 → GCJ-02 坐标纠偏（高德地图使用国测局坐标系，避免景点偏移 300~700 米） =====
@@ -1586,36 +1610,10 @@
       : { zoom: 4.5, center: [104.2, 35.8] };
   }
 
-  function getAmapClusterRadius(zoom) {
-    const isMobile = window.innerWidth < 640;
-    if (zoom >= 8.2) return 0; // 放大到市级以下不再聚合
-    if (isMobile) {
-      if (zoom < 4.4) return 52;
-      if (zoom < 5.8) return 44;
-      if (zoom < 7.0) return 36;
-      return 28;
-    }
-    if (zoom < 4.8) return 42;
-    if (zoom < 6.2) return 32;
-    return 24;
-  }
-
-  function clearAmapLayers() {
-    if (!state.amap) return;
-    if (state.amapMarkers.length) {
-      state.amap.remove(state.amapMarkers.map((x) => x.marker));
-      state.amapMarkers = [];
-    }
-    if (state.amapOverlays.length) {
-      state.amap.remove(state.amapOverlays);
-      state.amapOverlays = [];
-    }
-  }
-
-  function hexToRgba(hex, alpha) {
-    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || "");
-    if (!m) return `rgba(21,128,61,${alpha})`;
-    return `rgba(${parseInt(m[1], 16)},${parseInt(m[2], 16)},${parseInt(m[3], 16)},${alpha})`;
+  function getAmapZoomModeKey(zoom) {
+    // zoom >= 7.6 切到全量细节图标模式；以下使用「方案 A：代表微胶囊 + 微缩柔光小点」
+    if (zoom >= 7.6) return `detail:${Math.round(zoom * 2)}`;
+    return `rep:${Math.round(zoom * 2)}`;
   }
 
   function renderAmapLayers() {
@@ -1625,7 +1623,8 @@
     const AMap = window.AMap;
     const zoom = state.amap.getZoom();
     const isMobile = window.innerWidth < 640;
-    state.amapLastClusterZoomKey = Math.round(zoom * 2);
+    const isRepMode = zoom < 7.6;
+    state.amapLastModeKey = getAmapZoomModeKey(zoom);
 
     const orig = state.userPrefs.origin;
     const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
@@ -1647,15 +1646,34 @@
         state.amapOverlays.push(circle);
       }
       const originEl = document.createElement("div");
-      originEl.style.cssText = "width:14px;height:14px;border-radius:50%;background:#2563eb;border:2.5px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,0.22);";
+      originEl.style.cssText = "width:12px;height:12px;border-radius:50%;background:#1d5b42;border:2px solid #fff;box-shadow:0 0 0 4px rgba(29,91,66,0.22);";
       const originMarker = new AMap.Marker({
         position: originPos,
         content: originEl,
         anchor: "center",
-        zIndex: 90,
-        title: `出发地：${orig.name || "当前位置"}`,
+        zIndex: 85,
+        title: `出发地：${orig.name || "当前设置"}`,
       });
       state.amapOverlays.push(originMarker);
+    }
+
+    // 我的实时定位脉冲蓝点
+    if (state.myLiveLocation && typeof state.myLiveLocation.lat === "number") {
+      const livePos = wgs84ToGcj02(state.myLiveLocation.lat, state.myLiveLocation.lon);
+      const liveEl = document.createElement("div");
+      liveEl.className = "qcz-live-loc";
+      liveEl.innerHTML = `<span class="qcz-live-loc-ring"></span><span class="qcz-live-loc-core"></span>`;
+      const liveMarker = new AMap.Marker({
+        position: livePos,
+        content: liveEl,
+        anchor: "center",
+        zIndex: 280,
+        title: "我当前所在位置",
+      });
+      state.amapOverlays.push(liveMarker);
+    }
+
+    if (state.amapOverlays.length) {
       state.amap.add(state.amapOverlays);
     }
 
@@ -1668,6 +1686,7 @@
       const pos = wgs84ToGcj02(d.lat, d.lon);
       const vis = classifyMapVisual(it);
       const isSel = !!(state.mapSelected && state.mapSelected.type === it.type && state.mapSelected.id === d.id);
+      const label = shortPinLabel(d.name);
       const priority =
         (vis.key === "cloud" ? 300 : vis.key === "snow" ? 220 : vis.key === "warn" ? 200 : vis.key === "sunny" ? 120 : 40) +
         it.eval.beautyScore +
@@ -1675,52 +1694,108 @@
       const pxObj = state.amap.lngLatToContainer(pos);
       const sx = pxObj && typeof pxObj.getX === "function" ? pxObj.getX() : null;
       const sy = pxObj && typeof pxObj.getY === "function" ? pxObj.getY() : null;
-      entries.push({ it, d, pos, vis, isSel, priority, sx, sy });
+      entries.push({ it, d, pos, vis, isSel, label, priority, sx, sy });
     });
 
-    // 高优先级先入桶（云海/雪景/选中点优先保留独立位置）
-    entries.sort((a, b) => b.priority - a.priority);
+    const attachPinEvents = (marker, it, d, isMicro = false) => {
+      marker.on("mouseover", (ev) => {
+        if (!els.mapTooltip || !ev.pixel) return;
+        els.mapTooltip.textContent = `${shortSpotTitle(d.name)} · ${it.eval.beautyScore}分${it.eval.bestDayObj ? " · " + it.eval.bestDayObj.icon : ""}`;
+        els.mapTooltip.style.left = `${ev.pixel.x}px`;
+        els.mapTooltip.style.top = `${ev.pixel.y - (isMicro ? 8 : 12)}px`;
+        els.mapTooltip.hidden = false;
+      });
+      marker.on("mouseout", () => {
+        if (els.mapTooltip) els.mapTooltip.hidden = true;
+      });
+      marker.on("click", () => {
+        if (els.mapTooltip) els.mapTooltip.hidden = true;
+        state.mapSelected = { type: it.type, id: d.id };
+        renderAmapLayers();
+      });
+    };
 
-    const clusterRadius = getAmapClusterRadius(zoom);
-    const canCluster = clusterRadius > 0 && entries.every((e) => e.sx !== null && e.sy !== null);
-    const clusters = [];
-    if (canCluster) {
+    if (isRepMode && entries.every((e) => e.sx !== null && e.sy !== null)) {
+      // 方案 A：高优先级代表点渲染为精巧「微胶囊」，周围其余景点降噪为「微缩柔光小点」
+      entries.sort((a, b) => b.priority - a.priority);
+      const placedPillBoxes = [];
+      const placedMicroPts = [];
+      const padX = isMobile ? 16 : 14;
+      const padY = isMobile ? 14 : 11;
+      const microMinDist = isMobile ? 11 : 9;
+
+      // 先逆序绘制微点，最后画代表胶囊，保证胶囊永远浮在最上层
+      const reps = [];
+      const micros = [];
+
       entries.forEach((entry) => {
-        if (entry.isSel) {
-          clusters.push({ members: [entry], sx: entry.sx, sy: entry.sy, pinned: true });
-          return;
-        }
-        let bestCluster = null;
-        let bestDist = clusterRadius;
-        for (const c of clusters) {
-          if (c.pinned) continue;
-          const dist = Math.hypot(entry.sx - c.sx, entry.sy - c.sy);
-          if (dist < bestDist) {
-            bestDist = dist;
-            bestCluster = c;
+        const w = 28 + Math.min(entry.label.length, 6) * 11.5;
+        const h = 24;
+        const box = {
+          x1: entry.sx - w / 2 - padX,
+          x2: entry.sx + w / 2 + padX,
+          y1: entry.sy - h / 2 - padY,
+          y2: entry.sy + h / 2 + padY,
+        };
+        const collidesPill = placedPillBoxes.some(
+          (b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2)
+        );
+        if (entry.isSel || !collidesPill) {
+          placedPillBoxes.push(box);
+          reps.push(entry);
+        } else {
+          // 同城/同山脉极近重叠微点（<10px）只保留最高优先级几个，保持画面通透
+          const tooCloseMicro = placedMicroPts.some((p) => Math.hypot(entry.sx - p.x, entry.sy - p.y) < microMinDist);
+          if (!tooCloseMicro) {
+            placedMicroPts.push({ x: entry.sx, y: entry.sy });
+            micros.push(entry);
           }
         }
-        if (bestCluster) {
-          const n = bestCluster.members.length;
-          bestCluster.members.push(entry);
-          bestCluster.sx = (bestCluster.sx * n + entry.sx) / (n + 1);
-          bestCluster.sy = (bestCluster.sy * n + entry.sy) / (n + 1);
-        } else {
-          clusters.push({ members: [entry], sx: entry.sx, sy: entry.sy, pinned: false });
-        }
+      });
+
+      micros.forEach((entry) => {
+        const { it, d, pos, vis } = entry;
+        const el = document.createElement("div");
+        el.className = "qcz-amap-micro";
+        el.style.background = vis.color;
+        el.style.opacity = vis.key === "mid" ? "0.52" : "0.85";
+        el.style.boxShadow = `0 0 0 2.5px ${hexToRgba(vis.color, 0.22)}`;
+        const marker = new AMap.Marker({
+          position: pos,
+          content: el,
+          anchor: "center",
+          zIndex: 60 + orderRank[vis.key] * 5,
+        });
+        attachPinEvents(marker, it, d, true);
+        state.amapMarkers.push({ marker, el, meta: { priority: 0, label: "", isCluster: true } });
+      });
+
+      reps.forEach((entry) => {
+        const { it, d, pos, vis, isSel } = entry;
+        const el = document.createElement("div");
+        el.className = `qcz-amap-pill${isSel ? " is-selected" : ""}`;
+        el.innerHTML = `
+          <span class="qcz-pill-badge" style="background:${vis.color}">
+            <svg viewBox="-7 -7 14 14" aria-hidden="true">${renderPinGlyph(it.kind)}</svg>
+          </span>
+          <span class="qcz-pill-name">${escapeHtml(entry.label)}</span>`;
+
+        const marker = new AMap.Marker({
+          position: pos,
+          content: el,
+          anchor: "center",
+          zIndex: isSel ? 350 : 150 + orderRank[vis.key] * 20,
+        });
+        attachPinEvents(marker, it, d, false);
+        state.amapMarkers.push({ marker, el, meta: { priority: entry.priority, label: entry.label, isCluster: true } });
       });
     } else {
-      entries.forEach((entry) => clusters.push({ members: [entry], sx: entry.sx, sy: entry.sy, pinned: false }));
-    }
-
-    const compactSingle = isMobile && zoom < 5.6;
-
-    clusters.forEach((cluster) => {
-      if (cluster.members.length === 1) {
-        const { it, d, pos, vis, isSel, priority } = cluster.members[0];
-        const label = shortPinLabel(d.name);
+      // 放大到市级以下：全部展开为清晰 ⛰️/🏛️/🥾 图标 + 避让文字标签
+      entries.sort((a, b) => a.priority - b.priority);
+      entries.forEach((entry) => {
+        const { it, d, pos, vis, isSel, label, priority } = entry;
         const el = document.createElement("div");
-        el.className = `qcz-amap-pin${isSel ? " is-selected" : ""}${compactSingle && !isSel ? " is-compact" : ""}`;
+        el.className = `qcz-amap-pin${isSel ? " is-selected" : ""}`;
         el.style.opacity = isSel ? "1" : String(vis.opacity);
         el.innerHTML = `
           ${vis.key === "cloud" || isSel ? `<span class="qcz-amap-halo" style="color:${vis.color}"></span>` : ""}
@@ -1733,111 +1808,12 @@
           position: pos,
           content: el,
           anchor: "center",
-          zIndex: isSel ? 300 : 100 + orderRank[vis.key] * 20,
+          zIndex: isSel ? 350 : 120 + orderRank[vis.key] * 20,
         });
-
-        marker.on("mouseover", (ev) => {
-          if (!els.mapTooltip || !ev.pixel) return;
-          els.mapTooltip.textContent = `${shortSpotTitle(d.name)} · ${it.eval.beautyScore}分${it.eval.bestDayObj ? " · " + it.eval.bestDayObj.icon : ""}`;
-          els.mapTooltip.style.left = `${ev.pixel.x}px`;
-          els.mapTooltip.style.top = `${ev.pixel.y - 10}px`;
-          els.mapTooltip.hidden = false;
-        });
-        marker.on("mouseout", () => {
-          if (els.mapTooltip) els.mapTooltip.hidden = true;
-        });
-        marker.on("click", () => {
-          if (els.mapTooltip) els.mapTooltip.hidden = true;
-          state.mapSelected = { type: it.type, id: d.id };
-          renderAmapLayers();
-        });
-
+        attachPinEvents(marker, it, d, false);
         state.amapMarkers.push({ marker, el, meta: { priority, label, isCluster: false } });
-      } else {
-        // 渲染天气色聚合气泡（数字=该区域景点数，颜色=该区域最强气象看点）
-        const count = cluster.members.length;
-        let avgLng = 0;
-        let avgLat = 0;
-        let minLng = Infinity;
-        let maxLng = -Infinity;
-        let minLat = Infinity;
-        let maxLat = -Infinity;
-        let hasCloud = false;
-        let hasSnow = false;
-        let hasSunny = false;
-        let allWarn = true;
-        let maxScore = 0;
-
-        cluster.members.forEach((m) => {
-          const [lng, lat] = m.pos;
-          avgLng += lng;
-          avgLat += lat;
-          if (lng < minLng) minLng = lng;
-          if (lng > maxLng) maxLng = lng;
-          if (lat < minLat) minLat = lat;
-          if (lat > maxLat) maxLat = lat;
-          if (m.vis.key === "cloud") hasCloud = true;
-          if (m.vis.key === "snow") hasSnow = true;
-          if (m.vis.key === "sunny") hasSunny = true;
-          if (m.vis.key !== "warn") allWarn = false;
-          if (m.it.eval.beautyScore > maxScore) maxScore = m.it.eval.beautyScore;
-        });
-        avgLng /= count;
-        avgLat /= count;
-
-        const color = hasCloud
-          ? "#d97706"
-          : hasSnow
-          ? "#0284c7"
-          : hasSunny
-          ? "#15803d"
-          : allWarn
-          ? "#c94034"
-          : "#64748b";
-        const size = count >= 20 ? (isMobile ? 36 : 40) : count >= 10 ? (isMobile ? 32 : 35) : isMobile ? 28 : 31;
-        const ringColor = hexToRgba(color, 0.28);
-
-        const el = document.createElement("div");
-        el.className = "qcz-amap-cluster";
-        el.style.width = `${size}px`;
-        el.style.height = `${size}px`;
-        el.style.background = color;
-        el.style.boxShadow = `0 0 0 5px ${ringColor}, 0 3px 10px rgba(15, 23, 20, 0.26)`;
-        el.textContent = String(count);
-
-        const marker = new AMap.Marker({
-          position: [avgLng, avgLat],
-          content: el,
-          anchor: "center",
-          zIndex: hasCloud ? 240 : hasSnow ? 220 : 180,
-        });
-
-        marker.on("mouseover", (ev) => {
-          if (!els.mapTooltip || !ev.pixel) return;
-          const tag = hasCloud ? " · 含云海" : hasSnow ? " · 含雪景" : "";
-          els.mapTooltip.textContent = `此区域 ${count} 处 · 最高 ${maxScore}分${tag}（点击展开）`;
-          els.mapTooltip.style.left = `${ev.pixel.x}px`;
-          els.mapTooltip.style.top = `${ev.pixel.y - 12}px`;
-          els.mapTooltip.hidden = false;
-        });
-        marker.on("mouseout", () => {
-          if (els.mapTooltip) els.mapTooltip.hidden = true;
-        });
-        marker.on("click", () => {
-          if (els.mapTooltip) els.mapTooltip.hidden = true;
-          const spanLng = maxLng - minLng;
-          const spanLat = maxLat - minLat;
-          if (spanLng < 0.04 && spanLat < 0.04) {
-            state.amap.setZoomAndCenter(Math.min(12, Math.max(state.amap.getZoom() + 2.2, 9)), [avgLng, avgLat]);
-          } else {
-            const bounds = new AMap.Bounds([minLng, minLat], [maxLng, maxLat]);
-            state.amap.setBounds(bounds, false, [64, 54, 72, 54]);
-          }
-        });
-
-        state.amapMarkers.push({ marker, el, meta: { priority: 0, label: "", isCluster: true } });
-      }
-    });
+      });
+    }
 
     if (state.amapMarkers.length) {
       state.amap.add(state.amapMarkers.map((x) => x.marker));
@@ -1910,8 +1886,8 @@
         showBuildingBlock: false,
       });
       state.amap.on("zoomend", () => {
-        const key = Math.round(state.amap.getZoom() * 2);
-        if (key !== state.amapLastClusterZoomKey) {
+        const key = getAmapZoomModeKey(state.amap.getZoom());
+        if (key !== state.amapLastModeKey) {
           renderAmapLayers();
         } else {
           updateAmapLabels();
@@ -1919,6 +1895,7 @@
       });
       state.amap.on("moveend", updateAmapLabels);
       state.amap.on("click", () => {
+        toggleMapFilterDrawer(false);
         if (state.mapSelected) {
           state.mapSelected = null;
           renderAmapLayers();
@@ -1927,10 +1904,7 @@
 
       state.mapEngine = "amap";
       applyAmapBasemapStyle(state.amapStyle);
-      const mItems = getMapItems();
-      const greatN = mItems.filter((x) => x.eval.beautyScore >= 90 && !x.eval.isBestDaySevere).length;
-      const cloudN = mItems.filter((x) => x.eval.phenomenaList.some((p) => p.includes("云海"))).length;
-      els.resultCount.textContent = `地图展示 ${mItems.length} 处 · ${greatN} 处 90+ 绝佳 · ${cloudN} 处云海窗口（高德地图 · 可无级放大查看山脉、河流与路网）`;
+      updateMapResultSummary();
       requestAnimationFrame(() => {
         state.amap?.resize();
         renderAmapLayers();
@@ -3129,6 +3103,93 @@
     });
 
     // ===== 地图交互：图层切换、看点筛选、时间窗、缩放/拖拽、悬停/点击预览 =====
+    els.mapFilterBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMapFilterDrawer();
+    });
+
+    els.mapFilterClose?.addEventListener("click", () => toggleMapFilterDrawer(false));
+
+    const focusOnCoord = (lat, lon, zoomLevel = 8.8) => {
+      if (state.mapEngine === "amap" && state.amap) {
+        const pos = wgs84ToGcj02(lat, lon);
+        state.amap.setZoomAndCenter(zoomLevel, pos, false, 450);
+        renderAmapLayers();
+        return;
+      }
+      // 离线 SVG 兜底视图放大至坐标附近
+      const [px, py] = projectMain(lon, lat);
+      const scale = 3.2;
+      state.mapView = {
+        scale,
+        tx: MAP_W / 2 - px * scale,
+        ty: MAP_H / 2 - py * scale,
+      };
+      clampView(state.mapView);
+      setViewportAnim(true);
+      renderChinaMap();
+    };
+
+    els.mapLocateBtn?.addEventListener("click", () => {
+      toggleMapFilterDrawer(false);
+      const fresh = state.myLiveLocation && Date.now() - state.myLiveLocation.ts < 90000;
+      if (fresh) {
+        focusOnCoord(state.myLiveLocation.lat, state.myLiveLocation.lon);
+        showToast("已一键回到你当前位置");
+        // 后台静默刷新一次 GPS（防止已经溜达出一段距离）
+        navigator.geolocation?.getCurrentPosition(
+          (pos) => {
+            state.myLiveLocation = { lat: pos.coords.latitude, lon: pos.coords.longitude, ts: Date.now() };
+            renderActiveMap();
+          },
+          () => {},
+          { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
+        );
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        const orig = state.userPrefs.origin;
+        if (orig.mode !== "none" && typeof orig.lat === "number") {
+          focusOnCoord(orig.lat, orig.lon, 8.2);
+          showToast(`当前浏览器不支持 GPS，已回到出发地「${orig.name || "已设位置"}」`);
+        } else {
+          showToast("当前浏览器不支持定位，可在筛选中手动选出发地");
+        }
+        return;
+      }
+
+      els.mapLocateBtn.classList.add("is-locating");
+      if (els.mapLocateText) els.mapLocateText.textContent = "定位中";
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          els.mapLocateBtn.classList.remove("is-locating");
+          els.mapLocateBtn.classList.add("is-located");
+          if (els.mapLocateText) els.mapLocateText.textContent = "回到";
+          state.myLiveLocation = {
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            ts: Date.now(),
+          };
+          focusOnCoord(state.myLiveLocation.lat, state.myLiveLocation.lon);
+          showToast("已定位并回到你当前周边区域");
+        },
+        () => {
+          els.mapLocateBtn.classList.remove("is-locating");
+          if (els.mapLocateText) els.mapLocateText.textContent = "定位";
+          const orig = state.userPrefs.origin;
+          if (orig.mode !== "none" && typeof orig.lat === "number") {
+            focusOnCoord(orig.lat, orig.lon, 8.2);
+            showToast(`GPS 定位受限，已回到你设置的出发地「${orig.name || "已设位置"}」`);
+          } else {
+            showToast("未获取到定位权限，请允许位置访问或先选择出发地");
+          }
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+      );
+    });
+
     els.mapLayerToggle?.addEventListener("click", (e) => {
       const layerBtn = e.target.closest("[data-map-layer]");
       if (layerBtn) {
@@ -3227,8 +3288,11 @@
       let rafId = null;
 
       els.mapStage.addEventListener("pointerdown", (e) => {
+        if (!e.target.closest(".map-filter-drawer, #mapFilterBtn")) {
+          toggleMapFilterDrawer(false);
+        }
         if (state.mapEngine === "amap") return;
-        if (e.target.closest(".map-preview-card, .map-zoom-controls, .amap-style-toggle")) return;
+        if (e.target.closest(".map-preview-card, .map-right-dock, .map-filter-drawer, .amap-style-toggle")) return;
         dragging = true;
         moved = false;
         startX = e.clientX;

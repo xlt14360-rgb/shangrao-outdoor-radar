@@ -226,6 +226,9 @@ class RadarPipelineTests(unittest.TestCase):
         self.assertIn("importFavInput", index_html)
         self.assertIn("amapContainer", index_html)
         self.assertIn("amapStyleToggle", index_html)
+        self.assertIn("mapFilterBtn", index_html)
+        self.assertIn("mapLocateBtn", index_html)
+        self.assertIn("mapFilterDrawer", index_html)
         self.assertIn("https://qingchuanzhi.pages.dev", index_html)
         repo_root = web_server.DOCS_DIR.parent
         self.assertTrue((repo_root / "functions" / "api" / "map-config.js").exists())
