@@ -5,6 +5,12 @@ on:
     # 北京时间每周二、四、六 20:00 自动采集并推送（UTC 12:00）
     - cron: "0 12 * * 2,4,6"
   workflow_dispatch:
+    inputs:
+      force_push:
+        description: "强制推送当前高分优惠（用于测试微信/邮件通知）"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -12,6 +18,8 @@ permissions:
 jobs:
   collect-and-notify:
     runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Shanghai
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -40,7 +48,12 @@ jobs:
           SMTP_TO: ${{ secrets.SMTP_TO }}
           # 可选：你的 GitHub Pages 看板地址（附在推送末尾方便手机直达）
           DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
-        run: python3 run.py
+        run: |
+          if [ "${{ inputs.force_push }}" = "true" ]; then
+            python3 run.py --force-push
+          else
+            python3 run.py
+          fi
 
       - name: Commit updated dashboard data
         run: |

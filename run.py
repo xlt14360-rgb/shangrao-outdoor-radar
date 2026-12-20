@@ -15,12 +15,14 @@ def main() -> int:
     parser.add_argument("--no-push", action="store_true", help="仅采集更新数据，不触发推送")
     parser.add_argument("--dry-run", action="store_true", help="预览推送内容但不实际发送")
     parser.add_argument("--seed-only", action="store_true", help="仅生成/刷新内置常驻政策底库（离线测试用）")
+    parser.add_argument("--force-push", action="store_true", help="忽略增量限制，强制推送当前高分优惠（用于测试推送渠道）")
     args = parser.parse_args()
 
     result = run_pipeline(
         send_push=not args.no_push,
         dry_run_push=args.dry_run,
         seed_only=args.seed_only,
+        force_push=args.force_push,
     )
 
     stats = result["stats"]

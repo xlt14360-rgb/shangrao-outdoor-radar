@@ -45,6 +45,7 @@ def run_pipeline(
     send_push: bool = True,
     dry_run_push: bool = False,
     seed_only: bool = False,
+    force_push: bool = False,
 ) -> Dict[str, Any]:
     """执行一次完整的采集、解析、入库与推送流程。"""
     load_dotenv()
@@ -66,8 +67,8 @@ def run_pipeline(
     )
 
     push_cfg = config.get("push", {})
-    only_new = bool(push_cfg.get("only_push_new", True))
-    to_push = newly_added if only_new else [d for d in store["deals"] if d.get("source_type") == "live"]
+    only_new = bool(push_cfg.get("only_push_new", True)) and not force_push
+    to_push = newly_added if only_new else [d for d in store["deals"] if d.get("status") != "expired"]
 
     push_result: Dict[str, Any] = {"sent": False, "reason": "push_disabled"}
     if send_push:
