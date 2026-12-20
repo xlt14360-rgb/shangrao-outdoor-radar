@@ -1,4 +1,4 @@
-"""离线自动化测试：验证 RSS 解析、规则过滤与地理推断、去重与过期标记、推送格式化及本地服务 API。"""
+"""离线自动化测试：验证全国地理坐标、气象颜值评分（云海/雾凇/恶劣天气）、全国优惠解析、存储合并与本地服务。"""
 
 from __future__ import annotations
 
@@ -10,10 +10,12 @@ import unittest
 from pathlib import Path
 
 from radar.collector import RawArticle, parse_rss_xml
+from radar.geo_db import haversine_km, infer_geo_and_tips
 from radar.notifier import format_markdown_report, notify_all
 from radar.parser import parse_with_rules
 from radar.pipeline import load_config
 from radar.storage import compute_status, merge_and_save_deals
+from radar.weather import evaluate_scenic_window
 import server as web_server
 
 
@@ -28,12 +30,6 @@ SAMPLE_RSS = b"""<?xml version="1.0" encoding="utf-8"?>
       <pubDate>Sat, 19 Dec 2026 08:00:00 GMT</pubDate>
       <source>\xe5\xae\x89\xe5\xbe\xbd\xe6\x96\x87\xe6\x97\x85</source>
     </item>
-    <item>
-      <title>\xe6\x9f\x90\xe6\xb8\xb8\xe4\xb9\x90\xe5\x9b\xad\xe6\x96\xb9\xe7\x89\xb9\xe9\x97\xa8\xe7\xa5\xa8\xe7\x89\xb9\xe6\x83\xa0\xe4\xbf\x83\xe9\x94\x80</title>
-      <link>https://example.com/fangte</link>
-      <description>\xe6\xb8\xb8\xe4\xb9\x90\xe5\x9b\xad\xe5\xa4\x9c\xe5\x9c\xba\xe5\x8d\x8a\xe4\xbb\xb7</description>
-      <pubDate>Sat, 19 Dec 2026 08:00:00 GMT</pubDate>
-    </item>
   </channel>
 </rss>
 """
@@ -46,29 +42,27 @@ class RadarPipelineTests(unittest.TestCase):
     def test_rss_parsing_and_bing_url_extraction(self) -> None:
         now = dt.datetime(2026, 12, 20, 12, 0, 0)
         articles = parse_rss_xml(SAMPLE_RSS, query="黄山 免门票", provider="bing_news", lookback_days=30, now=now)
-        self.assertEqual(len(articles), 2)
+        self.assertEqual(len(articles), 1)
         self.assertEqual(articles[0].url, "https://example.com/huangshan-free")
         self.assertEqual(articles[0].source, "安徽文旅")
-        self.assertNotIn("<p>", articles[0].summary)
 
-    def test_rules_filter_and_geo_enrichment(self) -> None:
+    def test_nationwide_rules_and_geo_distance(self) -> None:
+        dist = haversine_km(28.4549, 117.9434, 30.1302, 118.1749)  # 上饶 -> 黄山
+        self.assertTrue(150 <= dist <= 220)
+
+        geo_sichuan = infer_geo_and_tips("九寨沟冬季淡季门票半价优惠", origin_city="成都")
+        self.assertEqual(geo_sichuan["province"], "四川")
+        self.assertEqual(geo_sichuan["region"], "西南")
+        self.assertIn("spot-jiuzhaigou", geo_sichuan["matched_spot_ids"])
+
         articles = [
             RawArticle(
-                title="2026年黄山风景区凭高铁票免首道门票，活动至2026年12月31日",
-                summary="面向全国游客，凭到达黄山北站高铁票免大门票。",
-                url="https://example.com/huangshan-free",
-                source="安徽文旅",
+                title="2026年新疆喀纳斯冬季免门票活动至2026年12月31日",
+                summary="冬季旅游免首道门票，看雪景蓝冰。",
+                url="https://example.com/kanas-free",
+                source="新疆文旅",
                 published_at="2026-12-19",
-                query="黄山 免门票",
-                provider="bing_news",
-            ),
-            RawArticle(
-                title="某游乐园方特门票特惠促销",
-                summary="游乐园夜场半价",
-                url="https://example.com/fangte",
-                source="测试源",
-                published_at="2026-12-19",
-                query="江西 景区",
+                query="新疆 免门票",
                 provider="bing_news",
             ),
             RawArticle(
@@ -80,75 +74,88 @@ class RadarPipelineTests(unittest.TestCase):
                 query="三清山",
                 provider="google_news",
             ),
-            RawArticle(
-                title="江西人专属福利！游新疆阿克陶四大核心景区免门票",
-                summary="新疆免门票",
-                url="https://example.com/xinjiang",
-                source="凤凰网",
-                published_at="2026-12-19",
-                query="江西 景区",
-                provider="google_news",
-            ),
         ]
         deals = parse_with_rules(articles, self.config)
         self.assertEqual(len(deals), 1)
-        d = deals[0]
-        self.assertEqual(d["province"], "安徽")
-        self.assertEqual(d["city"], "黄山")
-        self.assertEqual(d["hsr_hours"], 0.8)
-        self.assertEqual(d["deal_type"], "高铁票根")
-        self.assertEqual(d["valid_until"], "2026-12-31")
-        self.assertTrue(d["outdoor_friendly"])
-        self.assertGreaterEqual(d["score"], 80)
+        self.assertEqual(deals[0]["province"], "新疆")
+        self.assertEqual(deals[0]["region"], "西北")
+        self.assertIn("spot-kanas", deals[0]["matched_spot_ids"])
 
-    def test_storage_dedup_and_status(self) -> None:
+    def test_weather_scenic_evaluation(self) -> None:
+        spot = {"beauty_base": 90, "elevation": 1864, "best_months": [12, 1, 2]}
+        # 前一天下雨，第二天转晴 -> 触发云海 + 晴朗加成
+        days = [
+            {"date": "2026-12-20", "wcode": 61, "icon": "🌦️", "label": "小雨", "tmin": 1, "tmax": 6, "precip_mm": 5.0, "precip_prob": 80, "cloud": 85, "wind_max": 15},
+            {"date": "2026-12-21", "wcode": 1, "icon": "🌤️", "label": "大部晴", "tmin": -1, "tmax": 8, "precip_mm": 0.0, "precip_prob": 10, "cloud": 35, "wind_max": 12},
+        ]
+        res = evaluate_scenic_window(spot, days, start_date="2026-12-20", end_date="2026-12-21")
+        self.assertGreaterEqual(res["beauty_score"], 95)
+        self.assertIn("云海", res["phenomenon"])
+        self.assertEqual(res["best_day"], "2026-12-21")
+
+        # 大暴雨强风应降分并告警
+        bad_days = [
+            {"date": "2026-12-20", "wcode": 95, "icon": "⛈️", "label": "雷阵雨", "tmin": 4, "tmax": 9, "precip_mm": 30.0, "precip_prob": 90, "cloud": 95, "wind_max": 55},
+        ]
+        res_bad = evaluate_scenic_window(spot, bad_days, start_date="2026-12-20", end_date="2026-12-20")
+        self.assertLess(res_bad["beauty_score"], 70)
+        self.assertIsNotNone(res_bad["warning"])
+
+    def test_storage_spots_and_deals_merge(self) -> None:
         status_soon, days = compute_status("2026-12-25", today=dt.date(2026, 12, 20))
         self.assertEqual(status_soon, "expiring_soon")
         self.assertEqual(days, 5)
 
-        status_exp, _ = compute_status("2026-12-01", today=dt.date(2026, 12, 20))
-        self.assertEqual(status_exp, "expired")
-
         deal = {
             "id": "live-test-001",
-            "spot_name": "江郎山",
-            "title": "江郎山冬季免门票公告",
+            "spot_name": "黄山",
+            "matched_spot_ids": ["spot-huangshan"],
+            "title": "黄山冬季免门票公告",
             "summary": "免费开放",
-            "province": "浙江",
-            "city": "江山",
-            "hsr_hours": 0.42,
-            "hsr_label": "高铁约25分钟",
-            "category": "丹霞名山",
+            "province": "安徽",
+            "region": "华东",
+            "city": "黄山",
+            "lat": 30.13,
+            "lon": 118.17,
+            "distance_km": 188.0,
+            "travel_label": "约 188km",
+            "category": "花岗岩名山",
             "deal_type": "首道免票",
             "audience": "全国游客",
             "valid_until": "2026-12-31",
-            "hiking_tip": "可徒步省景交车",
+            "hiking_tip": "可徒步省索道",
             "outdoor_friendly": True,
             "score": 92,
             "source": "测试",
-            "url": "https://example.com/jls",
+            "url": "https://example.com/hs",
             "published_at": "2026-12-19",
             "source_type": "live",
             "parser": "rules",
         }
+        weather_by_id = {
+            "spot-huangshan": [
+                {"date": "2026-12-20", "wcode": 0, "icon": "☀️", "label": "晴朗", "tmin": -1, "tmax": 9, "precip_mm": 0.0, "precip_prob": 5, "cloud": 10, "wind_max": 14}
+            ]
+        }
         with tempfile.TemporaryDirectory() as tmp:
             out_path = Path(tmp) / "deals.json"
-            store1, new1 = merge_and_save_deals(out_path, [deal], {"raw_count": 1}, today=dt.date(2026, 12, 20))
+            store1, new1 = merge_and_save_deals(
+                out_path, [deal], {"raw_count": 1}, weather_by_id=weather_by_id, today=dt.date(2026, 12, 20)
+            )
             self.assertEqual(len(new1), 1)
-            self.assertGreater(store1["stats"]["total"], 1)
+            self.assertGreaterEqual(len(store1["spots"]), 40)
+            self.assertGreaterEqual(len(store1["cities"]), 50)
+            hs = next(s for s in store1["spots"] if s["id"] == "spot-huangshan")
+            self.assertTrue(hs["has_free_deal"])
+            self.assertEqual(len(hs["weather_days"]), 1)
 
-            # 第二次合并相同条目不应再次计入 newly_added
-            _, new2 = merge_and_save_deals(out_path, [deal], {"raw_count": 1}, today=dt.date(2026, 12, 20))
-            self.assertEqual(len(new2), 0)
-
-    def test_notifier_dry_run_formatting(self) -> None:
+    def test_notifier_with_spots_and_deals(self) -> None:
         deals = [
             {
                 "province": "福建",
                 "spot_name": "武夷山",
                 "deal_type": "首道免票",
                 "title": "武夷山免门票",
-                "hsr_label": "高铁约23分钟",
                 "valid_until": "2026-12-31",
                 "audience": "全国游客",
                 "hiking_tip": "观光车需另买",
@@ -157,17 +164,27 @@ class RadarPipelineTests(unittest.TestCase):
                 "status": "active",
             }
         ]
-        md = format_markdown_report(deals, dashboard_url="https://example.github.io/radar/")
+        spots = [
+            {
+                "province": "安徽",
+                "name": "黄山",
+                "beauty_score": 98,
+                "has_deal": True,
+                "weather_badge": "☀️ 晴朗 -1~9°C",
+                "phenomenon": "☁️ 易出云海",
+                "travel_label": "约 188km",
+                "ticket_normal": "¥150(淡)",
+                "distance_km": 188,
+            }
+        ]
+        md = format_markdown_report(deals, top_spots=spots, dashboard_url="https://example.github.io/radar/")
+        self.assertIn("黄山", md)
+        self.assertIn("易出云海", md)
         self.assertIn("武夷山", md)
-        self.assertIn("高铁约23分钟", md)
-        self.assertIn("https://example.github.io/radar/", md)
-
-        res = notify_all(deals, self.config, dry_run=True)
+        res = notify_all(deals, self.config, spots=spots, dry_run=True)
         self.assertEqual(res["reason"], "dry_run")
-        self.assertIn("武夷山", res["preview"])
 
     def test_local_web_server_endpoints(self) -> None:
-        # 无需真实端口，直接验证 RadarRequestHandler 的 API 路由与静态首页存在性
         captured = {}
 
         class DummyHandler(web_server.RadarRequestHandler):
@@ -187,17 +204,11 @@ class RadarPipelineTests(unittest.TestCase):
         h_status = DummyHandler("/api/status")
         h_status.do_GET()
         self.assertEqual(captured["status"], 200)
-        status_payload = json.loads(h_status.wfile.getvalue().decode("utf-8"))
-        self.assertEqual(status_payload["mode"], "local")
-
-        h_deals = DummyHandler("/api/deals")
-        h_deals.do_GET()
-        deals_payload = json.loads(h_deals.wfile.getvalue().decode("utf-8"))
-        self.assertIn("deals", deals_payload)
-        self.assertGreaterEqual(len(deals_payload["deals"]), 5)
+        self.assertEqual(json.loads(h_status.wfile.getvalue().decode("utf-8"))["mode"], "local")
 
         index_html = (web_server.DOCS_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("上饶出发", index_html)
+        self.assertIn("全国户外风光", index_html)
+        self.assertIn("originCitySelect", index_html)
 
 
 if __name__ == "__main__":

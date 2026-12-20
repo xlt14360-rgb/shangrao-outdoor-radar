@@ -1,4 +1,4 @@
-"""双引擎解析器：优先调用 OpenAI 兼容大模型做精准结构化提取，无 Key 时自动降级为本地规则引擎。"""
+"""全国优惠解析器：优先调用 OpenAI 兼容大模型精炼，无 Key 时自动使用本地规则引擎。"""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional
 
 from .collector import RawArticle
-from .geo_db import infer_geo_and_tips, is_far_destination
+from .geo_db import infer_geo_and_tips
 
 
 def make_deal_id(title: str, url: str) -> str:
@@ -41,11 +41,9 @@ def _detect_audience(text: str) -> str:
         tags.append("全国游客")
     if "江西" in text and any(k in text for k in ("江西人", "江西居民", "江西户籍", "江西游客", "本省")):
         tags.append("江西居民")
-    if "上饶" in text and any(k in text for k in ("上饶市民", "上饶居民", "上饶人", "本地市民")):
-        tags.append("上饶市民")
-    for other_loc in ("安徽人", "深圳居民", "深圳人", "上海市民", "浙江人", "福建人", "江苏人"):
+    for other_loc in ("安徽人", "深圳居民", "深圳人", "上海市民", "浙江人", "福建人", "江苏人", "山东人"):
         if other_loc in text:
-            tags.append(f"仅限{other_loc}（注意核对）")
+            tags.append(f"限{other_loc}（注意核对）")
     if any(k in text for k in ("高铁票", "动车票", "票根")):
         tags.append("凭高铁/交通票根")
     if any(k in text for k in ("学生", "大学生", "青少年", "18周岁", "高考", "中考", "秋假")):
@@ -55,25 +53,22 @@ def _detect_audience(text: str) -> str:
     if any(k in text for k in ("背诵", "诗词")):
         tags.append("背诵诗词免票")
     if not tags:
-        return "详见原文公告（多为全国或指定省市游客）"
+        return "详见原文公告（多为全国或指定人群）"
     return " / ".join(tags)
 
 
 def _extract_valid_until(text: str, published_at: str) -> Optional[str]:
-    """尝试从中文政策文案中提取优惠截止日期（YYYY-MM-DD）。"""
     try:
         pub_year = int(published_at[:4])
     except Exception:
         pub_year = dt.date.today().year
 
-    # 匹配 "至2026年12月31日" / "到2027年3月31日" / "2026.12.31"
     m = re.search(r"(?:至|到|截止(?:到|至)?|—|-|~)\s*(202\d)[年./-](\d{1,2})[月./-](\d{1,2})", text)
     if m:
         y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
         if 1 <= mo <= 12 and 1 <= d <= 31:
             return f"{y:04d}-{mo:02d}-{d:02d}"
 
-    # 匹配 "至12月31日" / "到3月底"
     m2 = re.search(r"(?:至|到|截止(?:到|至)?|—|-|~)\s*(\d{1,2})月(\d{1,2})日", text)
     if m2:
         mo, d = int(m2.group(1)), int(m2.group(2))
@@ -87,7 +82,6 @@ def _extract_valid_until(text: str, published_at: str) -> Optional[str]:
                 pass
             return f"{year:04d}-{mo:02d}-{d:02d}"
 
-    # 匹配 "2026年全年" / "全年免门票"
     m3 = re.search(r"(202\d)年?全年", text)
     if m3:
         return f"{int(m3.group(1)):04d}-12-31"
@@ -104,7 +98,7 @@ def _score_deal(
     config: Dict[str, Any],
     published_at: str,
 ) -> int:
-    score = 35
+    score = 40
     if deal_type in ("首道免票", "高铁票根"):
         score += 30
     elif deal_type in ("特定人群免票", "文旅消费券"):
@@ -115,23 +109,8 @@ def _score_deal(
     if geo.get("matched_spots"):
         score += 18
 
-    hsr = geo.get("hsr_hours")
-    if isinstance(hsr, (int, float)):
-        if hsr <= 1.5:
-            score += 18
-        elif hsr <= 3.0:
-            score += 12
-        elif hsr <= 4.5:
-            score += 6
-        else:
-            score -= 8
-
     outdoor_hits = sum(1 for kw in config.get("outdoor_bonus_keywords", []) if kw in text)
     score += min(outdoor_hits * 5, 15)
-
-    # 仅限外省户籍或仅限青少年秋假的活动对普通江西成年户外人实用性略低，适当降权
-    if any(k in text for k in ("安徽人", "深圳居民", "深圳人", "上海市民", "18周岁以下")):
-        score -= 18
 
     try:
         pub_date = dt.date.fromisoformat(published_at)
@@ -147,36 +126,25 @@ def _score_deal(
 
 
 def parse_with_rules(articles: List[RawArticle], config: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """零依赖规则解析引擎。"""
+    """零依赖规则解析引擎（支持全国景区与跨省定位）。"""
     include_kws = config.get("include_keywords", [])
     exclude_kws = config.get("exclude_keywords", [])
     target_provs = set(config.get("target_provinces", []))
-    max_hsr = float(config.get("max_hsr_hours", 4.5))
+    origin_city = str(config.get("home_city", "上饶"))
 
     deals: List[Dict[str, Any]] = []
     for art in articles:
         combined = f"{art.title} {art.summary}"
 
-        # 排除明显不相关或负面新闻
         if any(bad in combined for bad in exclude_kws):
             continue
-
-        # 排除目的地远离上饶高铁圈的省份（如“江西人游新疆免票”）
-        if is_far_destination(art.title):
-            continue
-
-        # 必须命中至少一个优惠词
         if not any(kw in combined for kw in include_kws):
             continue
 
-        geo = infer_geo_and_tips(combined)
+        geo = infer_geo_and_tips(combined, origin_city=origin_city)
         province = str(geo["province"])
-        hsr_hours = geo["hsr_hours"]
 
-        # 过滤太远的非目标省份
-        if target_provs and province not in target_provs and province != "周边/跨省":
-            continue
-        if isinstance(hsr_hours, (int, float)) and hsr_hours > max_hsr + 1.0:
+        if target_provs and province not in target_provs and province != "全国/跨省":
             continue
 
         deal_type = _detect_deal_type(combined)
@@ -192,12 +160,16 @@ def parse_with_rules(articles: List[RawArticle], config: Dict[str, Any]) -> List
             {
                 "id": make_deal_id(art.title, art.url),
                 "spot_name": spot_name,
+                "matched_spot_ids": geo["matched_spot_ids"],
                 "title": art.title,
                 "summary": art.summary or art.title,
                 "province": province,
+                "region": geo["region"],
                 "city": geo["city"],
-                "hsr_hours": hsr_hours,
-                "hsr_label": geo["hsr_label"],
+                "lat": geo["lat"],
+                "lon": geo["lon"],
+                "distance_km": geo["distance_km"],
+                "travel_label": geo["travel_label"],
                 "category": geo["category"],
                 "deal_type": deal_type,
                 "audience": audience,
@@ -224,20 +196,19 @@ def _call_openai_compatible_llm(
 ) -> Optional[List[Dict[str, Any]]]:
     endpoint = base_url.rstrip("/") + "/chat/completions"
     system_prompt = (
-        "你是一位居住在江西上饶的资深户外省钱旅游助手。"
-        "用户预算有限，喜欢自然风光（山岳、峡谷、森林、古道徒步），常从上饶坐高铁出发。"
-        "请审核以下候选新闻，剔除：游乐园/商业演出/辟谣/事故/与门票优惠无关的内容/明显过期的旧闻。"
+        "你是一位资深户外自然风光与旅行助手。"
+        "请审核以下全国景区优惠候选新闻，剔除：游乐园/商业演出/辟谣/事故/与门票优惠无关的内容/明显过期的旧闻。"
         "对保留的条目，返回严格 JSON 数组，每条包含字段：\n"
         "- id (原样返回)\n"
         "- keep (true/false)\n"
-        "- spot_name (景区简称，如'江郎山'、'武夷山'、'江西多地景区')\n"
+        "- spot_name (景区简称)\n"
         "- deal_type (枚举之一: '首道免票', '高铁票根', '特定人群免票', '文旅消费券', '淡季/折扣', '门票优惠')\n"
-        "- audience (简明适用人群，如'全国游客'、'江西居民'、'凭高铁票')\n"
+        "- audience (简明适用人群)\n"
         "- summary (50字以内精炼优惠要点)\n"
         "- valid_until (YYYY-MM-DD 格式，文中未提及则填 null)\n"
-        "- hiking_tip (户外省钱避坑提醒，重点指出景交车/索道/预约要求，45字以内)\n"
+        "- hiking_tip (户外省钱避坑提醒，45字以内)\n"
         "- outdoor_friendly (true/false，是否属于自然风光/户外徒步类)\n"
-        "- score (0-100整数，综合性价比、自然风光程度与上饶出发便利度)\n"
+        "- score (0-100整数，综合自然风光颜值与优惠力度)\n"
         "只输出纯 JSON 数组，不要输出 markdown 代码块或其他解释。"
     )
     user_payload = json.dumps(batch, ensure_ascii=False)
@@ -267,7 +238,6 @@ def _call_openai_compatible_llm(
         raw = json.loads(resp.read().decode("utf-8"))
 
     content = raw["choices"][0]["message"]["content"].strip()
-    # 兼容模型偶尔带 ```json 包裹的情况
     content = re.sub(r"^```(?:json)?\s*", "", content)
     content = re.sub(r"\s*```$", "", content)
     parsed = json.loads(content)
@@ -275,7 +245,6 @@ def _call_openai_compatible_llm(
 
 
 def refine_with_llm(deals: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """如果环境变量配置了 LLM_API_KEY，则用大模型做精炼和二次过滤；否则原样返回。"""
     api_key = os.getenv("LLM_API_KEY", "").strip()
     if not api_key or not deals:
         return deals
@@ -329,6 +298,5 @@ def refine_with_llm(deals: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 def parse_articles(articles: List[RawArticle], config: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """先用规则快速初筛并补齐上饶地理信息，如有 LLM Key 再做智能精炼。"""
     rule_deals = parse_with_rules(articles, config)
     return refine_with_llm(rule_deals)

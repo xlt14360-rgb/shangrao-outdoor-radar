@@ -1,4 +1,4 @@
-"""多通道免费推送模块：支持微信(PushPlus/Server酱)、飞书、钉钉、企业微信、Email。"""
+"""多通道免费推送模块：融合高颜值天气推荐 + 全国最新免票情报。"""
 
 from __future__ import annotations
 
@@ -10,28 +10,43 @@ import ssl
 import urllib.parse
 import urllib.request
 from email.mime.text import MIMEText
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 
-def format_markdown_report(deals: List[Dict[str, Any]], dashboard_url: str = "") -> str:
+def format_markdown_report(
+    deals: List[Dict[str, Any]],
+    top_spots: Optional[List[Dict[str, Any]]] = None,
+    dashboard_url: str = "",
+    origin_city: str = "上饶",
+) -> str:
     today = dt.date.today().strftime("%Y-%m-%d")
-    lines = [f"## 🏔️ 上饶出发·户外优惠雷达 ({today})", ""]
-    lines.append(f"本次新发现 **{len(deals)}** 条高性价比自然风光/门票优惠：")
-    lines.append("")
+    lines = [f"## 🏔️ 全国户外风光 & 优惠雷达 ({today})", ""]
 
-    for idx, d in enumerate(deals, start=1):
-        hsr = d.get("hsr_label") or "高铁待查"
-        until = d.get("valid_until") or "见原文"
-        lines.append(f"### {idx}. [{d.get('province')}] {d.get('spot_name')} · `{d.get('deal_type')}`")
-        lines.append(f"- **标题**：{d.get('title')}")
-        lines.append(f"- **上饶出发**：{hsr} ｜ **截止**：{until}")
-        lines.append(f"- **适用人群**：{d.get('audience')}")
-        lines.append(f"- **户外避坑**：{d.get('hiking_tip')}")
-        lines.append(f"- **原文链接**：[查看详情]({d.get('url')})")
+    if top_spots:
+        lines.append(f"### ✨ 近期高颜值+好天气推荐（从 {origin_city} 出发参考）")
+        for idx, s in enumerate(top_spots, start=1):
+            deal_tag = " · 🎫有免票/优惠" if s.get("has_deal") else ""
+            lines.append(
+                f"{idx}. **[{s.get('province')}] {s.get('name')}**（颜值 `{s.get('beauty_score')}分`{deal_tag}）"
+            )
+            lines.append(f"   - 天气：{s.get('weather_badge')} ｜ {s.get('phenomenon')}")
+            lines.append(f"   - 距离：{s.get('travel_label')} ｜ 门票参考：{s.get('ticket_normal')}")
         lines.append("")
 
+    if deals:
+        lines.append(f"### 🎫 本次新发现 **{len(deals)}** 条景区优惠情报：")
+        lines.append("")
+        for idx, d in enumerate(deals, start=1):
+            until = d.get("valid_until") or "见原文"
+            lines.append(f"#### {idx}. [{d.get('province')}] {d.get('spot_name')} · `{d.get('deal_type')}`")
+            lines.append(f"- **标题**：{d.get('title')}")
+            lines.append(f"- **适用**：{d.get('audience')} ｜ **截止**：{until}")
+            lines.append(f"- **避坑**：{d.get('hiking_tip')}")
+            lines.append(f"- **原文**：[查看详情]({d.get('url')})")
+            lines.append("")
+
     if dashboard_url:
-        lines.append(f"👉 [打开完整网页看板（支持筛选与收藏）]({dashboard_url})")
+        lines.append(f"👉 [打开交互看板（可自定义位置/半径/出行日期查全国天气）]({dashboard_url})")
     return "\n".join(lines)
 
 
@@ -127,21 +142,40 @@ def send_email(subject: str, body: str) -> str:
     return "ok"
 
 
-def notify_all(deals: List[Dict[str, Any]], config: Dict[str, Any], dry_run: bool = False) -> Dict[str, Any]:
-    """根据环境变量中已配置的渠道自动推送，未配置的静默跳过。"""
+def notify_all(
+    deals: List[Dict[str, Any]],
+    config: Dict[str, Any],
+    spots: Optional[List[Dict[str, Any]]] = None,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
     push_cfg = config.get("push", {})
     min_score = int(push_cfg.get("min_score_to_push", 50))
-    max_items = int(push_cfg.get("max_items_per_push", 12))
+    max_items = int(push_cfg.get("max_items_per_push", 10))
+    top_n = int(push_cfg.get("include_top_beauty_spots", 5))
+    radius_km = float(push_cfg.get("push_radius_km", 600))
+    origin_city = str(config.get("home_city", "上饶"))
 
-    selected = [d for d in deals if d.get("status") != "expired" and int(d.get("score", 0)) >= min_score]
-    selected = selected[:max_items]
+    selected_deals = [d for d in deals if d.get("status") != "expired" and int(d.get("score", 0)) >= min_score]
+    selected_deals = selected_deals[:max_items]
 
-    if not selected:
+    # 从距离出发地合适范围内选出颜值+天气最高的景点
+    top_spots: List[Dict[str, Any]] = []
+    if spots:
+        near_spots = [s for s in spots if (s.get("distance_km") or 9999) <= radius_km]
+        pool = near_spots if len(near_spots) >= top_n else spots
+        top_spots = sorted(pool, key=lambda x: x.get("beauty_score", 0), reverse=True)[:top_n]
+
+    if not selected_deals and not top_spots:
         return {"sent": False, "reason": "no_qualified_deals", "channels": {}}
 
+    # 若 only_push_new 模式下没有新优惠且未强制推送，且只有常驻天气时也避免空转：
+    # 如果有新优惠，或传入了 top_spots（比如 force_push / 周末提醒），则发送
+    if not selected_deals:
+        return {"sent": False, "reason": "no_new_deals", "channels": {}}
+
     dashboard_url = os.getenv("DASHBOARD_URL", "").strip()
-    title = f"上饶户外优惠雷达：新发现 {len(selected)} 条景区免票/优惠"
-    body = format_markdown_report(selected, dashboard_url=dashboard_url)
+    title = f"户外风光雷达：推荐 {len(top_spots)} 处绝美天气目的地 + {len(selected_deals)} 条新优惠"
+    body = format_markdown_report(selected_deals, top_spots=top_spots, dashboard_url=dashboard_url, origin_city=origin_city)
 
     if dry_run:
         return {"sent": False, "reason": "dry_run", "preview": body, "channels": {}}
@@ -184,4 +218,4 @@ def notify_all(deals: List[Dict[str, Any]], config: Dict[str, Any], dry_run: boo
         except Exception as exc:
             results["email"] = f"error: {exc}"
 
-    return {"sent": bool(results), "count": len(selected), "channels": results}
+    return {"sent": bool(results), "count": len(selected_deals), "channels": results}

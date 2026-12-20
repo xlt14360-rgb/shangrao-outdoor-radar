@@ -1,4 +1,4 @@
-"""数据合并、去重、有效期状态计算与看板数据输出。"""
+"""数据合并、全国高颜值景点天气装配、去重与输出。"""
 
 from __future__ import annotations
 
@@ -7,28 +7,39 @@ import json
 import os
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
+
+from .geo_db import (
+    ORIGIN_CITIES,
+    PROVINCE_TO_REGION,
+    SCENIC_SPOTS_DB,
+    estimate_travel_label,
+    export_frontend_cities,
+    haversine_km,
+)
+from .weather import evaluate_scenic_window
 
 
-# 上饶出发 2~3 小时高铁圈常驻/经典高性价比户外政策底库（供首屏参考与常驻追踪，与实时抓取区分）
 CURATED_BASE_DEALS: List[Dict[str, Any]] = [
     {
         "id": "curated-quzhou-free",
-        "spot_name": "衢州14大核心景区（江郎山 / 浮盖山 / 仙霞关 / 烂柯山等）",
-        "title": "【常驻神级羊毛】全球免费游衢州：每年11-12月、1-3月（不含春节）免首道大门票",
-        "summary": "面向全球游客免14个核心景区首道大门票！江郎山（5A丹霞）、浮盖山（钻洞攀岩）、仙霞关古道全在江山，上饶坐高铁25分钟直达，周末1日往返神选。",
+        "spot_name": "江郎山 / 浮盖山 / 仙霞关（衢州14大核心景区）",
+        "matched_spot_ids": ["spot-jianglangshan", "spot-fugaishan"],
+        "title": "全球免费游衢州：每年11-12月、1-3月（不含春节）免首道大门票",
+        "summary": "面向全球游客免14个核心景区首道大门票！江郎山（5A丹霞）、浮盖山（钻洞攀岩）、仙霞关古道免票。",
         "province": "浙江",
-        "city": "江山",
-        "hsr_hours": 0.42,
-        "hsr_label": "高铁至江山约25分钟",
+        "region": "华东",
+        "city": "衢州",
+        "lat": 28.5260,
+        "lon": 118.5562,
         "category": "丹霞名山/古道徒步",
         "deal_type": "首道免票",
         "audience": "全球游客（需提前实名预约）",
         "valid_until": "2027-03-31",
-        "hiking_tip": "江郎山可徒步省景交车(约15元)；浮盖山和仙霞关几乎无强制二次消费。通过「衢州文旅/游浙里」小程序提前预约。",
+        "hiking_tip": "江郎山可徒步省景交车(约15元)；浮盖山几乎无强制二次消费。通过「衢州文旅/游浙里」预约。",
         "outdoor_friendly": True,
         "score": 98,
-        "source": "衢州文旅常驻政策（核实于2026-12）",
+        "source": "衢州文旅常驻政策",
         "url": "https://www.bing.com/search?q=%E5%85%A8%E7%90%83%E5%85%8D%E8%B4%B9%E6%B8%B8%E8%A1%A2%E5%B7%9E+%E9%A2%84%E7%BA%A6",
         "published_at": "2026-12-01",
         "source_type": "curated",
@@ -36,89 +47,97 @@ CURATED_BASE_DEALS: List[Dict[str, Any]] = [
     },
     {
         "id": "curated-wuyishan-free",
-        "spot_name": "武夷山主景区（天游峰 / 大红袍 / 一线天 / 水帘洞）",
-        "title": "【上饶23分钟直达】武夷山主景区2026年全年对全国游客免大门票",
-        "summary": "合福高铁从上饶到武夷山北/南平市仅约23分钟！2026全年免主景区大门票，徒步大红袍-水帘洞岩骨花香漫游道风景绝美。",
+        "spot_name": "武夷山",
+        "matched_spot_ids": ["spot-wuyishan"],
+        "title": "武夷山主景区2026年全年对全国游客免大门票",
+        "summary": "2026全年免主景区大门票，徒步大红袍-水帘洞岩骨花香漫游道风景绝美。",
         "province": "福建",
+        "region": "华东",
         "city": "武夷山",
-        "hsr_hours": 0.4,
-        "hsr_label": "高铁至武夷山北/南平市约23分钟",
+        "lat": 27.6525,
+        "lon": 117.9562,
         "category": "丹霞山岳/徒步",
         "deal_type": "首道免票",
         "audience": "全国游客（官方小程序实名预约）",
         "valid_until": "2026-12-31",
-        "hiking_tip": "大门票0元，但景区观光车(1日70/2日85元)和九曲溪竹筏(130元)需另买；只走岩骨花香道+天游峰可不坐竹筏省130元。务必在「中国武夷山」小程序提前预约。",
+        "hiking_tip": "观光车(70~95元)和九曲溪竹筏(130元)需另买；只走岩骨花香道+天游峰可不坐竹筏省130元。",
         "outdoor_friendly": True,
         "score": 96,
-        "source": "武夷山景区政策（核实于2026-12）",
+        "source": "武夷山景区政策",
         "url": "https://www.bing.com/search?q=%E6%AD%A6%E5%A4%B7%E5%B1%B1+2026+%E5%85%8D%E9%97%A8%E7%A5%A8+%E9%A2%84%E7%BA%A6",
         "published_at": "2026-12-01",
         "source_type": "curated",
         "parser": "curated",
     },
     {
+        "id": "curated-tibet-winter",
+        "spot_name": "林芝南迦巴瓦（索松村）等西藏A级景区",
+        "matched_spot_ids": ["spot-linzhi"],
+        "title": "冬游西藏：每年秋冬季至次年3月多家A级自然景区免门票",
+        "summary": "冬游西藏期间，巴松措、雅鲁藏布大峡谷等多数国有A级景区免门票，且冬季看南迦巴瓦日照金山晴天率全年最高。",
+        "province": "西藏",
+        "region": "西南",
+        "city": "林芝",
+        "lat": 29.5550,
+        "lon": 94.9150,
+        "category": "雪山冰川",
+        "deal_type": "首道免票",
+        "audience": "全国游客",
+        "valid_until": "2027-03-15",
+        "hiking_tip": "关注当年冬游西藏具体通告；林芝海拔较低不易高反，适合冬季蹲守雪山。",
+        "outdoor_friendly": True,
+        "score": 95,
+        "source": "西藏文旅常驻惠民",
+        "url": "https://www.bing.com/search?q=%E5%86%AC%E6%B8%B8%E8%A5%BF%E8%97%8F+%E5%85%8D%E9%97%A8%E7%A5%A8",
+        "published_at": "2026-12-01",
+        "source_type": "curated",
+        "parser": "curated",
+    },
+    {
+        "id": "curated-jiuzhaigou-offseason",
+        "spot_name": "九寨沟",
+        "matched_spot_ids": ["spot-jiuzhaigou"],
+        "title": "九寨沟冬季淡季门票半价（80元）+ 蓝冰海子奇观",
+        "summary": "每年11月中旬至次年3月底执行淡季门票80元（旺季190元），人少清静，晴天海子依然湛蓝配雪景。",
+        "province": "四川",
+        "region": "西南",
+        "city": "成都",
+        "lat": 33.2600,
+        "lon": 103.9180,
+        "category": "湖泊森林",
+        "deal_type": "淡季/折扣",
+        "audience": "全国游客",
+        "valid_until": "2027-03-31",
+        "hiking_tip": "观光车淡季80元，木栈道平缓可大量徒步，冬季注意防滑保暖。",
+        "outdoor_friendly": True,
+        "score": 92,
+        "source": "九寨沟淡季政策",
+        "url": "https://www.bing.com/search?q=%E4%B9%9D%E5%AF%A8%E6%B2%9F+%E6%B7%A1%E5%AD%A3%E9%97%A8%E7%A5%A8",
+        "published_at": "2026-12-01",
+        "source_type": "curated",
+        "parser": "curated",
+    },
+    {
         "id": "curated-jiangxi-voucher",
-        "spot_name": "江西省内核心自然景区（三清山 / 龟峰 / 武功山 / 庐山 / 明月山等）",
-        "title": "【本省补贴】江西秋冬季文旅消费券：门票折扣与满减补贴",
-        "summary": "关注「游江西」、云闪付及美团/携程的江西文旅消费券发放节点，叠加淡季低价票可省30~50元；上饶灵山12-2月执行淡季票价约60元。",
+        "spot_name": "江西核心景区（三清山 / 龟峰 / 武功山 / 庐山 / 明月山）",
+        "matched_spot_ids": ["spot-sanqingshan", "spot-guifeng", "spot-wugongshan", "spot-lushan", "spot-mingyueshan"],
+        "title": "江西文旅消费券与冬季淡季票价联动补贴",
+        "summary": "关注「游江西」、云闪付及美团/携程的江西文旅消费券，叠加淡季低价票可省30~50元；3月庐山常有免票季。",
         "province": "江西",
+        "region": "华东",
         "city": "上饶",
-        "hsr_hours": 0.3,
-        "hsr_label": "省内本地 / 高铁0.3~2.5小时",
-        "category": "省内名山/综合户外",
+        "lat": 28.4549,
+        "lon": 117.9434,
+        "category": "名山综合户外",
         "deal_type": "文旅消费券",
         "audience": "全国游客 / 江西本地居民",
         "valid_until": None,
-        "hiking_tip": "龟峰/武功山/明月山均可全程徒步省掉索道费；三清山和灵山索道较贵，出行前先在「游江西」核对最新套票与免票通告。",
+        "hiking_tip": "龟峰/武功山/明月山均可徒步省索道费；出发前先在「游江西」查最新通告。",
         "outdoor_friendly": True,
         "score": 86,
-        "source": "江西文旅惠民信息（核实于2026-12）",
-        "url": "https://www.bing.com/search?q=%E6%B1%9F%E8%A5%BF+%E6%96%87%E6%97%85%E6%B6%88%E8%B4%B9%E5%88%B8+%E6%B8%B8%E6%B1%9F%E8%A5%BF",
+        "source": "江西文旅惠民参考",
+        "url": "https://www.bing.com/search?q=%E6%B1%9F%E8%A5%BF+%E6%96%87%E6%97%85%E6%B6%88%E8%B4%B9%E5%88%B8",
         "published_at": "2026-12-10",
-        "source_type": "curated",
-        "parser": "curated",
-    },
-    {
-        "id": "curated-huangshan-xuancheng",
-        "spot_name": "黄山风景区 & 皖南宣城联动景区（敬亭山 / 桃花潭 / 太极洞等）",
-        "title": "【48分钟到皖南】黄山淡季/青少年优免及凭黄山门票联动免宣城多景区",
-        "summary": "上饶合福高铁48分钟直达黄山北！平时重点盯黄山特定免票日、淡季价格，以及凭黄山门票核销记录在期限内免游宣城多家自然景区的联动活动。",
-        "province": "安徽",
-        "city": "黄山",
-        "hsr_hours": 0.8,
-        "hsr_label": "高铁至黄山北约48分钟",
-        "category": "花岗岩名山/徒步",
-        "deal_type": "淡季/折扣",
-        "audience": "全国游客（联动活动需留存核销凭证）",
-        "valid_until": None,
-        "hiking_tip": "黄山换乘大巴往返38元必买，体能好可从慈光阁/云谷寺徒步上下山省160~180元索道费；宣城敬亭山全程徒步无索道消费。",
-        "outdoor_friendly": True,
-        "score": 88,
-        "source": "皖南文旅常态参考（核实于2026-12）",
-        "url": "https://www.bing.com/search?q=%E9%BB%84%E5%B1%B1+%E5%85%8D%E9%97%A8%E7%A5%A8+%E5%AE%A3%E5%9F%8E+%E8%81%94%E5%8A%A8",
-        "published_at": "2026-12-05",
-        "source_type": "curated",
-        "parser": "curated",
-    },
-    {
-        "id": "curated-free-hiking-trails",
-        "spot_name": "上饶周边免费宝藏徒步线（徽杭古道野线 / 浙西天池外围 / 莫干山步道 / 岳麓山）",
-        "title": "【0元户外备选】不花一分门票钱的周边经典山水与古道",
-        "summary": "除了盯景区限时免票，浙皖赣交界有大量天然免费古道与森林步道（如上饶本地铜钹山外围、江山古道段、杭州西湖群山标毅线、长沙岳麓山常年免费）。",
-        "province": "浙江",
-        "city": "杭州",
-        "hsr_hours": 1.9,
-        "hsr_label": "高铁0.5~2.7小时",
-        "category": "免费古道/山野徒步",
-        "deal_type": "首道免票",
-        "audience": "所有户外爱好者",
-        "valid_until": None,
-        "hiking_tip": "野生古道无景区安保和补给，务必下载两步路/六只脚离线轨迹，结伴出行并带够头灯、保暖层与饮用水。",
-        "outdoor_friendly": True,
-        "score": 85,
-        "source": "户外常驻宝藏清单",
-        "url": "https://www.bing.com/search?q=%E4%B8%8A%E9%A5%B6+%E5%91%A8%E8%BE%B9+%E5%85%8D%E8%B4%B9+%E5%BE%92%E6%AD%A5+%E5%8F%A4%E9%81%93",
-        "published_at": "2026-12-01",
         "source_type": "curated",
         "parser": "curated",
     },
@@ -146,7 +165,6 @@ def _is_similar_title(title_a: str, title_b: str, threshold: float = 0.48) -> bo
 
 
 def compute_status(valid_until: str | None, today: dt.date | None = None) -> Tuple[str, int | None]:
-    """返回 (status, days_left)。status 取值: active / expiring_soon / expired。"""
     today = today or dt.date.today()
     if not valid_until:
         return "active", None
@@ -164,30 +182,101 @@ def compute_status(valid_until: str | None, today: dt.date | None = None) -> Tup
 
 def load_store(data_path: Path) -> Dict[str, Any]:
     if not data_path.exists():
-        return {"updated_at": None, "stats": {}, "deals": []}
+        return {"updated_at": None, "stats": {}, "deals": [], "spots": []}
     try:
         return json.loads(data_path.read_text(encoding="utf-8"))
     except Exception:
-        return {"updated_at": None, "stats": {}, "deals": []}
+        return {"updated_at": None, "stats": {}, "deals": [], "spots": []}
+
+
+def build_scenic_spots_payload(
+    weather_by_id: Dict[str, List[Dict[str, Any]]],
+    existing_spots: List[Dict[str, Any]],
+    all_deals: List[Dict[str, Any]],
+    origin_city: str = "上饶",
+    today: Optional[dt.date] = None,
+) -> List[Dict[str, Any]]:
+    """装配全国高颜值景点数据：注入实时 14 天天气、颜值评分及关联优惠。"""
+    today = today or dt.date.today()
+    end_3d = (today + dt.timedelta(days=2)).strftime("%Y-%m-%d")
+    start_str = today.strftime("%Y-%m-%d")
+
+    prev_weather_map = {
+        s.get("id"): s.get("weather_days", [])
+        for s in existing_spots
+        if isinstance(s, dict) and s.get("id")
+    }
+    orig = ORIGIN_CITIES.get(origin_city, ORIGIN_CITIES["上饶"])
+
+    # 将未过期优惠按匹配到的景点 ID 归组
+    deals_by_spot: Dict[str, List[Dict[str, Any]]] = {}
+    for d in all_deals:
+        if d.get("status") == "expired":
+            continue
+        for sid in d.get("matched_spot_ids") or []:
+            deals_by_spot.setdefault(sid, []).append(
+                {
+                    "id": d["id"],
+                    "title": d["title"],
+                    "deal_type": d["deal_type"],
+                    "audience": d["audience"],
+                    "valid_until": d.get("valid_until"),
+                    "url": d["url"],
+                    "source_type": d.get("source_type", "live"),
+                }
+            )
+
+    spots_out: List[Dict[str, Any]] = []
+    for base_spot in SCENIC_SPOTS_DB:
+        sid = base_spot["id"]
+        days = weather_by_id.get(sid) or prev_weather_map.get(sid) or []
+        eval_res = evaluate_scenic_window(base_spot, days, start_date=start_str, end_date=end_3d)
+        km = haversine_km(orig[2], orig[3], base_spot["lat"], base_spot["lon"])
+        matched = deals_by_spot.get(sid, [])[:3]
+        has_free_deal = any("免" in (m.get("deal_type") or "") for m in matched) or ("免" in base_spot["ticket_normal"])
+
+        spots_out.append(
+            {
+                **base_spot,
+                "region": PROVINCE_TO_REGION.get(base_spot["province"], "全国"),
+                "distance_km": km,
+                "travel_label": estimate_travel_label(km),
+                "weather_days": days,
+                "beauty_score": eval_res["beauty_score"],
+                "weather_badge": eval_res["weather_badge"],
+                "phenomenon": eval_res["phenomenon"],
+                "best_day": eval_res["best_day"],
+                "warning": eval_res["warning"],
+                "matched_deals": matched,
+                "has_deal": bool(matched) or has_free_deal,
+                "has_free_deal": has_free_deal,
+            }
+        )
+
+    spots_out.sort(key=lambda x: (x["beauty_score"], x["beauty_base"]), reverse=True)
+    return spots_out
 
 
 def merge_and_save_deals(
     data_path: Path,
     incoming_deals: List[Dict[str, Any]],
     fetch_stats: Dict[str, Any],
-    max_live_keep: int = 120,
+    weather_by_id: Optional[Dict[str, List[Dict[str, Any]]]] = None,
+    weather_stats: Optional[Dict[str, Any]] = None,
+    origin_city: str = "上饶",
+    max_live_keep: int = 160,
     today: dt.date | None = None,
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
-    """合并新旧数据、去重、刷新有效期状态并写盘，返回 (完整存储对象, 本次新增列表)。"""
     today = today or dt.date.today()
     now_iso = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     existing_store = load_store(data_path)
     existing_deals: List[Dict[str, Any]] = existing_store.get("deals", [])
+    existing_spots: List[Dict[str, Any]] = existing_store.get("spots", [])
 
+    orig = ORIGIN_CITIES.get(origin_city, ORIGIN_CITIES["上饶"])
     by_id: Dict[str, Dict[str, Any]] = {}
     seen_titles: List[str] = []
 
-    # 1. 先载入已有实时条目（保留首次发现时间）
     for d in existing_deals:
         if d.get("source_type") == "curated":
             continue
@@ -196,7 +285,6 @@ def merge_and_save_deals(
             by_id[did] = d
             seen_titles.append(d.get("title", ""))
 
-    # 2. 合并新采集条目（带模糊相似度去重，避免多家媒体转载同一政策刷屏）
     newly_added: List[Dict[str, Any]] = []
     for d in incoming_deals:
         did = d["id"]
@@ -215,25 +303,27 @@ def merge_and_save_deals(
             seen_titles.append(title)
             newly_added.append(d)
 
-    # 3. 合并精选常驻底库
     live_list = list(by_id.values())
     live_list.sort(key=lambda x: (x.get("published_at", ""), x.get("score", 0)), reverse=True)
     live_list = live_list[:max_live_keep]
 
-    curated_list = [dict(c) for c in CURATED_BASE_DEALS]
-    for c in curated_list:
-        c.setdefault("first_seen_at", "2026-12-01 00:00:00")
-        c["last_seen_at"] = now_iso
+    curated_list = []
+    for c in CURATED_BASE_DEALS:
+        item = dict(c)
+        item.setdefault("first_seen_at", "2026-12-01 00:00:00")
+        item["last_seen_at"] = now_iso
+        km = haversine_km(orig[2], orig[3], item["lat"], item["lon"])
+        item["distance_km"] = km
+        item["travel_label"] = estimate_travel_label(km)
+        curated_list.append(item)
 
     all_deals = curated_list + live_list
 
-    # 4. 刷新每条的过期状态与剩余天数
     for d in all_deals:
         status, days_left = compute_status(d.get("valid_until"), today=today)
         d["status"] = status
         d["days_left"] = days_left
 
-    # 排序：未过期优先 -> 常驻与高分优先 -> 发布时间新优先
     status_rank = {"expiring_soon": 0, "active": 1, "expired": 2}
     all_deals.sort(
         key=lambda x: (
@@ -243,35 +333,44 @@ def merge_and_save_deals(
         )
     )
 
-    # 给 newly_added 也补齐 status/days_left
     for d in newly_added:
         status, days_left = compute_status(d.get("valid_until"), today=today)
         d["status"] = status
         d["days_left"] = days_left
     newly_added.sort(key=lambda x: int(x.get("score", 0)), reverse=True)
 
-    active_count = sum(1 for d in all_deals if d["status"] != "expired")
-    free_count = sum(1 for d in all_deals if d["status"] != "expired" and "免" in d.get("deal_type", ""))
-    near_count = sum(
-        1
-        for d in all_deals
-        if d["status"] != "expired" and isinstance(d.get("hsr_hours"), (int, float)) and d["hsr_hours"] <= 2.0
+    spots_payload = build_scenic_spots_payload(
+        weather_by_id=weather_by_id or {},
+        existing_spots=existing_spots,
+        all_deals=all_deals,
+        origin_city=origin_city,
+        today=today,
     )
+
+    active_deals_count = sum(1 for d in all_deals if d["status"] != "expired")
+    free_deals_count = sum(1 for d in all_deals if d["status"] != "expired" and "免" in d.get("deal_type", ""))
+    high_beauty_count = sum(1 for s in spots_payload if s.get("beauty_score", 0) >= 90)
+    cloud_sea_count = sum(1 for s in spots_payload if "云海" in (s.get("phenomenon") or ""))
 
     store = {
         "updated_at": now_iso,
-        "home_city": "江西上饶",
+        "home_city": origin_city,
+        "cities": export_frontend_cities(),
+        "spots": spots_payload,
+        "deals": all_deals,
         "stats": {
+            "spots_total": len(spots_payload),
+            "high_beauty": high_beauty_count,
+            "cloud_sea": cloud_sea_count,
             "total": len(all_deals),
-            "active": active_count,
-            "free_deals": free_count,
-            "within_2h": near_count,
+            "active": active_deals_count,
+            "free_deals": free_deals_count,
             "live_count": len(live_list),
             "curated_count": len(curated_list),
             "new_this_run": len(newly_added),
             "fetch": fetch_stats,
+            "weather": weather_stats or {},
         },
-        "deals": all_deals,
     }
 
     data_path.parent.mkdir(parents=True, exist_ok=True)
