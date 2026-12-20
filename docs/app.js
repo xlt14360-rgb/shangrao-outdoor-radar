@@ -1607,10 +1607,22 @@
   }
 
   function getDefaultAmapView() {
-    const isMobile = window.innerWidth < 640;
-    return isMobile
-      ? { zoom: 3.2, center: [104.5, 35.8] }
-      : { zoom: 4.5, center: [104.2, 35.8] };
+    const w = window.innerWidth;
+    if (w < 640) return { zoom: 3.1, center: [104.5, 36.2] };
+    if (w < 960) return { zoom: 3.7, center: [104.5, 36.2] };
+    return { zoom: 4.3, center: [104.5, 36.2] };
+  }
+
+  function clearAmapLayers() {
+    if (!state.amap) return;
+    if (state.amapMarkers.length) {
+      state.amap.remove(state.amapMarkers.map((x) => x.marker));
+      state.amapMarkers = [];
+    }
+    if (state.amapOverlays.length) {
+      state.amap.remove(state.amapOverlays);
+      state.amapOverlays = [];
+    }
   }
 
   function getAmapZoomModeKey(zoom) {

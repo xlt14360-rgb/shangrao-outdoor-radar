@@ -229,6 +229,10 @@ class RadarPipelineTests(unittest.TestCase):
         self.assertIn("mapFilterBtn", index_html)
         self.assertIn("mapLocateBtn", index_html)
         self.assertIn("mapFilterDrawer", index_html)
+        app_js = (web_server.DOCS_DIR / "app.js").read_text(encoding="utf-8")
+        self.assertIn("function clearAmapLayers(", app_js)
+        self.assertIn("function renderAmapLayers(", app_js)
+        self.assertIn("function ensureMapAndRender(", app_js)
         self.assertIn("https://qingchuanzhi.pages.dev", index_html)
         repo_root = web_server.DOCS_DIR.parent
         self.assertTrue((repo_root / "functions" / "api" / "map-config.js").exists())
