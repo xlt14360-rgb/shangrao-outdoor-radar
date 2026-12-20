@@ -1,0 +1,15 @@
+{
+  "name": "晴山志 · 全国风光天气与徒步指南",
+  "short_name": "晴山志",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f6f3",
+  "theme_color": "#1d5b42",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
