@@ -1033,6 +1033,218 @@ button, input, select {
   color: var(--amber-ink);
 }
 
+/* 行程规划入口与以点带面模块 */
+.result-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.plan-trigger-btn {
+  border: none;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.plan-trigger-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.nearby-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nearby-chip {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink-2);
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.nearby-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.nearby-chip.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nearby-chip .nc-dist {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.nearby-chip.is-selected .nc-dist {
+  color: var(--accent);
+}
+
+.ai-launch-box {
+  background: var(--accent-soft);
+  border: 1px solid rgba(29, 91, 66, 0.22);
+  border-radius: 14px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-launch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.ai-preview-toggle {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ai-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.ai-link-pill {
+  background: var(--surface);
+  border: 1px solid rgba(29, 91, 66, 0.22);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.14s ease;
+}
+
+.ai-link-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.prompt-preview {
+  width: 100%;
+  min-height: 150px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--surface);
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+}
+
+.planner-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.planner-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.planner-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+
+.planner-item-left input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.planner-item-info {
+  min-width: 0;
+}
+
+.planner-item-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.planner-item-meta {
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.planner-order-group {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.planner-order-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-2);
+  border-radius: 7px;
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.planner-order-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.planner-order-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 /* 响应式 */
 @media (max-width: 1024px) {
   .cards-grid {

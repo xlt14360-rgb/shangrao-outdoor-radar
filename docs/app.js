@@ -1,6 +1,16 @@
 (() => {
   const STORAGE_KEY = "china_outdoor_radar_v2";
 
+  const AI_PLATFORMS = [
+    { name: "DeepSeek", url: "https://chat.deepseek.com/" },
+    { name: "Gemini", url: "https://gemini.google.com/" },
+    { name: "豆包", url: "https://www.doubao.com/" },
+    { name: "Kimi", url: "https://kimi.moonshot.cn/" },
+    { name: "通义千问", url: "https://tongyi.aliyun.com/qianwen/" },
+  ];
+
+  const TRAVEL_STYLES = ["省钱穷游", "轻松慢逛", "摄影出片", "硬核徒步"];
+
   const state = {
     spots: [],
     deals: [],
@@ -12,7 +22,14 @@
     styleGroup: "all",
     renderedSpots: [],
     renderedDeals: [],
-    openModalItem: null, // { type: 'spot' | 'deal', id: string }
+    openModalItem: null, // { type: 'spot' | 'deal' | 'planner', id?: string }
+    modalNearbySelected: new Set(),
+    plannerOrder: [], // spot ids
+    plannerChecked: new Set(),
+    plannerStyle: "省钱穷游",
+    lastGeneratedPrompt: "",
+    showPromptBox: false,
+    showPromptPreview: false,
     userPrefs: loadUserPrefs(),
   };
 
@@ -57,6 +74,8 @@
     resetFiltersBtn: document.getElementById("resetFiltersBtn"),
     toast: document.getElementById("toast"),
     resultCount: document.getElementById("resultCount"),
+    openPlannerBtn: document.getElementById("openPlannerBtn"),
+    plannerCount: document.getElementById("plannerCount"),
     updatedAt: document.getElementById("updatedAt"),
     cardsGrid: document.getElementById("cardsGrid"),
     detailModal: document.getElementById("detailModal"),
@@ -393,6 +412,153 @@
   function updateSavedCount() {
     const count = Object.values(state.userPrefs.saved || {}).filter(Boolean).length;
     els.statSaved.textContent = count;
+    const savedSpotsCount = state.spots.filter((s) => state.userPrefs.saved[s.id]).length;
+    if (els.openPlannerBtn && els.plannerCount) {
+      els.plannerCount.textContent = savedSpotsCount;
+      els.openPlannerBtn.hidden = savedSpotsCount < 2;
+    }
+  }
+
+  function getNearbySpots(baseSpot, maxKm = 150, limit = 5) {
+    if (!baseSpot || typeof baseSpot.lat !== "number" || typeof baseSpot.lon !== "number") return [];
+    const startD = els.startDateInput.value;
+    const endD = els.endDateInput.value;
+    return state.spots
+      .filter((x) => x.id !== baseSpot.id && typeof x.lat === "number" && typeof x.lon === "number")
+      .map((x) => {
+        const dist = haversineKm(baseSpot.lat, baseSpot.lon, x.lat, x.lon);
+        return { spot: x, dist, eval: evaluateSpotWindow(x, startD, endD) };
+      })
+      .filter((item) => item.dist !== null && item.dist <= maxKm)
+      .sort((a, b) => a.dist - b.dist)
+      .slice(0, limit);
+  }
+
+  function buildTripPrompt(spotList, travelStyle = "省钱穷游") {
+    const orig = state.userPrefs.origin;
+    const originText =
+      orig.mode === "city" && orig.name
+        ? `${orig.province}·${orig.name}`
+        : orig.mode === "gps" && typeof orig.lat === "number"
+        ? `当前GPS位置(${orig.lat.toFixed(2)}, ${orig.lon.toFixed(2)})`
+        : "[请在此填写你的出发城市]";
+
+    const startD = els.startDateInput.value || formatLocalDate(new Date());
+    const endD = els.endDateInput.value || startD;
+    const dayCount = Math.max(
+      1,
+      Math.round((new Date(endD + "T00:00:00") - new Date(startD + "T00:00:00")) / 86400000) + 1
+    );
+
+    const names = spotList.map((s) => shortSpotTitle(s.name)).join(" + ");
+    const lines = [
+      `请帮我规划一次「${names}」${spotList.length > 1 ? "以点带面多日联游" : "深度"}出行方案。`,
+      "",
+      "### 基本信息",
+      `- 出发地：${originText}`,
+      `- 出行日期：${startD} 至 ${endD}（共 ${dayCount} 天）`,
+      `- 旅行偏好：${travelStyle}`,
+      `- 目的地顺序（可按交通最优调整）：${names}`,
+      "",
+      "### 各目的地实时数据（由风光雷达整理）",
+    ];
+
+    spotList.forEach((s, idx) => {
+      const ev = evaluateSpotWindow(s, startD, endD);
+      const prev = idx > 0 ? spotList[idx - 1] : null;
+      const legDist =
+        prev && typeof prev.lat === "number" && typeof s.lat === "number"
+          ? `距上一站「${shortSpotTitle(prev.name)}」直线约 ${haversineKm(prev.lat, prev.lon, s.lat, s.lon)}km`
+          : "";
+      const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
+      const origDist =
+        hasOrigin && typeof s.lat === "number"
+          ? formatTravelLabel(haversineKm(orig.lat, orig.lon, s.lat, s.lon))
+          : "";
+
+      lines.push(`\n#### ${idx + 1}. ${s.name}（${s.province}·${s.city}｜${s.landscape_type}｜海拔${s.elevation}m）`);
+      if (origDist || legDist) {
+        lines.push(`- 距离参考：${[origDist, legDist].filter(Boolean).join("；")}`);
+      }
+      lines.push(`- 景观亮点：${s.season_notes}`);
+      if (ev.windowDays.length) {
+        const wStr = ev.windowDays
+          .map((d) => `${d.date.slice(5)} ${d.label} ${d.tmin}~${d.tmax}°C(雨${d.precip_prob}%, 风${d.wind_max}km/h)`)
+          .join("；");
+        lines.push(`- 预报天气：${wStr}`);
+      }
+      lines.push(`- 气象看点：${ev.phenomenon}${ev.warning ? `（⚠️ ${ev.warning}）` : ""}`);
+      lines.push(`- 门票参考：${s.ticket_normal}`);
+      if (s.matched_deals && s.matched_deals.length) {
+        const dStr = s.matched_deals
+          .map((m) => `[${m.deal_type}] ${m.title}${m.valid_until ? `(至${m.valid_until})` : ""}`)
+          .join("；");
+        lines.push(`- 近期匹配优惠：${dStr}`);
+      }
+      lines.push(`- 已知避坑贴士：${s.hiking_tip}`);
+      const note = state.userPrefs.notes[s.id];
+      if (note) lines.push(`- 我的个人备忘：${note}`);
+    });
+
+    lines.push(
+      "",
+      "### 请按以下结构输出方案",
+      "1. **最合理路线顺序 & 往返交通接驳**（推荐高铁/动车/自驾/中转方案，避免走回头路）",
+      "2. **逐日时间轴行程**（结合上面天气预报，把晴天/云海/雪景留给最核心机位或登顶日）",
+      "3. **省钱 & 免票避坑清单**（如何预约免票、能否徒步省索道、景交车哪些必买）",
+      "4. **穿衣与装备建议**（根据实时最低温、降水、海拔和风速给出实用清单）",
+      "5. **住宿片区与人均预算区间**（不含个人大交通或单独列出）",
+      "6. **坏天气备选方案**（若遇降雨/大雾/封山，可平替去哪逛）"
+    );
+
+    return lines.join("\n");
+  }
+
+  async function copyToClipboard(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback below
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function renderAiLaunchBox() {
+    if (!state.showPromptBox) return "";
+    const linksHtml = AI_PLATFORMS.map(
+      (p) => `<a class="ai-link-pill" href="${p.url}" target="_blank" rel="noopener noreferrer">${p.name} ↗</a>`
+    ).join("");
+    return `
+      <div class="ai-launch-box">
+        <div class="ai-launch-head">
+          <span>✓ 指令已复制！打开任意 AI 粘贴发送即可：</span>
+          <button type="button" class="ai-preview-toggle" data-modal-action="toggle-preview">
+            ${state.showPromptPreview ? "收起指令" : "预览/微调"}
+          </button>
+        </div>
+        <div class="ai-links">${linksHtml}</div>
+        ${
+          state.showPromptPreview
+            ? `<textarea class="prompt-preview" readonly>${escapeHtml(state.lastGeneratedPrompt)}</textarea>`
+            : ""
+        }
+      </div>`;
   }
 
   function updateFilterDot() {
@@ -673,18 +839,31 @@
     }
   }
 
-  function openSpotModal(id) {
-    const s = state.renderedSpots.find((x) => x.id === id);
+  function openSpotModal(id, keepSelection = false) {
+    const s = state.renderedSpots.find((x) => x.id === id) || state.spots.find((x) => x.id === id);
     if (!s) return;
+    if (!keepSelection) {
+      state.modalNearbySelected = new Set();
+      state.showPromptBox = false;
+      state.showPromptPreview = false;
+    }
     state.openModalItem = { type: "spot", id };
     const isSaved = !!state.userPrefs.saved[s.id];
     const isVisited = !!state.userPrefs.visited[s.id];
     const note = state.userPrefs.notes[s.id] || "";
     const shortName = shortSpotTitle(s.name);
+    const nearby = getNearbySpots(s, 150, 5);
+    const selectedTotal = 1 + state.modalNearbySelected.size;
+    const ev = s.eval || evaluateSpotWindow(s, els.startDateInput.value, els.endDateInput.value);
+    const travelLabel =
+      s.travelLabel ||
+      (state.userPrefs.origin.mode !== "none" && typeof state.userPrefs.origin.lat === "number"
+        ? formatTravelLabel(haversineKm(state.userPrefs.origin.lat, state.userPrefs.origin.lon, s.lat, s.lon))
+        : `${s.province} · ${s.city}`);
 
-    const weatherChips = (s.eval.windowDays || [])
+    const weatherChips = (ev.windowDays || [])
       .map((d) => {
-        const isBest = d.date === s.eval.bestDay;
+        const isBest = d.date === ev.bestDay;
         return `
           <div class="day-chip ${isBest ? "best-day" : ""}">
             <div class="d-meta">${escapeHtml(d.date.slice(5))}</div>
@@ -694,6 +873,24 @@
           </div>`;
       })
       .join("");
+
+    const nearbyHtml = nearby.length
+      ? `<div>
+          <h3 class="modal-section-title">顺路周边（≤150km，点击勾选打包联游）</h3>
+          <div class="nearby-list">
+            ${nearby
+              .map(({ spot: n, dist, eval: nev }) => {
+                const active = state.modalNearbySelected.has(n.id);
+                const icon = nev.bestDayObj ? nev.bestDayObj.icon : "🌤️";
+                return `<button type="button" class="nearby-chip ${active ? "is-selected" : ""}" data-nearby-id="${escapeHtml(n.id)}">
+                  <span>${active ? "✓ " : "+ "}${escapeHtml(shortSpotTitle(n.name))}</span>
+                  <span class="nc-dist">${escapeHtml(Math.round(dist))}km · ${icon}</span>
+                </button>`;
+              })
+              .join("")}
+          </div>
+        </div>`
+      : "";
 
     const dealsHtml =
       s.matched_deals && s.matched_deals.length
@@ -722,19 +919,21 @@
         <div class="modal-title-row">
           <div>
             <h2 class="modal-title" id="modalTitle">${escapeHtml(s.name)}</h2>
-            <p class="modal-sub">${escapeHtml(s.landscape_type)} · ${escapeHtml(s.travelLabel)} · 海拔 ${escapeHtml(s.elevation)}m</p>
+            <p class="modal-sub">${escapeHtml(s.landscape_type)} · ${escapeHtml(travelLabel)} · 海拔 ${escapeHtml(s.elevation)}m</p>
           </div>
-          <span class="modal-score-big">${escapeHtml(s.eval.beautyScore)} 分</span>
+          <span class="modal-score-big">${escapeHtml(ev.beautyScore)} 分</span>
         </div>
 
         <p class="modal-sub" style="color:var(--ink);">${escapeHtml(s.season_notes)}</p>
 
-        ${s.eval.warning ? `<div class="modal-callout warn">⚠️ ${escapeHtml(s.eval.warning)}</div>` : ""}
+        ${ev.warning ? `<div class="modal-callout warn">⚠️ ${escapeHtml(ev.warning)}</div>` : ""}
 
         <div>
-          <h3 class="modal-section-title">所选时间窗天气 · ${escapeHtml(s.eval.phenomenon)}</h3>
+          <h3 class="modal-section-title">所选时间窗天气 · ${escapeHtml(ev.phenomenon)}</h3>
           <div class="modal-weather-strip">${weatherChips || '<span class="muted-meta">暂无逐日预报</span>'}</div>
         </div>
+
+        ${nearbyHtml}
 
         ${dealsHtml}
 
@@ -753,7 +952,7 @@
           type="text"
           data-modal-note-id="${escapeHtml(s.id)}"
           value="${escapeHtml(note)}"
-          placeholder="写点自己的备忘（如：下周六出发、带冰爪）..."
+          placeholder="写点自己的备忘（会一起打包进 AI 行程指令）..."
         />
 
         <div class="modal-actions">
@@ -765,12 +964,116 @@
               ${isVisited ? "✓ 已打卡" : "标记打卡"}
             </button>
           </div>
-          <div class="btn-group">
-            <a class="btn-action primary" href="https://search.bilibili.com/all?keyword=${encodeURIComponent(shortName + " 风景 航拍")}" target="_blank" rel="noopener noreferrer">B站搜视频</a>
+          <div class="btn-group" style="flex-wrap:wrap;">
+            <button type="button" class="btn-action primary" data-modal-action="gen-spot-prompt" data-id="${escapeHtml(s.id)}">
+              ${selectedTotal > 1 ? `打包 ${selectedTotal} 处联游指令` : "复制 AI 行程指令"}
+            </button>
+            <a class="btn-action" href="https://search.bilibili.com/all?keyword=${encodeURIComponent(shortName + " 风景 航拍")}" target="_blank" rel="noopener noreferrer">B站搜视频</a>
             <a class="btn-action" href="https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(shortName + " 实拍 风景")}" target="_blank" rel="noopener noreferrer">小红书实拍</a>
             <a class="btn-action" href="https://www.bing.com/search?q=${encodeURIComponent(shortName + " 最新门票 预约")}" target="_blank" rel="noopener noreferrer">公告 ↗</a>
           </div>
         </div>
+
+        ${renderAiLaunchBox()}
+      </div>`;
+
+    els.detailModal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function openPlannerModal(keepState = false) {
+    const savedSpots = state.spots.filter((s) => state.userPrefs.saved[s.id]);
+    if (!savedSpots.length) {
+      showToast("先点击封面左上角 ☆ 收藏至少 2 处想去的景点吧");
+      return;
+    }
+
+    if (!keepState) {
+      state.plannerOrder = savedSpots.map((s) => s.id);
+      state.plannerChecked = new Set(state.plannerOrder);
+      state.showPromptBox = false;
+      state.showPromptPreview = false;
+    } else {
+      const validIds = new Set(savedSpots.map((s) => s.id));
+      state.plannerOrder = state.plannerOrder.filter((id) => validIds.has(id));
+      savedSpots.forEach((s) => {
+        if (!state.plannerOrder.includes(s.id)) state.plannerOrder.push(s.id);
+      });
+    }
+    state.openModalItem = { type: "planner" };
+
+    const spotMap = new Map(savedSpots.map((s) => [s.id, s]));
+    const orderedSpots = state.plannerOrder.map((id) => spotMap.get(id)).filter(Boolean);
+    const chosenSpots = orderedSpots.filter((s) => state.plannerChecked.has(s.id));
+
+    // 检测相邻两站跨度是否 > 350km
+    let farWarning = "";
+    for (let i = 1; i < chosenSpots.length; i++) {
+      const a = chosenSpots[i - 1];
+      const b = chosenSpots[i];
+      const dist = haversineKm(a.lat, a.lon, b.lat, b.lon);
+      if (dist !== null && dist > 350) {
+        farWarning = `「${shortSpotTitle(a.name)}」与「${shortSpotTitle(b.name)}」直线相距约 ${dist}km，跨度较大，注意高铁/飞机衔接或分次出行。`;
+        break;
+      }
+    }
+
+    const startD = els.startDateInput.value;
+    const endD = els.endDateInput.value;
+    const listHtml = orderedSpots
+      .map((s, idx) => {
+        const checked = state.plannerChecked.has(s.id);
+        const ev = evaluateSpotWindow(s, startD, endD);
+        const w = ev.bestDayObj ? `${ev.bestDayObj.icon} ${ev.bestDayObj.tmin}~${ev.bestDayObj.tmax}°C` : "";
+        return `
+          <div class="planner-item">
+            <label class="planner-item-left">
+              <input type="checkbox" data-planner-check="${escapeHtml(s.id)}" ${checked ? "checked" : ""} />
+              <div class="planner-item-info">
+                <div class="planner-item-name">${escapeHtml(shortSpotTitle(s.name))}</div>
+                <div class="planner-item-meta">${escapeHtml(s.province)}·${escapeHtml(s.city)} ${w ? "· " + escapeHtml(w) : ""} · ${escapeHtml(ev.beautyScore)}分</div>
+              </div>
+            </label>
+            <div class="planner-order-group">
+              <button type="button" class="planner-order-btn" data-planner-move="up" data-id="${escapeHtml(s.id)}" ${idx === 0 ? "disabled" : ""} title="上移">↑</button>
+              <button type="button" class="planner-order-btn" data-planner-move="down" data-id="${escapeHtml(s.id)}" ${idx === orderedSpots.length - 1 ? "disabled" : ""} title="下移">↓</button>
+            </div>
+          </div>`;
+      })
+      .join("");
+
+    const stylePills = TRAVEL_STYLES.map(
+      (st) =>
+        `<button type="button" class="pill-sm ${state.plannerStyle === st ? "active" : ""}" data-planner-style="${escapeHtml(st)}">${escapeHtml(st)}</button>`
+    ).join("");
+
+    els.modalContent.innerHTML = `
+      <div class="modal-body" style="padding-top:26px;">
+        <div>
+          <h2 class="modal-title" id="modalTitle">多日联游行程打包器</h2>
+          <p class="modal-sub">把「想去清单」里的景点按顺序串联，结合当前日期天气 (${escapeHtml(startD.slice(5))} ~ ${escapeHtml(endD.slice(5))}) 一键生成 AI 规划指令。</p>
+        </div>
+
+        <div>
+          <h3 class="modal-section-title">1. 勾选并排列本次联游景点（已选 ${chosenSpots.length} 处）</h3>
+          <div class="planner-list">${listHtml}</div>
+        </div>
+
+        ${farWarning ? `<div class="modal-callout warn">⚠️ ${escapeHtml(farWarning)}</div>` : ""}
+
+        <div>
+          <h3 class="modal-section-title">2. 选择出行风格</h3>
+          <div class="pill-row">${stylePills}</div>
+        </div>
+
+        <div class="modal-actions">
+          <span class="muted-meta">出发地与日期沿用顶部设置</span>
+          <button type="button" class="btn-action primary" data-modal-action="gen-planner-prompt" ${chosenSpots.length === 0 ? "disabled" : ""}>
+            复制联游 AI 指令 (${chosenSpots.length})
+          </button>
+        </div>
+
+        ${renderAiLaunchBox()}
       </div>`;
 
     els.detailModal.hidden = false;
@@ -1014,6 +1317,9 @@
       }
     });
 
+    // 多日联游打包器入口
+    els.openPlannerBtn.addEventListener("click", () => openPlannerModal(false));
+
     // 弹窗交互
     els.modalCloseBtn.addEventListener("click", closeModal);
     els.detailModal.addEventListener("click", (e) => {
@@ -1023,11 +1329,87 @@
       if (e.key === "Escape" && !els.detailModal.hidden) closeModal();
     });
 
-    els.modalContent.addEventListener("click", (e) => {
+    els.modalContent.addEventListener("click", async (e) => {
+      // 顺路周边勾选
+      const nearbyBtn = e.target.closest("[data-nearby-id]");
+      if (nearbyBtn && state.openModalItem?.type === "spot") {
+        const nid = nearbyBtn.dataset.nearbyId;
+        if (state.modalNearbySelected.has(nid)) state.modalNearbySelected.delete(nid);
+        else state.modalNearbySelected.add(nid);
+        state.showPromptBox = false;
+        openSpotModal(state.openModalItem.id, true);
+        return;
+      }
+
+      // 联游打包器：移动顺序
+      const moveBtn = e.target.closest("[data-planner-move]");
+      if (moveBtn && state.openModalItem?.type === "planner") {
+        const id = moveBtn.dataset.id;
+        const idx = state.plannerOrder.indexOf(id);
+        const dir = moveBtn.dataset.plannerMove === "up" ? -1 : 1;
+        const targetIdx = idx + dir;
+        if (idx >= 0 && targetIdx >= 0 && targetIdx < state.plannerOrder.length) {
+          const tmp = state.plannerOrder[idx];
+          state.plannerOrder[idx] = state.plannerOrder[targetIdx];
+          state.plannerOrder[targetIdx] = tmp;
+          state.showPromptBox = false;
+          openPlannerModal(true);
+        }
+        return;
+      }
+
+      // 联游打包器：切换出行风格
+      const styleBtn = e.target.closest("[data-planner-style]");
+      if (styleBtn && state.openModalItem?.type === "planner") {
+        state.plannerStyle = styleBtn.dataset.plannerStyle;
+        state.showPromptBox = false;
+        openPlannerModal(true);
+        return;
+      }
+
       const btn = e.target.closest("[data-modal-action]");
       if (!btn) return;
       const id = btn.dataset.id;
       const action = btn.dataset.modalAction;
+
+      if (action === "toggle-preview") {
+        state.showPromptPreview = !state.showPromptPreview;
+        if (state.openModalItem?.type === "spot") openSpotModal(state.openModalItem.id, true);
+        else if (state.openModalItem?.type === "planner") openPlannerModal(true);
+        return;
+      }
+
+      if (action === "gen-spot-prompt" && state.openModalItem?.type === "spot") {
+        const mainSpot = state.spots.find((x) => x.id === state.openModalItem.id);
+        if (!mainSpot) return;
+        const extraSpots = Array.from(state.modalNearbySelected)
+          .map((eid) => state.spots.find((x) => x.id === eid))
+          .filter(Boolean);
+        const prompt = buildTripPrompt([mainSpot, ...extraSpots], state.plannerStyle);
+        state.lastGeneratedPrompt = prompt;
+        state.showPromptBox = true;
+        const ok = await copyToClipboard(prompt);
+        showToast(ok ? "行程指令已复制！选个 AI 粘贴即可" : "已生成指令，点「预览/微调」手动复制");
+        openSpotModal(mainSpot.id, true);
+        return;
+      }
+
+      if (action === "gen-planner-prompt" && state.openModalItem?.type === "planner") {
+        const spotMap = new Map(state.spots.map((s) => [s.id, s]));
+        const chosen = state.plannerOrder
+          .filter((sid) => state.plannerChecked.has(sid))
+          .map((sid) => spotMap.get(sid))
+          .filter(Boolean);
+        if (!chosen.length) return;
+        const prompt = buildTripPrompt(chosen, state.plannerStyle);
+        state.lastGeneratedPrompt = prompt;
+        state.showPromptBox = true;
+        const ok = await copyToClipboard(prompt);
+        showToast(ok ? `已复制 ${chosen.length} 处联游指令！` : "已生成指令，点「预览/微调」手动复制");
+        openPlannerModal(true);
+        return;
+      }
+
       if (action === "save") {
         state.userPrefs.saved[id] = !state.userPrefs.saved[id];
       } else if (action === "visit") {
@@ -1036,12 +1418,21 @@
       saveUserPrefs();
       render();
       if (state.openModalItem) {
-        if (state.openModalItem.type === "spot") openSpotModal(id);
-        else openDealModal(id);
+        if (state.openModalItem.type === "spot") openSpotModal(id, true);
+        else if (state.openModalItem.type === "deal") openDealModal(id);
       }
     });
 
     els.modalContent.addEventListener("change", (e) => {
+      const plannerCheck = e.target.closest("[data-planner-check]");
+      if (plannerCheck && state.openModalItem?.type === "planner") {
+        const sid = plannerCheck.dataset.plannerCheck;
+        if (plannerCheck.checked) state.plannerChecked.add(sid);
+        else state.plannerChecked.delete(sid);
+        state.showPromptBox = false;
+        openPlannerModal(true);
+        return;
+      }
       const input = e.target.closest("[data-modal-note-id]");
       if (!input) return;
       state.userPrefs.notes[input.dataset.modalNoteId] = input.value.trim();
