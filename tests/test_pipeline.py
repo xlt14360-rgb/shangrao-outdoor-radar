@@ -222,6 +222,8 @@ class RadarPipelineTests(unittest.TestCase):
         index_html = (web_server.DOCS_DIR / "index.html").read_text(encoding="utf-8")
         self.assertIn("晴川志", index_html)
         self.assertIn("migrationBanner", index_html)
+        self.assertIn("importFavBtn", index_html)
+        self.assertIn("importFavInput", index_html)
         self.assertIn("https://qingchuanzhi.pages.dev", index_html)
         self.assertIn("favicon.svg", index_html)
         self.assertIn("originCitySelect", index_html)

@@ -9,8 +9,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261220j" />
   <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg?v=20261220j" />
   <link rel="apple-touch-icon" href="favicon.svg?v=20261220j" />
-  <link rel="manifest" href="manifest.json?v=20261220p" />
-  <link rel="stylesheet" href="style.css?v=20261220p" />
+  <link rel="manifest" href="manifest.json?v=20261220q" />
+  <link rel="stylesheet" href="style.css?v=20261220q" />
 </head>
 <body>
   <!-- 极简顶部导航 -->
@@ -43,6 +43,8 @@
 
       <div class="topbar-actions">
         <button id="refreshBtn" class="icon-btn accent-btn" hidden title="立即拉取最新天气与优惠">🔄 刷新</button>
+        <button id="importFavBtn" class="icon-btn" title="导入备份文件（JSON）">导入</button>
+        <input id="importFavInput" type="file" accept="application/json,.json" hidden />
         <button id="exportFavBtn" class="icon-btn" title="备份收藏与备注">备份</button>
         <span id="modeBadge" class="subtle-status" hidden>在线</span>
       </div>
@@ -57,7 +59,7 @@
         <span class="migration-text">
           原「晴山志」已更名为 <strong>晴川志</strong> 并启用新网址
           <a href="https://qingchuanzhi.pages.dev" target="_blank" rel="noopener">qingchuanzhi.pages.dev</a>，
-          请更新书签；换域名后本地收藏不会自动带入，可先点右上角「备份」留档。
+          请更新书签；换域名后本地收藏不会自动带入，可先在旧站右上角点「备份」，再到新站右上角点「导入」一键恢复。
         </span>
       </div>
       <div class="migration-actions">
@@ -320,6 +322,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261220p"></script>
+  <script src="app.js?v=20261220q"></script>
 </body>
 </html>

@@ -56,6 +56,8 @@
     tabTrailsCount: document.getElementById("tabTrailsCount"),
     tabDealsCount: document.getElementById("tabDealsCount"),
     refreshBtn: document.getElementById("refreshBtn"),
+    importFavBtn: document.getElementById("importFavBtn"),
+    importFavInput: document.getElementById("importFavInput"),
     exportFavBtn: document.getElementById("exportFavBtn"),
     modeBadge: document.getElementById("modeBadge"),
     searchInput: document.getElementById("searchInput"),
@@ -2492,6 +2494,138 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast("已导出收藏与备注备份");
+    });
+
+    // 导入备份（与当前本地记录安全合并）
+    const isPlainObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+    els.importFavBtn?.addEventListener("click", () => {
+      els.importFavInput?.click();
+    });
+    els.importFavInput?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!isPlainObj(parsed)) {
+          throw new Error("文件内容不是有效的备份对象");
+        }
+        const knownKeys = ["saved", "visited", "notes", "customSpots", "origin", "maxRadiusKm"];
+        if (!knownKeys.some((k) => k in parsed)) {
+          throw new Error("未识别到收藏、打卡、备注或自定义地点字段");
+        }
+
+        let importedSaved = 0;
+        if (isPlainObj(parsed.saved)) {
+          const nextSaved = { ...(state.userPrefs.saved || {}) };
+          for (const [k, v] of Object.entries(parsed.saved)) {
+            if (v && typeof k === "string" && k.trim()) {
+              nextSaved[k] = true;
+              importedSaved += 1;
+            }
+          }
+          state.userPrefs.saved = nextSaved;
+        }
+
+        let importedVisited = 0;
+        if (isPlainObj(parsed.visited)) {
+          const nextVisited = { ...(state.userPrefs.visited || {}) };
+          for (const [k, v] of Object.entries(parsed.visited)) {
+            if (v && typeof k === "string" && k.trim()) {
+              nextVisited[k] = true;
+              importedVisited += 1;
+            }
+          }
+          state.userPrefs.visited = nextVisited;
+        }
+
+        let importedNotes = 0;
+        if (isPlainObj(parsed.notes)) {
+          const nextNotes = { ...(state.userPrefs.notes || {}) };
+          for (const [k, v] of Object.entries(parsed.notes)) {
+            if (typeof k === "string" && k.trim() && typeof v === "string" && v.trim()) {
+              nextNotes[k] = v.trim();
+              importedNotes += 1;
+            }
+          }
+          state.userPrefs.notes = nextNotes;
+        }
+
+        let importedCustom = 0;
+        if (Array.isArray(parsed.customSpots)) {
+          const baseIds = new Set(state.spots.filter((s) => !s.isCustom).map((s) => s.id));
+          const mergedMap = new Map();
+          for (const item of state.userPrefs.customSpots || []) {
+            if (item && typeof item.id === "string" && !baseIds.has(item.id)) {
+              mergedMap.set(item.id, item);
+            }
+          }
+          for (const item of parsed.customSpots) {
+            if (
+              isPlainObj(item) &&
+              typeof item.id === "string" &&
+              item.id.trim() &&
+              typeof item.name === "string" &&
+              item.name.trim() &&
+              typeof item.lat === "number" &&
+              Number.isFinite(item.lat) &&
+              typeof item.lon === "number" &&
+              Number.isFinite(item.lon) &&
+              !baseIds.has(item.id)
+            ) {
+              mergedMap.set(item.id, { ...item, isCustom: true });
+              importedCustom += 1;
+            }
+          }
+          const nextCustom = Array.from(mergedMap.values()).slice(0, 20);
+          state.userPrefs.customSpots = nextCustom;
+          const baseSpots = state.spots.filter((s) => !s.isCustom);
+          state.spots = [...nextCustom, ...baseSpots];
+        }
+
+        let originUpdated = false;
+        if (isPlainObj(parsed.origin) && ["city", "gps"].includes(parsed.origin.mode)) {
+          const o = parsed.origin;
+          if (
+            typeof o.lat === "number" &&
+            Number.isFinite(o.lat) &&
+            typeof o.lon === "number" &&
+            Number.isFinite(o.lon)
+          ) {
+            state.userPrefs.origin = {
+              mode: o.mode,
+              name: typeof o.name === "string" ? o.name : "",
+              province: typeof o.province === "string" ? o.province : "",
+              lat: o.lat,
+              lon: o.lon,
+            };
+            originUpdated = true;
+          }
+        }
+
+        if (typeof parsed.maxRadiusKm === "number" && Number.isFinite(parsed.maxRadiusKm)) {
+          state.userPrefs.maxRadiusKm = Math.max(100, Math.min(4000, Math.round(parsed.maxRadiusKm)));
+        }
+
+        saveUserPrefs();
+        els.originCitySelect.value =
+          state.userPrefs.origin.mode === "city" && state.userPrefs.origin.name ? state.userPrefs.origin.name : "";
+        els.radiusSlider.value = String(state.userPrefs.maxRadiusKm || 4000);
+        updateRadiusUI(Number(els.radiusSlider.value));
+        updateOriginUI();
+        render();
+
+        const parts = [];
+        if (importedSaved) parts.push(`收藏 ${importedSaved} 项`);
+        if (importedVisited) parts.push(`打卡 ${importedVisited} 项`);
+        if (importedNotes) parts.push(`备注 ${importedNotes} 条`);
+        if (importedCustom) parts.push(`自定义地点 ${importedCustom} 处`);
+        if (originUpdated) parts.push("出发地已恢复");
+        showToast(parts.length ? `已导入并合并：${parts.join(" · ")}` : "备份有效，未发现需要新增的记录", 4200);
+      } catch (err) {
+        showToast(`导入失败：${err.message}`, 4500);
+      }
     });
 
     // ===== 地图交互：图层切换、看点筛选、时间窗、缩放/拖拽、悬停/点击预览 =====
