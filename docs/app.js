@@ -1335,10 +1335,10 @@
         : "";
 
     els.modalContent.innerHTML = `
-      <div class="modal-hero ${s.style_group === "culture" ? "culture-fallback" : ""}">
+      <div class="modal-hero ${s.style_group === "culture" ? "culture-fallback" : ""} ${s.image_url ? "" : "no-img"}">
         ${
           s.image_url
-            ? `<img src="${escapeHtml(s.image_url)}" alt="${escapeHtml(s.name)}" onerror="this.remove();" />`
+            ? `<img src="${escapeHtml(s.image_url)}" alt="${escapeHtml(s.name)}" onerror="this.parentElement.classList.add('no-img'); this.remove();" />`
             : ""
         }
       </div>
@@ -1446,8 +1446,8 @@
       .join("");
 
     els.modalContent.innerHTML = `
-      <div class="modal-hero">
-        ${t.image_url ? `<img src="${escapeHtml(t.image_url)}" alt="${escapeHtml(t.name)}" onerror="this.remove();" />` : ""}
+      <div class="modal-hero ${t.image_url ? "" : "no-img"}">
+        ${t.image_url ? `<img src="${escapeHtml(t.image_url)}" alt="${escapeHtml(t.name)}" onerror="this.parentElement.classList.add('no-img'); this.remove();" />` : ""}
       </div>
       <div class="modal-body">
         <div class="modal-title-row">
