@@ -37,6 +37,12 @@
     lookupLoading: false,
     lookupCandidates: [],
     lookupError: "",
+    chinaGeo: null,
+    chinaGeoLoading: false,
+    mapLayer: "all", // 'all' | 'spots' | 'trails'
+    mapOnlyHighlight: false,
+    mapSelected: null, // { type, id }
+    mapView: { scale: 1, tx: 0, ty: 0 },
     userPrefs: loadUserPrefs(),
   };
 
@@ -89,6 +95,18 @@
     liveLookupBar: document.getElementById("liveLookupBar"),
     updatedAt: document.getElementById("updatedAt"),
     cardsGrid: document.getElementById("cardsGrid"),
+    mapSection: document.getElementById("mapSection"),
+    mapStage: document.getElementById("mapStage"),
+    chinaMapSvg: document.getElementById("chinaMapSvg"),
+    scsInsetSvg: document.getElementById("scsInsetSvg"),
+    mapTooltip: document.getElementById("mapTooltip"),
+    mapPreviewCard: document.getElementById("mapPreviewCard"),
+    mapLayerToggle: document.getElementById("mapLayerToggle"),
+    mapOnlyHighlightBtn: document.getElementById("mapOnlyHighlightBtn"),
+    mapDatePresets: document.getElementById("mapDatePresets"),
+    mapZoomIn: document.getElementById("mapZoomIn"),
+    mapZoomOut: document.getElementById("mapZoomOut"),
+    mapZoomReset: document.getElementById("mapZoomReset"),
     detailModal: document.getElementById("detailModal"),
     modalCloseBtn: document.getElementById("modalCloseBtn"),
     modalContent: document.getElementById("modalContent"),
@@ -1267,10 +1285,14 @@
 
     const isSpot = state.activeTab === "spots";
     const isTrail = state.activeTab === "trails";
+    const isMap = state.activeTab === "map";
     const isDeal = state.activeTab === "deals";
-    document.querySelectorAll(".spot-only-control").forEach((el) => (el.hidden = !isSpot));
+    document.querySelectorAll(".spot-only-control").forEach((el) => (el.hidden = !isSpot && !isMap));
     document.querySelectorAll(".trail-only-control").forEach((el) => (el.hidden = !isTrail));
     document.querySelectorAll(".deal-only-control").forEach((el) => (el.hidden = !isDeal));
+
+    els.cardsGrid.hidden = isMap;
+    els.mapSection.hidden = !isMap;
 
     if (isSpot) {
       els.resultCount.textContent = `共 ${spots.length} 处 · 点击卡片查看 14 天天气、顺路联游与 AI 指令`;
@@ -1282,6 +1304,13 @@
       els.cardsGrid.innerHTML = trails.length
         ? trails.map(renderTrailCard).join("")
         : `<div class="empty-state">当前条件下没有匹配的徒步路线，试试放宽难度或距离。</div>`;
+    } else if (isMap) {
+      const mItems = getMapItems();
+      const greatN = mItems.filter((x) => x.eval.beautyScore >= 90 && !x.eval.isBestDaySevere).length;
+      const cloudN = mItems.filter((x) => x.eval.phenomenaList.some((p) => p.includes("云海"))).length;
+      els.resultCount.textContent = `地图展示 ${mItems.length} 处 · ${greatN} 处 90+ 绝佳 · ${cloudN} 处云海窗口（可滚轮缩放、拖拽、点圆点）`;
+      syncMapDatePresetUI();
+      ensureChinaGeoAndRender();
     } else {
       els.resultCount.textContent = `共 ${deals.length} 条景区免票与优惠情报`;
       els.cardsGrid.innerHTML = deals.length
@@ -1289,6 +1318,292 @@
         : `<div class="empty-state">当前条件下没有匹配的优惠，试试放宽距离或切换大区。</div>`;
     }
     renderLookupBar();
+  }
+
+  // ===== 极简纯矢量全国动态天气地图引擎 =====
+  const MAP_W = 1000;
+  const MAP_H = 680;
+  const LON_MIN = 72.5;
+  const LON_MAX = 136.0;
+  const LAT_MIN = 17.5;
+  const LAT_MAX = 54.0;
+
+  function mercRadY(latDeg) {
+    const rad = (latDeg * Math.PI) / 180;
+    return Math.log(Math.tan(Math.PI / 4 + rad / 2));
+  }
+
+  const MY_TOP = mercRadY(LAT_MAX);
+  const MY_BOT = mercRadY(LAT_MIN);
+  const MX_SPAN = ((LON_MAX - LON_MIN) * Math.PI) / 180;
+  const MY_SPAN = MY_TOP - MY_BOT;
+  const MAP_SCALE = Math.min((MAP_W - 44) / MX_SPAN, (MAP_H - 58) / MY_SPAN);
+  const MAP_OX = (MAP_W - MX_SPAN * MAP_SCALE) / 2;
+  const MAP_OY = 20;
+
+  function projectMain(lon, lat) {
+    const x = MAP_OX + (((lon - LON_MIN) * Math.PI) / 180) * MAP_SCALE;
+    const y = MAP_OY + (MY_TOP - mercRadY(lat)) * MAP_SCALE;
+    return [x, y];
+  }
+
+  function projectScs(lon, lat) {
+    const sx = ((lon - 105) / (123 - 105)) * 96 + 2;
+    const sy = ((23.5 - lat) / (23.5 - 2.5)) * 124 + 3;
+    return [sx, sy];
+  }
+
+  function geoFeatureToPath(feat, projector) {
+    const ringToD = (ring) => {
+      if (!ring || ring.length < 2) return "";
+      let d = "";
+      for (let i = 0; i < ring.length; i++) {
+        const [x, y] = projector(ring[i][0], ring[i][1]);
+        d += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+      }
+      return d + "Z";
+    };
+    const { type, coordinates } = feat;
+    let out = "";
+    if (type === "Polygon") {
+      for (const r of coordinates) out += ringToD(r);
+    } else if (type === "MultiPolygon") {
+      for (const poly of coordinates) {
+        for (const r of poly) out += ringToD(r);
+      }
+    }
+    return out;
+  }
+
+  function getMapItems() {
+    const items = [];
+    if (state.mapLayer === "all" || state.mapLayer === "spots") {
+      state.renderedSpots.forEach((s) => items.push({ type: "spot", data: s, eval: s.eval, hasDeal: !!s.has_free_deal }));
+    }
+    if (state.mapLayer === "all" || state.mapLayer === "trails") {
+      state.renderedTrails.forEach((t) => items.push({ type: "trail", data: t, eval: t.eval, hasDeal: !!t.free_trail }));
+    }
+    if (state.mapOnlyHighlight) {
+      return items.filter(
+        (it) =>
+          (it.eval.beautyScore >= 90 && !it.eval.isBestDaySevere) ||
+          it.hasDeal ||
+          it.eval.phenomenaList.some((p) => p.includes("云海") || p.includes("雪"))
+      );
+    }
+    return items;
+  }
+
+  function syncMapDatePresetUI() {
+    if (!els.mapDatePresets) return;
+    els.mapDatePresets.querySelectorAll("[data-map-preset]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mapPreset === state.activeDatePreset);
+    });
+  }
+
+  async function ensureChinaGeoAndRender() {
+    if (!state.chinaGeo && !state.chinaGeoLoading) {
+      state.chinaGeoLoading = true;
+      try {
+        const resp = await fetch("data/china.json?v=20261220l");
+        if (resp.ok) {
+          state.chinaGeo = await resp.json();
+        }
+      } catch (err) {
+        showToast(`地图边界加载失败：${err.message}`);
+      } finally {
+        state.chinaGeoLoading = false;
+      }
+    }
+    renderChinaMap();
+  }
+
+  function applyMapTransform() {
+    const vp = document.getElementById("mapViewport");
+    if (!vp) return;
+    const { scale, tx, ty } = state.mapView;
+    vp.setAttribute("transform", `translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) scale(${scale.toFixed(3)})`);
+
+    // 缩放时反比例调节圆点大小，避免放大后重叠成坨
+    const inv = 1 / Math.sqrt(scale);
+    vp.querySelectorAll(".map-pin-core").forEach((el) => {
+      const baseR = Number(el.dataset.baseR || 5);
+      el.setAttribute("r", (baseR * inv).toFixed(2));
+      el.setAttribute("stroke-width", (Number(el.dataset.baseSw || 1.4) * inv).toFixed(2));
+    });
+    vp.querySelectorAll(".prov-label").forEach((el) => {
+      el.setAttribute("font-size", (10.5 * inv).toFixed(1));
+    });
+  }
+
+  function renderChinaMap() {
+    if (!els.chinaMapSvg || state.activeTab !== "map") return;
+    if (!state.chinaGeo) {
+      els.chinaMapSvg.innerHTML = `<text x="500" y="340" text-anchor="middle" fill="#6b7a72" font-size="15">正在加载全国矢量地图...</text>`;
+      return;
+    }
+
+    const provPaths = [];
+    const provLabels = [];
+    const scsPaths = [];
+    const shortProv = (name) =>
+      String(name || "").replace(/(?:省|市|壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区)$/g, "");
+
+    for (const f of state.chinaGeo.features || []) {
+      const isJD = String(f.adcode) === "100000_JD";
+      const dMain = geoFeatureToPath(f, projectMain);
+      if (dMain) {
+        if (isJD) {
+          provPaths.push(`<path class="jd-line" d="${dMain}" />`);
+        } else {
+          provPaths.push(`<path class="prov-path" d="${dMain}" />`);
+        }
+      }
+      if (!isJD && Array.isArray(f.center) && f.center.length === 2 && f.name) {
+        const nm = shortProv(f.name);
+        if (!["香港", "澳门", "天津", "上海"].includes(nm)) {
+          const [lx, ly] = projectMain(f.center[0], f.center[1]);
+          if (lx > 20 && lx < MAP_W - 20 && ly > 20 && ly < MAP_H - 30) {
+            provLabels.push(`<text class="prov-label" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${escapeHtml(nm)}</text>`);
+          }
+        }
+      }
+      if (isJD || ["海南省", "台湾省", "广东省", "广西壮族自治区"].includes(f.name)) {
+        const dScs = geoFeatureToPath(f, projectScs);
+        if (dScs) {
+          scsPaths.push(`<path class="${isJD ? "jd-line" : "prov-path"}" d="${dScs}" />`);
+        }
+      }
+    }
+
+    // 出发地蓝点与半径虚线圈
+    let originSvg = "";
+    const orig = state.userPrefs.origin;
+    const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
+    if (hasOrigin) {
+      const [ox, oy] = projectMain(orig.lon, orig.lat);
+      const km = Number(state.userPrefs.maxRadiusKm || 4000);
+      if (km < 4000) {
+        const kmPerRadLon = 6371 * Math.cos((orig.lat * Math.PI) / 180);
+        const rPx = (km / kmPerRadLon) * MAP_SCALE;
+        originSvg += `<circle class="radius-circle" cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="${rPx.toFixed(1)}" />`;
+      }
+      originSvg += `
+        <g pointer-events="none">
+          <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="9" fill="rgba(37,99,235,0.22)" />
+          <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+        </g>`;
+    }
+
+    // 景点/徒步动态气象点
+    const items = getMapItems();
+    // 把低分放下面，绝佳高分与选中的放最上层
+    items.sort((a, b) => a.eval.beautyScore - b.eval.beautyScore);
+
+    const pinsSvg = items
+      .map((it) => {
+        const d = it.data;
+        if (typeof d.lat !== "number" || typeof d.lon !== "number") return "";
+        const [x, y] = projectMain(d.lon, d.lat);
+        if (x < 0 || x > MAP_W || y < 0 || y > MAP_H) return "";
+
+        const sc = it.eval.beautyScore;
+        const isWarn = !!it.eval.isBestDaySevere;
+        const isPhenom = it.eval.phenomenaList.some((p) => p.includes("云海") || p.includes("雪"));
+        let fill = "#9ca8a2";
+        let baseR = 4.6;
+        if (isWarn) {
+          fill = "#c94034";
+          baseR = 5.2;
+        } else if (sc >= 90) {
+          fill = "#15803d";
+          baseR = 6.2;
+        } else if (sc >= 80) {
+          fill = "#4f8f75";
+          baseR = 5.0;
+        }
+        const stroke = it.hasDeal ? "#eab308" : "#ffffff";
+        const baseSw = it.hasDeal ? 2.2 : 1.3;
+        const isSel = state.mapSelected && state.mapSelected.type === it.type && state.mapSelected.id === d.id;
+        if (isSel) baseR += 2.2;
+
+        const halo =
+          !isWarn && sc >= 90 && isPhenom
+            ? `<circle class="map-pin-halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" stroke="${it.hasDeal ? "#eab308" : "#15803d"}" />`
+            : "";
+
+        return `
+          <g class="map-pin" data-map-type="${it.type}" data-map-id="${escapeHtml(d.id)}">
+            ${halo}
+            <circle
+              class="map-pin-core"
+              cx="${x.toFixed(1)}"
+              cy="${y.toFixed(1)}"
+              r="${baseR}"
+              data-base-r="${baseR}"
+              fill="${fill}"
+              stroke="${stroke}"
+              stroke-width="${baseSw}"
+              data-base-sw="${baseSw}"
+            />
+          </g>`;
+      })
+      .join("");
+
+    els.chinaMapSvg.innerHTML = `
+      <g id="mapViewport">
+        ${provPaths.join("")}
+        ${provLabels.join("")}
+        ${originSvg}
+        ${pinsSvg}
+      </g>`;
+    if (els.scsInsetSvg) {
+      els.scsInsetSvg.innerHTML = scsPaths.join("");
+    }
+    applyMapTransform();
+    renderMapPreviewCard();
+  }
+
+  function renderMapPreviewCard() {
+    if (!els.mapPreviewCard) return;
+    if (!state.mapSelected || state.activeTab !== "map") {
+      els.mapPreviewCard.hidden = true;
+      return;
+    }
+    const { type, id } = state.mapSelected;
+    const item =
+      type === "trail"
+        ? state.renderedTrails.find((x) => x.id === id) || state.trails.find((x) => x.id === id)
+        : state.renderedSpots.find((x) => x.id === id) || state.spots.find((x) => x.id === id);
+    if (!item) {
+      els.mapPreviewCard.hidden = true;
+      return;
+    }
+    const ev = item.eval || evaluateSpotWindow(item, els.startDateInput.value, els.endDateInput.value);
+    const best = ev.bestDayObj;
+    const wLine = best ? `${best.icon} ${best.date.slice(5)} ${best.label} ${best.tmin}~${best.tmax}°C` : "";
+    const extra = type === "trail" ? ` · ${item.trail_km}km · ${item.difficulty}` : item.has_free_deal ? " · 🎫可免票" : "";
+    const fallbackCls = item.style_group === "culture" ? "culture-fallback" : "";
+
+    els.mapPreviewCard.innerHTML = `
+      <div class="mp-cover ${fallbackCls}">
+        ${item.image_url ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}" onerror="this.remove();" />` : ""}
+        <button type="button" class="mp-close" data-mp-close="1" aria-label="关闭预览">✕</button>
+      </div>
+      <div class="mp-body">
+        <div class="mp-title-row">
+          <span class="mp-title">${escapeHtml(shortSpotTitle(item.name))}</span>
+          <span class="mp-score">${escapeHtml(ev.beautyScore)} 分</span>
+        </div>
+        <div class="mp-meta">${escapeHtml(item.locCompact || `${item.province}·${item.city}`)}${escapeHtml(extra)}</div>
+        ${wLine ? `<div class="mp-meta">${escapeHtml(wLine)}</div>` : ""}
+        <div class="mp-actions">
+          <button type="button" class="btn-action primary" style="padding:5px 12px;font-size:12px;flex:1;justify-content:center;" data-mp-detail="1">
+            查看详情 / 规划联游 →
+          </button>
+        </div>
+      </div>`;
+    els.mapPreviewCard.hidden = false;
   }
 
   function openSpotModal(id, keepSelection = false) {
@@ -2120,6 +2435,150 @@
       URL.revokeObjectURL(url);
       showToast("已导出收藏与备注备份");
     });
+
+    // ===== 地图交互：图层切换、时间窗、缩放/拖拽、悬停/点击预览 =====
+    els.mapLayerToggle?.addEventListener("click", (e) => {
+      const layerBtn = e.target.closest("[data-map-layer]");
+      if (layerBtn) {
+        state.mapLayer = layerBtn.dataset.mapLayer;
+        els.mapLayerToggle.querySelectorAll("[data-map-layer]").forEach((b) => b.classList.toggle("active", b === layerBtn));
+        render();
+        return;
+      }
+      if (e.target.closest("#mapOnlyHighlightBtn")) {
+        state.mapOnlyHighlight = !state.mapOnlyHighlight;
+        els.mapOnlyHighlightBtn.classList.toggle("active", state.mapOnlyHighlight);
+        render();
+      }
+    });
+
+    els.mapDatePresets?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-map-preset]");
+      if (!btn) return;
+      applyDatePreset(btn.dataset.mapPreset);
+      syncMapDatePresetUI();
+      render();
+    });
+
+    const zoomAt = (factor, cx = MAP_W / 2, cy = MAP_H / 2) => {
+      const v = state.mapView;
+      const nextScale = Math.max(1, Math.min(6, v.scale * factor));
+      const ratio = nextScale / v.scale;
+      v.tx = cx - (cx - v.tx) * ratio;
+      v.ty = cy - (cy - v.ty) * ratio;
+      v.scale = nextScale;
+      if (nextScale === 1) {
+        v.tx = 0;
+        v.ty = 0;
+      }
+      applyMapTransform();
+    };
+
+    els.mapZoomIn?.addEventListener("click", () => zoomAt(1.35));
+    els.mapZoomOut?.addEventListener("click", () => zoomAt(1 / 1.35));
+    els.mapZoomReset?.addEventListener("click", () => {
+      state.mapView = { scale: 1, tx: 0, ty: 0 };
+      applyMapTransform();
+    });
+
+    if (els.mapStage) {
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+      let startY = 0;
+      let baseTx = 0;
+      let baseTy = 0;
+
+      els.mapStage.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".map-preview-card, .map-zoom-controls")) return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        baseTx = state.mapView.tx;
+        baseTy = state.mapView.ty;
+        els.mapStage.classList.add("is-dragging");
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+        const rect = els.chinaMapSvg.getBoundingClientRect();
+        if (!rect.width) return;
+        state.mapView.tx = baseTx + (dx * MAP_W) / rect.width;
+        state.mapView.ty = baseTy + (dy * MAP_H) / rect.height;
+        applyMapTransform();
+      });
+
+      window.addEventListener("pointerup", () => {
+        dragging = false;
+        els.mapStage.classList.remove("is-dragging");
+      });
+
+      els.mapStage.addEventListener(
+        "wheel",
+        (e) => {
+          if (state.activeTab !== "map") return;
+          e.preventDefault();
+          const rect = els.chinaMapSvg.getBoundingClientRect();
+          const cx = ((e.clientX - rect.left) / rect.width) * MAP_W;
+          const cy = ((e.clientY - rect.top) / rect.height) * MAP_H;
+          zoomAt(e.deltaY < 0 ? 1.18 : 1 / 1.18, cx, cy);
+        },
+        { passive: false }
+      );
+
+      els.chinaMapSvg.addEventListener("pointermove", (e) => {
+        if (dragging) {
+          els.mapTooltip.hidden = true;
+          return;
+        }
+        const pin = e.target.closest(".map-pin");
+        if (!pin) {
+          els.mapTooltip.hidden = true;
+          return;
+        }
+        const type = pin.dataset.mapType;
+        const id = pin.dataset.mapId;
+        const item =
+          type === "trail"
+            ? state.renderedTrails.find((x) => x.id === id)
+            : state.renderedSpots.find((x) => x.id === id);
+        if (!item) return;
+        const rect = els.mapStage.getBoundingClientRect();
+        els.mapTooltip.textContent = `${shortSpotTitle(item.name)} · ${item.eval.beautyScore}分${item.eval.bestDayObj ? " · " + item.eval.bestDayObj.icon : ""}`;
+        els.mapTooltip.style.left = `${e.clientX - rect.left}px`;
+        els.mapTooltip.style.top = `${e.clientY - rect.top}px`;
+        els.mapTooltip.hidden = false;
+      });
+
+      els.chinaMapSvg.addEventListener("pointerleave", () => {
+        els.mapTooltip.hidden = true;
+      });
+
+      els.chinaMapSvg.addEventListener("click", (e) => {
+        if (moved) return;
+        const pin = e.target.closest(".map-pin");
+        if (!pin) return;
+        state.mapSelected = { type: pin.dataset.mapType, id: pin.dataset.mapId };
+        renderChinaMap();
+      });
+
+      els.mapPreviewCard.addEventListener("click", (e) => {
+        if (e.target.closest("[data-mp-close]")) {
+          state.mapSelected = null;
+          renderChinaMap();
+          return;
+        }
+        if (e.target.closest("[data-mp-detail]") && state.mapSelected) {
+          const { type, id } = state.mapSelected;
+          if (type === "trail") openTrailModal(id);
+          else openSpotModal(id);
+        }
+      });
+    }
   }
 
   async function init() {

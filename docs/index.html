@@ -10,7 +10,7 @@
   <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg?v=20261220j" />
   <link rel="apple-touch-icon" href="favicon.svg?v=20261220j" />
   <link rel="manifest" href="manifest.json?v=20261220j" />
-  <link rel="stylesheet" href="style.css?v=20261220k" />
+  <link rel="stylesheet" href="style.css?v=20261220l" />
 </head>
 <body>
   <!-- 极简顶部导航 -->
@@ -31,6 +31,9 @@
           </button>
           <button class="seg-btn" data-tab="trails" role="tab" aria-selected="false">
             徒步 <span class="seg-count" id="tabTrailsCount">0</span>
+          </button>
+          <button class="seg-btn" data-tab="map" role="tab" aria-selected="false">
+            地图
           </button>
           <button class="seg-btn" data-tab="deals" role="tab" aria-selected="false">
             优惠情报 <span class="seg-count" id="tabDealsCount">0</span>
@@ -213,6 +216,59 @@
 
     <!-- 舒展三栏画册卡片 -->
     <section id="cardsGrid" class="cards-grid" aria-live="polite"></section>
+
+    <!-- 极简纯矢量全国动态天气地图（按需显示） -->
+    <section id="mapSection" class="map-section" hidden aria-label="全国实时风光地图">
+      <div class="map-topbar">
+        <div class="pill-row" id="mapLayerToggle">
+          <button type="button" class="pill-sm active" data-map-layer="all">全部</button>
+          <button type="button" class="pill-sm" data-map-layer="spots">风光</button>
+          <button type="button" class="pill-sm" data-map-layer="trails">徒步</button>
+          <button type="button" class="pill-sm" id="mapOnlyHighlightBtn">仅看亮点</button>
+        </div>
+        <div class="pill-row" id="mapDatePresets">
+          <button type="button" class="pill-sm" data-map-preset="today">今天</button>
+          <button type="button" class="pill-sm" data-map-preset="tomorrow">明天</button>
+          <button type="button" class="pill-sm" data-map-preset="weekend">本周末</button>
+          <button type="button" class="pill-sm active" data-map-preset="3days">3天</button>
+          <button type="button" class="pill-sm" data-map-preset="7days">7天</button>
+          <button type="button" class="pill-sm" data-map-preset="14days">14天</button>
+        </div>
+      </div>
+
+      <div class="map-stage" id="mapStage">
+        <svg id="chinaMapSvg" viewBox="0 0 1000 680" role="img" aria-label="全国风光与徒步实时天气分布图"></svg>
+
+        <!-- 悬停提示 -->
+        <div id="mapTooltip" class="map-tooltip" hidden></div>
+
+        <!-- 点击后的迷你预览卡片 -->
+        <div id="mapPreviewCard" class="map-preview-card" hidden></div>
+
+        <!-- 南海诸岛小框 -->
+        <div class="map-scs-inset" aria-hidden="true">
+          <svg id="scsInsetSvg" viewBox="0 0 100 130"></svg>
+          <span>南海诸岛</span>
+        </div>
+
+        <!-- 缩放控制 -->
+        <div class="map-zoom-controls">
+          <button type="button" id="mapZoomIn" title="放大">+</button>
+          <button type="button" id="mapZoomOut" title="缩小">−</button>
+          <button type="button" id="mapZoomReset" title="重置视角">重置</button>
+        </div>
+
+        <!-- 颜色图例 -->
+        <div class="map-legend">
+          <span><i class="dot dot-great"></i>90+绝佳</span>
+          <span><i class="dot dot-good"></i>晴好</span>
+          <span><i class="dot dot-mid"></i>一般</span>
+          <span><i class="dot dot-warn"></i>雨风预警</span>
+          <span><i class="dot dot-deal"></i>金环=免票/野线</span>
+          <span><i class="dot dot-origin"></i>出发地</span>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -227,6 +283,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261220k"></script>
+  <script src="app.js?v=20261220l"></script>
 </body>
 </html>
