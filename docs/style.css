@@ -186,6 +186,10 @@ button, input, select {
   gap: 10px;
 }
 
+.toolbar[hidden] {
+  display: none;
+}
+
 .toolbar-row {
   display: flex;
   flex-wrap: wrap;
@@ -496,6 +500,10 @@ button, input, select {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
+}
+
+.cards-grid[hidden] {
+  display: none;
 }
 
 /* 极简风光卡片 */
@@ -1364,9 +1372,9 @@ button, input, select {
 .map-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 1000 / 680;
-  min-height: 400px;
-  max-height: 76vh;
+  height: calc(100vh - 175px);
+  min-height: 460px;
+  max-height: 820px;
   background: linear-gradient(180deg, #edf3f1 0%, #e4eeeb 100%);
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -1406,11 +1414,19 @@ button, input, select {
 }
 
 .prov-label {
-  fill: #8d9a93;
+  fill: #7f8d86;
   font-size: 10.5px;
   font-weight: 500;
   pointer-events: none;
   text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+
+.map-viewport-anim {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .radius-circle {

@@ -1293,6 +1293,9 @@
 
     els.cardsGrid.hidden = isMap;
     els.mapSection.hidden = !isMap;
+    const toolbarEl = document.querySelector(".toolbar");
+    if (toolbarEl) toolbarEl.hidden = isMap;
+    if (els.liveLookupBar && isMap) els.liveLookupBar.hidden = true;
 
     if (isSpot) {
       els.resultCount.textContent = `共 ${spots.length} 处 · 点击卡片查看 14 天天气、顺路联游与 AI 指令`;
@@ -1451,11 +1454,9 @@
 
     for (const f of state.chinaGeo.features || []) {
       const isJD = String(f.adcode) === "100000_JD";
-      const dMain = geoFeatureToPath(f, projectMain);
-      if (dMain) {
-        if (isJD) {
-          provPaths.push(`<path class="jd-line" d="${dMain}" />`);
-        } else {
+      if (!isJD) {
+        const dMain = geoFeatureToPath(f, projectMain);
+        if (dMain) {
           provPaths.push(`<path class="prov-path" d="${dMain}" />`);
         }
       }
@@ -2460,24 +2461,43 @@
       render();
     });
 
-    const zoomAt = (factor, cx = MAP_W / 2, cy = MAP_H / 2) => {
+    const clampView = (v) => {
+      const minTx = MAP_W - MAP_W * v.scale - 80;
+      const maxTx = 80;
+      const minTy = MAP_H - MAP_H * v.scale - 80;
+      const maxTy = 80;
+      if (v.scale <= 1.001) {
+        v.scale = 1;
+        v.tx = 0;
+        v.ty = 0;
+      } else {
+        v.tx = Math.max(minTx, Math.min(maxTx, v.tx));
+        v.ty = Math.max(minTy, Math.min(maxTy, v.ty));
+      }
+    };
+
+    const setViewportAnim = (enabled) => {
+      const vp = document.getElementById("mapViewport");
+      if (vp) vp.classList.toggle("map-viewport-anim", enabled);
+    };
+
+    const zoomAt = (factor, cx = MAP_W / 2, cy = MAP_H / 2, smooth = false) => {
       const v = state.mapView;
-      const nextScale = Math.max(1, Math.min(6, v.scale * factor));
+      const nextScale = Math.max(1, Math.min(8, v.scale * factor));
       const ratio = nextScale / v.scale;
       v.tx = cx - (cx - v.tx) * ratio;
       v.ty = cy - (cy - v.ty) * ratio;
       v.scale = nextScale;
-      if (nextScale === 1) {
-        v.tx = 0;
-        v.ty = 0;
-      }
+      clampView(v);
+      setViewportAnim(smooth);
       applyMapTransform();
     };
 
-    els.mapZoomIn?.addEventListener("click", () => zoomAt(1.35));
-    els.mapZoomOut?.addEventListener("click", () => zoomAt(1 / 1.35));
+    els.mapZoomIn?.addEventListener("click", () => zoomAt(1.3, MAP_W / 2, MAP_H / 2, true));
+    els.mapZoomOut?.addEventListener("click", () => zoomAt(1 / 1.3, MAP_W / 2, MAP_H / 2, true));
     els.mapZoomReset?.addEventListener("click", () => {
       state.mapView = { scale: 1, tx: 0, ty: 0 };
+      setViewportAnim(true);
       applyMapTransform();
     });
 
@@ -2488,6 +2508,7 @@
       let startY = 0;
       let baseTx = 0;
       let baseTy = 0;
+      let rafId = null;
 
       els.mapStage.addEventListener("pointerdown", (e) => {
         if (e.target.closest(".map-preview-card, .map-zoom-controls")) return;
@@ -2497,6 +2518,7 @@
         startY = e.clientY;
         baseTx = state.mapView.tx;
         baseTy = state.mapView.ty;
+        setViewportAnim(false);
         els.mapStage.classList.add("is-dragging");
       });
 
@@ -2509,7 +2531,13 @@
         if (!rect.width) return;
         state.mapView.tx = baseTx + (dx * MAP_W) / rect.width;
         state.mapView.ty = baseTy + (dy * MAP_H) / rect.height;
-        applyMapTransform();
+        clampView(state.mapView);
+        if (!rafId) {
+          rafId = requestAnimationFrame(() => {
+            rafId = null;
+            applyMapTransform();
+          });
+        }
       });
 
       window.addEventListener("pointerup", () => {
@@ -2517,6 +2545,8 @@
         els.mapStage.classList.remove("is-dragging");
       });
 
+      // 丝滑阻尼滚轮 / 触控板双指缩放（兼容 Mac 触控板连续微小 deltaY 与捏合）
+      let wheelPending = null;
       els.mapStage.addEventListener(
         "wheel",
         (e) => {
@@ -2525,7 +2555,26 @@
           const rect = els.chinaMapSvg.getBoundingClientRect();
           const cx = ((e.clientX - rect.left) / rect.width) * MAP_W;
           const cy = ((e.clientY - rect.top) / rect.height) * MAP_H;
-          zoomAt(e.deltaY < 0 ? 1.18 : 1 / 1.18, cx, cy);
+          const modeScale = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 120 : 1;
+          const normDelta = Math.max(-60, Math.min(60, e.deltaY * modeScale));
+          const sensitivity = e.ctrlKey ? 0.0085 : 0.0022;
+          const factor = Math.exp(-normDelta * sensitivity);
+
+          const v = state.mapView;
+          const nextScale = Math.max(1, Math.min(8, v.scale * factor));
+          const ratio = nextScale / v.scale;
+          v.tx = cx - (cx - v.tx) * ratio;
+          v.ty = cy - (cy - v.ty) * ratio;
+          v.scale = nextScale;
+          clampView(v);
+
+          if (!wheelPending) {
+            wheelPending = requestAnimationFrame(() => {
+              wheelPending = null;
+              setViewportAnim(false);
+              applyMapTransform();
+            });
+          }
         },
         { passive: false }
       );
