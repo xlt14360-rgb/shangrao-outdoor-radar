@@ -219,7 +219,8 @@
     let cloudSea = false;
     let snowRime = false;
     let clearSky = false;
-    let warning = null;
+    const warningDays = [];
+    const severeReasons = {};
 
     for (const { idx, day } of windowPairs) {
       const wc = day.wcode ?? 2;
@@ -263,22 +264,40 @@
         }
       }
 
+      let dayReason = null;
       if ([65, 82, 95, 96, 99].includes(wc) || precip >= 15 || prob >= 75) {
         mod -= 28;
-        warning = "窗口期有较强降水或雷暴，注意防滑与封山";
+        dayReason = "较强降水或雷暴";
       } else if ([51, 53, 55, 61, 63, 80, 81].includes(wc) || prob >= 55) {
         mod -= 14;
       }
 
       if (wind >= 45) {
         mod -= 16;
-        warning = "阵风强劲（≥45km/h），高海拔或索道可能停运";
+        dayReason = dayReason ? `${dayReason}及强阵风` : "阵风强劲（≥45km/h）";
+      }
+
+      if (dayReason) {
+        warningDays.push(day.date);
+        severeReasons[day.date] = dayReason;
       }
 
       if (mod > bestDayMod) {
         bestDayMod = mod;
         bestDayObj = day;
       }
+    }
+
+    const isBestDaySevere = !!severeReasons[bestDayObj.date];
+    let warning = null;
+    let partialTag = "";
+    if (isBestDaySevere) {
+      warning = `窗口期最佳日仍有${severeReasons[bestDayObj.date]}，注意防滑与封山`;
+    } else if (warningDays.length) {
+      const shown = warningDays.slice(0, 2).map((d) => d.slice(5)).join("、");
+      const more = warningDays.length > 2 ? `等${warningDays.length}天` : "";
+      warning = `${shown}${more}有较强雨风，建议优先选绿色高亮的最佳日出行`;
+      partialTag = warningDays.length === 1 ? `${warningDays[0].slice(5)}有雨风` : `部分日雨风`;
     }
 
     const refMonth = parseInt(String(bestDayObj.date).slice(5, 7), 10);
@@ -288,12 +307,12 @@
     const phenomenaList = [];
     if (cloudSea) phenomenaList.push("☁️ 云海");
     if (snowRime) phenomenaList.push("❄️ 雾凇雪景");
-    if (clearSky && !warning && !cloudSea) phenomenaList.push("☀️ 晴空");
+    if (clearSky && !isBestDaySevere && !cloudSea) phenomenaList.push("☀️ 晴空");
 
     const longPhenomena = [];
     if (cloudSea) longPhenomena.push("☁️ 易出云海");
     if (snowRime) longPhenomena.push("❄️ 雾凇/雪景概率高");
-    if (clearSky && !warning) longPhenomena.push("☀️ 晴朗通透宜出片");
+    if (clearSky && !isBestDaySevere) longPhenomena.push("☀️ 晴朗通透宜出片");
     if (!longPhenomena.length) longPhenomena.push(`${bestDayObj.icon} ${bestDayObj.label}`);
 
     return {
@@ -301,6 +320,8 @@
       phenomenon: longPhenomena.join(" · "),
       phenomenaList,
       warning,
+      isBestDaySevere,
+      partialTag,
       bestDay: bestDayObj.date,
       bestDayObj,
       windowDays: windowPairs.map((p) => p.day),
@@ -1017,13 +1038,16 @@
     const phenomenonShort = s.eval.phenomenaList.slice(0, 1).join("");
 
     const tags = [];
-    if (s.eval.warning) {
+    if (s.eval.isBestDaySevere) {
       tags.push(`<span class="subtle-tag warn">天气预警</span>`);
     } else if (s.has_free_deal) {
       tags.push(`<span class="subtle-tag deal">🎫 可免票</span>`);
     }
-    if (phenomenonShort && !s.eval.warning) {
+    if (phenomenonShort && !s.eval.isBestDaySevere) {
       tags.push(`<span class="subtle-tag highlight">${escapeHtml(phenomenonShort)}</span>`);
+    }
+    if (s.eval.partialTag && !s.eval.isBestDaySevere && tags.length < 2) {
+      tags.push(`<span class="subtle-tag">${escapeHtml(s.eval.partialTag)}</span>`);
     }
     if (isVisited) {
       tags.push(`<span class="subtle-tag">已打卡</span>`);
@@ -1047,7 +1071,7 @@
             data-id="${escapeHtml(s.id)}"
             title="${isSaved ? "取消想去" : "加入想去"}"
           >${isSaved ? "★" : "☆"}</button>
-          <span class="cover-score ${s.eval.warning ? "is-warn" : ""}">${escapeHtml(s.eval.beautyScore)} 分</span>
+          <span class="cover-score ${s.eval.isBestDaySevere ? "is-warn" : ""}">${escapeHtml(s.eval.beautyScore)} 分</span>
         </div>
 
         <div class="spot-body">
@@ -1149,8 +1173,9 @@
       : `${t.trail_km}km · ↗${t.elevation_gain}m · ${t.duration}`;
 
     const tags = [];
-    if (t.eval.warning) tags.push(`<span class="subtle-tag warn">天气风险</span>`);
+    if (t.eval.isBestDaySevere) tags.push(`<span class="subtle-tag warn">天气风险</span>`);
     else if (t.free_trail) tags.push(`<span class="subtle-tag deal">0元野线</span>`);
+    else if (t.eval.partialTag) tags.push(`<span class="subtle-tag">${escapeHtml(t.eval.partialTag)}</span>`);
     tags.push(`<span class="subtle-tag ${t.difficulty === "硬核" ? "highlight" : ""}">${escapeHtml(t.difficulty)} · ${escapeHtml(t.duration)}</span>`);
     if (isVisited) tags.push(`<span class="subtle-tag">已走过</span>`);
 
@@ -1169,7 +1194,7 @@
             data-id="${escapeHtml(t.id)}"
             title="${isSaved ? "取消想去" : "加入想去"}"
           >${isSaved ? "★" : "☆"}</button>
-          <span class="cover-score ${t.eval.warning ? "is-warn" : ""}">${escapeHtml(t.eval.beautyScore)} 分</span>
+          <span class="cover-score ${t.eval.isBestDaySevere ? "is-warn" : ""}">${escapeHtml(t.eval.beautyScore)} 分</span>
         </div>
 
         <div class="spot-body">
@@ -1353,7 +1378,7 @@
 
         <p class="modal-sub" style="color:var(--ink);">${escapeHtml(s.season_notes)}</p>
 
-        ${ev.warning ? `<div class="modal-callout warn">⚠️ ${escapeHtml(ev.warning)}</div>` : ""}
+        ${ev.warning ? `<div class="modal-callout ${ev.isBestDaySevere ? "warn" : ""}" style="${ev.isBestDaySevere ? "" : "background:var(--amber-soft);color:var(--amber-ink);"}">${ev.isBestDaySevere ? "⚠️ " : "💡 "}${escapeHtml(ev.warning)}</div>` : ""}
 
         <div>
           <h3 class="modal-section-title">所选时间窗天气 · ${escapeHtml(ev.phenomenon)}</h3>
@@ -1469,7 +1494,7 @@
 
         <p class="modal-sub" style="color:var(--ink);">${escapeHtml(t.season_notes)}</p>
 
-        ${ev.warning ? `<div class="modal-callout warn">⚠️ ${escapeHtml(ev.warning)}（高海拔/脊线徒步请务必评估撤退！）</div>` : ""}
+        ${ev.warning ? `<div class="modal-callout ${ev.isBestDaySevere ? "warn" : ""}" style="${ev.isBestDaySevere ? "" : "background:var(--amber-soft);color:var(--amber-ink);"}">${ev.isBestDaySevere ? "⚠️ " : "💡 "}${escapeHtml(ev.warning)}${ev.isBestDaySevere ? "（高海拔/脊线徒步请务必评估撤退！）" : ""}</div>` : ""}
 
         <div>
           <h3 class="modal-section-title">所选时间窗天气 · ${escapeHtml(ev.phenomenon)}</h3>

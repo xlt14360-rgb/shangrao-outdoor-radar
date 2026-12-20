@@ -93,13 +93,23 @@ class RadarPipelineTests(unittest.TestCase):
         self.assertIn("云海", res["phenomenon"])
         self.assertEqual(res["best_day"], "2026-12-21")
 
-        # 大暴雨强风应降分并告警
+        # 大暴雨强风（最佳日仍恶劣）应降分并标记 best_day_severe=True
         bad_days = [
             {"date": "2026-12-20", "wcode": 95, "icon": "⛈️", "label": "雷阵雨", "tmin": 4, "tmax": 9, "precip_mm": 30.0, "precip_prob": 90, "cloud": 95, "wind_max": 55},
         ]
         res_bad = evaluate_scenic_window(spot, bad_days, start_date="2026-12-20", end_date="2026-12-20")
         self.assertLess(res_bad["beauty_score"], 70)
+        self.assertTrue(res_bad["best_day_severe"])
         self.assertIsNotNone(res_bad["warning"])
+
+        # 只有部分日期恶劣、存在晴朗最佳日时，best_day_severe 应为 False
+        mixed_days = [
+            {"date": "2026-12-20", "wcode": 95, "icon": "⛈️", "label": "雷阵雨", "tmin": 4, "tmax": 9, "precip_mm": 25.0, "precip_prob": 85, "cloud": 95, "wind_max": 20},
+            {"date": "2026-12-21", "wcode": 0, "icon": "☀️", "label": "晴朗", "tmin": 2, "tmax": 12, "precip_mm": 0.0, "precip_prob": 5, "cloud": 10, "wind_max": 10},
+        ]
+        res_mixed = evaluate_scenic_window(spot, mixed_days, start_date="2026-12-20", end_date="2026-12-21")
+        self.assertFalse(res_mixed["best_day_severe"])
+        self.assertIn("12-20", res_mixed["warning"])
 
     def test_storage_spots_and_deals_merge(self) -> None:
         status_soon, days = compute_status("2026-12-25", today=dt.date(2026, 12, 20))

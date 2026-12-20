@@ -168,7 +168,8 @@ def evaluate_scenic_window(
     cloud_sea_hit = False
     snow_rime_hit = False
     clear_sky_hit = False
-    severe_warning = None
+    warning_days: List[str] = []
+    severe_day_reasons: Dict[str, str] = {}
 
     for idx, day in window:
         wc = day.get("wcode")
@@ -210,20 +211,34 @@ def evaluate_scenic_window(
             if wc in (71, 73, 85):
                 day_mod += 6 if spot.get("style_group") == "culture" else 4
 
-        # 恶劣天气扣分
+        # 恶劣天气逐日判定
+        day_reason = None
         if wc in (65, 82, 95, 96, 99) or precip >= 15.0 or prob >= 75:
             day_mod -= 28
-            severe_warning = "⚠️ 窗口期有较强降水或雷暴，谨防滑坠与封山"
+            day_reason = "较强降水或雷暴"
         elif wc in (51, 53, 55, 61, 63, 80, 81) or prob >= 55:
             day_mod -= 14
 
         if wind >= 45:
             day_mod -= 16
-            severe_warning = "⚠️ 阵风强劲（≥45km/h），高海拔或索道可能停运"
+            day_reason = "阵风强劲（≥45km/h）" if not day_reason else f"{day_reason}及强阵风"
+
+        if day_reason:
+            warning_days.append(day["date"])
+            severe_day_reasons[day["date"]] = day_reason
 
         if day_mod > best_day_score:
             best_day_score = day_mod
             best_day_obj = day
+
+    best_day_severe = best_day_obj["date"] in severe_day_reasons
+    severe_warning = None
+    if best_day_severe:
+        severe_warning = f"⚠️ 窗口期最佳日仍有{severe_day_reasons[best_day_obj['date']]}，谨防滑坠与封山"
+    elif warning_days:
+        short_days = "、".join(d[5:] for d in warning_days[:3])
+        more = f"等{len(warning_days)}天" if len(warning_days) > 3 else ""
+        severe_warning = f"提示：{short_days}{more}有较强雨风，建议优先选绿色高亮的最佳日出行"
 
     # 当季加成
     try:
@@ -239,7 +254,7 @@ def evaluate_scenic_window(
         phenomena.append("☁️ 易出云海")
     if snow_rime_hit:
         phenomena.append("❄️ 雾凇/雪景概率高")
-    if clear_sky_hit and not severe_warning:
+    if clear_sky_hit and not best_day_severe:
         phenomena.append("☀️ 晴朗通透宜出片")
     if not phenomena:
         phenomena.append(f"{best_day_obj['icon']} {best_day_obj['label']}")
@@ -250,4 +265,5 @@ def evaluate_scenic_window(
         "phenomenon": " · ".join(phenomena),
         "best_day": best_day_obj["date"],
         "warning": severe_warning,
+        "best_day_severe": best_day_severe,
     }
