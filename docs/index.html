@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全国户外风光 · 实时天气与优惠雷达</title>
+  <title>全国风光雷达 · 实时天气与优惠</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -119,8 +119,14 @@
         </select>
 
         <!-- 风光视图专属筛选 -->
+        <select id="styleGroupFilter" class="spot-only-control" aria-label="自然或人文">
+          <option value="all">全部风格（自然+人文）</option>
+          <option value="nature">⛰️ 只看自然山野</option>
+          <option value="culture">🏯 只看人文古迹/古村</option>
+        </select>
+
         <select id="landscapeFilter" class="spot-only-control" aria-label="景观类型">
-          <option value="all">全部景观类型</option>
+          <option value="all">全部细分类型</option>
         </select>
 
         <!-- 优惠视图专属筛选 -->

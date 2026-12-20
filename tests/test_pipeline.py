@@ -143,11 +143,14 @@ class RadarPipelineTests(unittest.TestCase):
                 out_path, [deal], {"raw_count": 1}, weather_by_id=weather_by_id, today=dt.date(2026, 12, 20)
             )
             self.assertEqual(len(new1), 1)
-            self.assertGreaterEqual(len(store1["spots"]), 40)
+            self.assertGreaterEqual(len(store1["spots"]), 60)
             self.assertGreaterEqual(len(store1["cities"]), 50)
             hs = next(s for s in store1["spots"] if s["id"] == "spot-huangshan")
+            self.assertEqual(hs["style_group"], "nature")
             self.assertTrue(hs["has_free_deal"])
             self.assertEqual(len(hs["weather_days"]), 1)
+            xihu = next(s for s in store1["spots"] if s["id"] == "spot-xihu")
+            self.assertEqual(xihu["style_group"], "culture")
 
     def test_notifier_with_spots_and_deals(self) -> None:
         deals = [

@@ -238,6 +238,7 @@ def build_scenic_spots_payload(
         spots_out.append(
             {
                 **base_spot,
+                "style_group": base_spot.get("style_group", "nature"),
                 "region": PROVINCE_TO_REGION.get(base_spot["province"], "全国"),
                 "distance_km": km,
                 "travel_label": estimate_travel_label(km),

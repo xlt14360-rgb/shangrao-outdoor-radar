@@ -38,6 +38,7 @@
     tabDealsCount: document.getElementById("tabDealsCount"),
     searchInput: document.getElementById("searchInput"),
     provinceFilter: document.getElementById("provinceFilter"),
+    styleGroupFilter: document.getElementById("styleGroupFilter"),
     landscapeFilter: document.getElementById("landscapeFilter"),
     dealTypeFilter: document.getElementById("dealTypeFilter"),
     sortFilter: document.getElementById("sortFilter"),
@@ -194,7 +195,9 @@
         (elev >= 1200 && tmin !== null && Number(tmin) <= 0 && (cloud >= 45 || prob >= 35))
       ) {
         snowRime = true;
-        if ([71, 73, 85].includes(wc)) mod += 3;
+        if ([71, 73, 85].includes(wc)) {
+          mod += spot.style_group === "culture" ? 6 : 4;
+        }
       }
 
       if ([65, 82, 95, 96, 99].includes(wc) || precip >= 15 || prob >= 75) {
@@ -249,7 +252,7 @@
     // 景观类型下拉
     const landscapes = Array.from(new Set(state.spots.map((s) => s.landscape_type).filter(Boolean))).sort();
     els.landscapeFilter.innerHTML =
-      `<option value="all">全部景观类型</option>` +
+      `<option value="all">全部细分类型</option>` +
       landscapes.map((l) => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("");
 
     // 省份下拉
@@ -406,6 +409,7 @@
     const endD = els.endDateInput.value;
     const kw = els.searchInput.value.trim().toLowerCase();
     const prov = els.provinceFilter.value;
+    const styleGroup = els.styleGroupFilter.value;
     const landscape = els.landscapeFilter.value;
     const onlyGoodWeather = els.onlyGoodWeather.checked;
     const onlyHasDeal = els.onlyHasDeal.checked;
@@ -418,6 +422,7 @@
       if (maxKm < 4000 && km !== null && km > maxKm) continue;
       if (state.region !== "all" && s.region !== state.region) continue;
       if (prov !== "all" && s.province !== prov) continue;
+      if (styleGroup !== "all" && (s.style_group || "nature") !== styleGroup) continue;
       if (landscape !== "all" && s.landscape_type !== landscape) continue;
       if (onlyHasDeal && !s.has_deal) continue;
       if (onlySaved && !state.userPrefs.saved[s.id]) continue;
@@ -539,7 +544,7 @@
       <article class="card" data-id="${escapeHtml(s.id)}">
         <div class="card-top">
           <div class="badges">
-            <span class="tag tag-purple">${escapeHtml(s.landscape_type)}</span>
+            <span class="tag ${s.style_group === "culture" ? "tag-amber" : "tag-purple"}">${s.style_group === "culture" ? "🏯" : "⛰️"} ${escapeHtml(s.landscape_type)}</span>
             <span class="tag tag-blue">📍 ${escapeHtml(s.travelLabel)}</span>
             ${s.has_free_deal ? `<span class="tag tag-green">🎫 可免票/有优惠</span>` : ""}
           </div>
@@ -801,6 +806,7 @@
     [
       els.searchInput,
       els.provinceFilter,
+      els.styleGroupFilter,
       els.landscapeFilter,
       els.dealTypeFilter,
       els.sortFilter,

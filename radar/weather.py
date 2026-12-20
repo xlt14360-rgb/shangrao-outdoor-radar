@@ -202,13 +202,13 @@ def evaluate_scenic_window(
             cloud_sea_hit = True
             day_mod += 4
 
-        # 雾凇/雪景条件
+        # 雾凇/雪景条件（高海拔低温雾凇，或低海拔直接下雪如西湖断桥残雪/故宫雪景）
         if wc in (48, 71, 73, 75, 77, 85, 86) or (
             elev >= 1200 and tmin is not None and float(tmin) <= 0.0 and (cloud >= 45 or prob >= 35)
         ):
             snow_rime_hit = True
             if wc in (71, 73, 85):
-                day_mod += 3
+                day_mod += 6 if spot.get("style_group") == "culture" else 4
 
         # 恶劣天气扣分
         if wc in (65, 82, 95, 96, 99) or precip >= 15.0 or prob >= 75:
