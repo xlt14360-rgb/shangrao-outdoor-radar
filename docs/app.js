@@ -86,9 +86,11 @@
     originPanel: document.getElementById("originPanel"),
     datePanel: document.getElementById("datePanel"),
     morePanel: document.getElementById("morePanel"),
+    originProvinceSelect: document.getElementById("originProvinceSelect"),
     originCitySelect: document.getElementById("originCitySelect"),
     gpsBtn: document.getElementById("gpsBtn"),
     originHint: document.getElementById("originHint"),
+    radiusLabelTitle: document.getElementById("radiusLabelTitle"),
     radiusSlider: document.getElementById("radiusSlider"),
     radiusLabel: document.getElementById("radiusLabel"),
     radiusPresets: document.getElementById("radiusPresets"),
@@ -141,10 +143,50 @@
     modalContent: document.getElementById("modalContent"),
   };
 
+  const DEFAULT_RADIUS_BY_TAB = {
+    spots: 4000,
+    trails: 4000,
+    deals: 4000,
+    map: 4000,
+  };
+
+  const TAB_RADIUS_LABELS = {
+    spots: "风光距离范围",
+    trails: "徒步距离范围",
+    deals: "情报距离范围",
+    map: "地图距离范围",
+  };
+
+  function normalizeRadius(val, fallback = 4000) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(100, Math.min(4000, Math.round(n)));
+  }
+
+  function getTabRadiusKm(tab = state.activeTab) {
+    const map = state.userPrefs.radiusByTab;
+    if (map && typeof map === "object" && tab in map) {
+      return normalizeRadius(map[tab], 4000);
+    }
+    return normalizeRadius(state.userPrefs.maxRadiusKm, 4000);
+  }
+
+  function setTabRadiusKm(km, tab = state.activeTab) {
+    const clamped = normalizeRadius(km, 4000);
+    if (!state.userPrefs.radiusByTab || typeof state.userPrefs.radiusByTab !== "object") {
+      state.userPrefs.radiusByTab = { ...DEFAULT_RADIUS_BY_TAB };
+    }
+    state.userPrefs.radiusByTab[tab] = clamped;
+    if (tab === "spots") {
+      state.userPrefs.maxRadiusKm = clamped;
+    }
+  }
+
   function loadUserPrefs() {
     const defaults = {
       origin: { mode: "none", name: "", province: "", lat: null, lon: null },
       maxRadiusKm: 4000,
+      radiusByTab: { ...DEFAULT_RADIUS_BY_TAB },
       saved: {},
       visited: {},
       notes: {},
@@ -154,9 +196,19 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaults;
       const parsed = JSON.parse(raw);
+      const legacyKm = normalizeRadius(parsed.maxRadiusKm, 4000);
+      const rawMap = parsed.radiusByTab && typeof parsed.radiusByTab === "object" ? parsed.radiusByTab : {};
+      const radiusByTab = {
+        spots: normalizeRadius(rawMap.spots, legacyKm),
+        trails: normalizeRadius(rawMap.trails, legacyKm),
+        deals: normalizeRadius(rawMap.deals, legacyKm),
+        map: normalizeRadius(rawMap.map, legacyKm),
+      };
       return {
         ...defaults,
         ...parsed,
+        maxRadiusKm: legacyKm,
+        radiusByTab,
         origin: parsed.origin || defaults.origin,
         customSpots: Array.isArray(parsed.customSpots) ? parsed.customSpots : [],
       };
@@ -375,17 +427,55 @@
     };
   }
 
-  function populateSelectors() {
-    const cities = state.cities.length
+  function getOriginCitiesList() {
+    return state.cities.length
       ? state.cities
       : [{ name: "上饶", province: "江西", region: "华东", lat: 28.4549, lon: 117.9434 }];
-    els.originCitySelect.innerHTML =
-      `<option value="">不定位（全国视角）</option>` +
-      cities
-        .map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.province)} · ${escapeHtml(c.name)}</option>`)
-        .join("");
-    els.originCitySelect.value =
-      state.userPrefs.origin.mode === "city" && state.userPrefs.origin.name ? state.userPrefs.origin.name : "";
+  }
+
+  function fillOriginCityOptions(province, selectedCityName = "") {
+    if (!els.originCitySelect) return;
+    if (!province) {
+      els.originCitySelect.innerHTML = `<option value="">先选省份</option>`;
+      els.originCitySelect.value = "";
+      els.originCitySelect.disabled = true;
+      return;
+    }
+    const list = getOriginCitiesList().filter((c) => c.province === province);
+    els.originCitySelect.innerHTML = list
+      .map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`)
+      .join("");
+    els.originCitySelect.disabled = list.length === 0;
+    if (list.length) {
+      const match = list.find((c) => c.name === selectedCityName);
+      els.originCitySelect.value = match ? match.name : list[0].name;
+    }
+  }
+
+  function syncOriginSelectors() {
+    const cities = getOriginCitiesList();
+    const provs = Array.from(new Set(cities.map((c) => c.province).filter(Boolean))).sort((a, b) =>
+      a.localeCompare(b, "zh-CN")
+    );
+    if (els.originProvinceSelect) {
+      els.originProvinceSelect.innerHTML =
+        `<option value="">不定位（全国视角）</option>` +
+        provs.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+    }
+    const o = state.userPrefs.origin;
+    if (o && o.mode === "city" && o.name) {
+      const match = cities.find((c) => c.name === o.name);
+      const prov = match ? match.province : o.province || "";
+      if (els.originProvinceSelect) els.originProvinceSelect.value = prov;
+      fillOriginCityOptions(prov, o.name);
+    } else {
+      if (els.originProvinceSelect) els.originProvinceSelect.value = "";
+      fillOriginCityOptions("");
+    }
+  }
+
+  function populateSelectors() {
+    syncOriginSelectors();
 
     const landscapes = Array.from(new Set(state.spots.map((s) => s.landscape_type).filter(Boolean))).sort();
     els.landscapeFilter.innerHTML =
@@ -399,8 +489,9 @@
       `<option value="all">全部省份</option>` +
       provs.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
 
-    els.radiusSlider.value = String(state.userPrefs.maxRadiusKm || 4000);
-    updateRadiusUI(Number(els.radiusSlider.value));
+    const curKm = getTabRadiusKm();
+    els.radiusSlider.value = String(curKm);
+    updateRadiusUI(curKm);
     updateOriginUI();
 
     const sampleDays = (state.spots.find((s) => s.weather_days && s.weather_days.length) || {}).weather_days || [];
@@ -505,23 +596,27 @@
 
   function updateOriginUI() {
     const o = state.userPrefs.origin;
-    const km = Number(state.userPrefs.maxRadiusKm || 4000);
+    const km = getTabRadiusKm();
     const radiusSuffix = km < 4000 ? ` · ≤${km}km` : "";
 
     if (o.mode === "gps") {
       els.originTriggerText.textContent = `已定位${radiusSuffix}`;
-      els.originHint.textContent = `已使用当前位置 (${o.lat.toFixed(2)}, ${o.lon.toFixed(2)})`;
+      els.originHint.textContent = `已使用当前位置 (${o.lat.toFixed(2)}, ${o.lon.toFixed(2)}) · 各页距离独立记忆`;
     } else if (o.mode === "city" && o.name) {
       els.originTriggerText.textContent = `${o.name}${radiusSuffix}`;
-      els.originHint.textContent = `已按 ${o.province}·${o.name} 计算距离`;
+      els.originHint.textContent = `已按 ${o.province}·${o.name} 计算距离 · 各页距离独立记忆`;
     } else {
       els.originTriggerText.textContent = "全国视角";
-      els.originHint.textContent = "默认不定位；如需按距离筛选，可选择城市或点击定位";
+      els.originHint.textContent = "默认不定位；如需按距离筛选，先选省份再选城市，或点击定位";
     }
   }
 
   function updateRadiusUI(km) {
+    if (els.radiusLabelTitle) {
+      els.radiusLabelTitle.textContent = TAB_RADIUS_LABELS[state.activeTab] || "距离范围";
+    }
     els.radiusLabel.textContent = km >= 4000 ? "全国不限" : `≤ ${km} km`;
+    if (els.radiusSlider) els.radiusSlider.value = String(km);
     els.radiusPresets.querySelectorAll(".pill-sm").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.radius) === km);
     });
@@ -974,7 +1069,7 @@
   function computeFilteredSpots() {
     const orig = state.userPrefs.origin;
     const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
-    const maxKm = Number(state.userPrefs.maxRadiusKm || 4000);
+    const maxKm = getTabRadiusKm("spots");
     const startD = els.startDateInput.value;
     const endD = els.endDateInput.value;
     const kw = els.searchInput.value.trim().toLowerCase();
@@ -1034,7 +1129,7 @@
   function computeFilteredDeals() {
     const orig = state.userPrefs.origin;
     const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
-    const maxKm = Number(state.userPrefs.maxRadiusKm || 4000);
+    const maxKm = getTabRadiusKm("deals");
     const kw = els.searchInput.value.trim().toLowerCase();
     const prov = els.provinceFilter.value;
     const dealType = els.dealTypeFilter.value;
@@ -1185,7 +1280,7 @@
   function computeFilteredTrails() {
     const orig = state.userPrefs.origin;
     const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
-    const maxKm = Number(state.userPrefs.maxRadiusKm || 4000);
+    const maxKm = getTabRadiusKm("trails");
     const startD = els.startDateInput.value;
     const endD = els.endDateInput.value;
     const kw = els.searchInput.value.trim().toLowerCase();
@@ -1699,7 +1794,7 @@
     const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
     if (hasOrigin) {
       const originPos = wgs84ToGcj02(orig.lat, orig.lon);
-      const km = Number(state.userPrefs.maxRadiusKm || 4000);
+      const km = getTabRadiusKm("map");
       if (km < 4000) {
         const circle = new AMap.Circle({
           center: originPos,
@@ -2142,7 +2237,7 @@
     const hasOrigin = orig.mode !== "none" && typeof orig.lat === "number" && typeof orig.lon === "number";
     if (hasOrigin) {
       const [ox, oy] = projectMain(orig.lon, orig.lat);
-      const km = Number(state.userPrefs.maxRadiusKm || 4000);
+      const km = getTabRadiusKm("map");
       if (km < 4000) {
         const kmPerRadLon = 6371 * Math.cos((orig.lat * Math.PI) / 180);
         const rPx = (km / kmPerRadLon) * MAP_SCALE;
@@ -2742,6 +2837,7 @@
           b.classList.toggle("active", active);
           b.setAttribute("aria-selected", active ? "true" : "false");
         });
+        updateRadiusUI(getTabRadiusKm(state.activeTab));
         render();
       });
     });
@@ -2760,12 +2856,39 @@
       render();
     });
 
-    // 出发城市切换
+    // 省市两级出发城市联动
+    els.originProvinceSelect?.addEventListener("change", () => {
+      const prov = els.originProvinceSelect.value;
+      if (!prov) {
+        fillOriginCityOptions("");
+        state.userPrefs.origin = { mode: "none", name: "", province: "", lat: null, lon: null };
+      } else {
+        fillOriginCityOptions(prov);
+        const cityName = els.originCitySelect.value;
+        const chosen = getOriginCitiesList().find((c) => c.province === prov && c.name === cityName);
+        if (chosen) {
+          state.userPrefs.origin = {
+            mode: "city",
+            name: chosen.name,
+            province: chosen.province,
+            lat: chosen.lat,
+            lon: chosen.lon,
+          };
+        }
+      }
+      saveUserPrefs();
+      updateOriginUI();
+      render();
+    });
+
     els.originCitySelect.addEventListener("change", () => {
+      const prov = els.originProvinceSelect ? els.originProvinceSelect.value : "";
       if (!els.originCitySelect.value) {
         state.userPrefs.origin = { mode: "none", name: "", province: "", lat: null, lon: null };
       } else {
-        const chosen = state.cities.find((c) => c.name === els.originCitySelect.value);
+        const chosen = getOriginCitiesList().find(
+          (c) => (!prov || c.province === prov) && c.name === els.originCitySelect.value
+        );
         if (!chosen) return;
         state.userPrefs.origin = {
           mode: "city",
@@ -2797,7 +2920,8 @@
             lat: pos.coords.latitude,
             lon: pos.coords.longitude,
           };
-          els.originCitySelect.value = "";
+          if (els.originProvinceSelect) els.originProvinceSelect.value = "";
+          fillOriginCityOptions("");
           saveUserPrefs();
           updateOriginUI();
           render();
@@ -2814,10 +2938,10 @@
       );
     });
 
-    // 距离滑块与快捷档位
+    // 距离滑块与快捷档位（按当前标签页独立记忆）
     els.radiusSlider.addEventListener("input", () => {
       const km = Number(els.radiusSlider.value);
-      state.userPrefs.maxRadiusKm = km;
+      setTabRadiusKm(km, state.activeTab);
       updateRadiusUI(km);
       saveUserPrefs();
       render();
@@ -2827,8 +2951,7 @@
       const btn = e.target.closest("[data-radius]");
       if (!btn) return;
       const km = Number(btn.dataset.radius);
-      state.userPrefs.maxRadiusKm = km;
-      els.radiusSlider.value = String(km);
+      setTabRadiusKm(km, state.activeTab);
       updateRadiusUI(km);
       saveUserPrefs();
       render();
@@ -3180,7 +3303,7 @@
         if (!isPlainObj(parsed)) {
           throw new Error("文件内容不是有效的备份对象");
         }
-        const knownKeys = ["saved", "visited", "notes", "customSpots", "origin", "maxRadiusKm"];
+        const knownKeys = ["saved", "visited", "notes", "customSpots", "origin", "maxRadiusKm", "radiusByTab"];
         if (!knownKeys.some((k) => k in parsed)) {
           throw new Error("未识别到收藏、打卡、备注或自定义地点字段");
         }
@@ -3274,15 +3397,29 @@
         }
 
         if (typeof parsed.maxRadiusKm === "number" && Number.isFinite(parsed.maxRadiusKm)) {
-          state.userPrefs.maxRadiusKm = Math.max(100, Math.min(4000, Math.round(parsed.maxRadiusKm)));
+          const legacyKm = normalizeRadius(parsed.maxRadiusKm, 4000);
+          state.userPrefs.maxRadiusKm = legacyKm;
+          state.userPrefs.radiusByTab = {
+            spots: legacyKm,
+            trails: legacyKm,
+            deals: legacyKm,
+            map: legacyKm,
+          };
+        }
+        if (isPlainObj(parsed.radiusByTab)) {
+          if (!isPlainObj(state.userPrefs.radiusByTab)) {
+            state.userPrefs.radiusByTab = { ...DEFAULT_RADIUS_BY_TAB };
+          }
+          for (const tk of ["spots", "trails", "deals", "map"]) {
+            if (typeof parsed.radiusByTab[tk] === "number" && Number.isFinite(parsed.radiusByTab[tk])) {
+              state.userPrefs.radiusByTab[tk] = normalizeRadius(parsed.radiusByTab[tk], 4000);
+            }
+          }
         }
 
         saveUserPrefs();
-        els.originCitySelect.value =
-          state.userPrefs.origin.mode === "city" && state.userPrefs.origin.name ? state.userPrefs.origin.name : "";
-        els.radiusSlider.value = String(state.userPrefs.maxRadiusKm || 4000);
-        updateRadiusUI(Number(els.radiusSlider.value));
-        updateOriginUI();
+        syncOriginSelectors();
+        updateRadiusUI(getTabRadiusKm());
         render();
 
         const parts = [];

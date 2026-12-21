@@ -10,8 +10,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261220j" />
   <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg?v=20261220j" />
   <link rel="apple-touch-icon" href="favicon.svg?v=20261220j" />
-  <link rel="manifest" href="manifest.json?v=20261221a" />
-  <link rel="stylesheet" href="style.css?v=20261221a" />
+  <link rel="manifest" href="manifest.json?v=20261221b" />
+  <link rel="stylesheet" href="style.css?v=20261221b" />
 </head>
 <body>
   <!-- 极简顶部导航 -->
@@ -110,17 +110,18 @@
       <div class="drawer-panel" id="originPanel" hidden>
         <div class="drawer-grid">
           <div class="drawer-field">
-            <label class="field-label" for="originCitySelect">出发城市（默认不定位，保护隐私）</label>
-            <div class="inline-group">
-              <select id="originCitySelect"></select>
+            <label class="field-label" for="originProvinceSelect">出发城市（默认不定位，保护隐私）</label>
+            <div class="inline-group origin-cascade-group">
+              <select id="originProvinceSelect" aria-label="选择出发省份"></select>
+              <select id="originCitySelect" aria-label="选择出发城市" disabled></select>
               <button id="gpsBtn" class="btn-soft" type="button">定位当前位置</button>
             </div>
-            <span class="field-hint" id="originHint">选择城市或定位后，自动计算全国距离与预计耗时</span>
+            <span class="field-hint" id="originHint">选择省市或定位后，自动计算全国距离与预计耗时</span>
           </div>
 
           <div class="drawer-field">
             <div class="field-label-row">
-              <label class="field-label" for="radiusSlider">距离范围</label>
+              <label class="field-label" id="radiusLabelTitle" for="radiusSlider">风光距离范围</label>
               <span class="field-value" id="radiusLabel">全国不限</span>
             </div>
             <input id="radiusSlider" type="range" min="100" max="4000" step="50" value="4000" />
@@ -369,6 +370,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261221a"></script>
+  <script src="app.js?v=20261221b"></script>
 </body>
 </html>

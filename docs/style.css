@@ -2247,6 +2247,23 @@ button, input, select {
   background: linear-gradient(180deg, #fffafa 0%, #ffffff 100%);
 }
 
+/* 省市两级出发地选择 */
+.origin-cascade-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.origin-cascade-group select {
+  flex: 1 1 120px;
+  min-width: 112px;
+}
+
+.origin-cascade-group select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 /* 响应式 */
 @media (max-width: 1024px) {
   .cards-grid {
