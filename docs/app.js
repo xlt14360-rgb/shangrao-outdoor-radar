@@ -21,6 +21,7 @@
     activeTab: "spots",
     region: "all",
     styleGroup: "all",
+    dealCategory: "all", // 'all' | 'free' | 'museum' | 'card' | 'discount' | 'alert'
     activeDatePreset: "3days",
     renderedSpots: [],
     renderedTrails: [],
@@ -111,6 +112,7 @@
     openPlannerBtn: document.getElementById("openPlannerBtn"),
     plannerCount: document.getElementById("plannerCount"),
     liveLookupBar: document.getElementById("liveLookupBar"),
+    dealCategoryBar: document.getElementById("dealCategoryBar"),
     updatedAt: document.getElementById("updatedAt"),
     cardsGrid: document.getElementById("cardsGrid"),
     mapSection: document.getElementById("mapSection"),
@@ -1046,6 +1048,14 @@
       if (state.region !== "all" && d.region !== state.region && d.region !== "全国") continue;
       if (prov !== "all" && d.province !== prov) continue;
       if (dealType !== "all" && d.deal_type !== dealType) continue;
+      if (state.dealCategory !== "all") {
+        const dt = String(d.deal_type || "");
+        if (state.dealCategory === "alert" && dt !== "封山/管控") continue;
+        if (state.dealCategory === "museum" && dt !== "博物馆·人文") continue;
+        if (state.dealCategory === "card" && dt !== "文旅年卡") continue;
+        if (state.dealCategory === "free" && !["首道免票", "特定人群免票", "高铁票根"].includes(dt)) continue;
+        if (state.dealCategory === "discount" && !["文旅消费券", "淡季/折扣", "门票优惠"].includes(dt)) continue;
+      }
       if (onlySaved && !state.userPrefs.saved[d.id]) continue;
 
       const km = hasOrigin ? haversineKm(orig.lat, orig.lon, d.lat, d.lon) : null;
@@ -1083,6 +1093,9 @@
     const phenomenonShort = s.eval.phenomenaList.slice(0, 1).join("");
 
     const tags = [];
+    if (s.has_alert) {
+      tags.push(`<span class="subtle-tag warn">⚠️ 封山/管控</span>`);
+    }
     if (s.eval.isBestDaySevere) {
       tags.push(`<span class="subtle-tag warn">天气预警</span>`);
     } else if (s.has_free_deal) {
@@ -1132,12 +1145,23 @@
 
   function renderDealCard(d) {
     const isSaved = !!state.userPrefs.saved[d.id];
-    const badgeClass = String(d.deal_type || "").includes("免") ? "deal" : "highlight";
+    const dt = String(d.deal_type || "优惠");
+    const isAlert = dt === "封山/管控" || !!d.is_alert;
+    const badgeClass = isAlert
+      ? "warn"
+      : dt === "文旅年卡"
+      ? "card-tag"
+      : dt === "博物馆·人文"
+      ? "museum-tag"
+      : dt.includes("免") || dt.includes("票根")
+      ? "deal"
+      : "highlight";
+    const badgeText = isAlert ? "⚠️ 封山/管控" : dt === "文旅年卡" ? "🪪 文旅年卡" : dt === "博物馆·人文" ? "🏛️ 博物馆·人文" : dt;
 
     return `
-      <article class="deal-card ${d.status === "expired" ? "expired" : ""}" data-open-type="deal" data-open-id="${escapeHtml(d.id)}">
+      <article class="deal-card ${d.status === "expired" ? "expired" : ""} ${isAlert ? "is-alert" : ""}" data-open-type="deal" data-open-id="${escapeHtml(d.id)}">
         <div class="deal-head">
-          <span class="subtle-tag ${badgeClass}">${escapeHtml(d.deal_type || "优惠")}</span>
+          <span class="subtle-tag ${badgeClass}">${escapeHtml(badgeText)}</span>
           <button
             type="button"
             class="cover-fav-btn ${isSaved ? "is-saved" : ""}"
@@ -1218,6 +1242,7 @@
       : `${t.trail_km}km · ↗${t.elevation_gain}m · ${t.duration}`;
 
     const tags = [];
+    if (t.has_alert) tags.push(`<span class="subtle-tag warn">⚠️ 封山/管控</span>`);
     if (t.eval.isBestDaySevere) tags.push(`<span class="subtle-tag warn">天气风险</span>`);
     else if (t.free_trail) tags.push(`<span class="subtle-tag deal">0元野线</span>`);
     else if (t.eval.partialTag) tags.push(`<span class="subtle-tag">${escapeHtml(t.eval.partialTag)}</span>`);
@@ -1320,6 +1345,7 @@
 
     els.cardsGrid.hidden = isMap;
     els.mapSection.hidden = !isMap;
+    if (els.dealCategoryBar) els.dealCategoryBar.hidden = !isDeal;
     const toolbarEl = document.querySelector(".toolbar");
     if (toolbarEl) toolbarEl.hidden = isMap;
     if (els.liveLookupBar && isMap) els.liveLookupBar.hidden = true;
@@ -1340,10 +1366,12 @@
       syncMapFilterDotUI();
       ensureMapAndRender();
     } else {
-      els.resultCount.textContent = `共 ${deals.length} 条景区免票与优惠情报`;
+      const alertN = deals.filter((d) => d.deal_type === "封山/管控").length;
+      const alertHint = alertN ? `（含 ${alertN} 条封山/管控预警）` : "";
+      els.resultCount.textContent = `共 ${deals.length} 条景区免票、文博、年卡与管控情报${alertHint}`;
       els.cardsGrid.innerHTML = deals.length
         ? deals.map(renderDealCard).join("")
-        : `<div class="empty-state">当前条件下没有匹配的优惠，试试放宽距离或切换大区。</div>`;
+        : `<div class="empty-state">当前分类下没有匹配的情报，试试切换分类或放宽地区。</div>`;
     }
     renderLookupBar();
   }
@@ -2276,6 +2304,19 @@
         </div>`
       : "";
 
+    const alertsHtml =
+      s.matched_alerts && s.matched_alerts.length
+        ? `<div class="modal-callout warn">
+            <strong>⚠️ 近期封山 / 管控通告（出发前务必二次核实）：</strong>
+            ${s.matched_alerts
+              .map(
+                (a) =>
+                  `<div style="margin-top:4px;">· <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(a.title)}</a>${a.published_at ? ` (${escapeHtml(a.published_at)})` : ""}</div>`
+              )
+              .join("")}
+          </div>`
+        : "";
+
     const dealsHtml =
       s.matched_deals && s.matched_deals.length
         ? `<div>
@@ -2288,6 +2329,19 @@
                 )
                 .join("")}
             </div>
+          </div>`
+        : "";
+
+    const trailAlertsHtml =
+      t.matched_alerts && t.matched_alerts.length
+        ? `<div class="modal-callout warn">
+            <strong>⚠️ 近期封山 / 管控通告（徒步出发前务必核实）：</strong>
+            ${t.matched_alerts
+              .map(
+                (a) =>
+                  `<div style="margin-top:4px;">· <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(a.title)}</a>${a.published_at ? ` (${escapeHtml(a.published_at)})` : ""}</div>`
+              )
+              .join("")}
           </div>`
         : "";
 
@@ -2310,6 +2364,7 @@
 
         <p class="modal-sub" style="color:var(--ink);">${escapeHtml(s.season_notes)}</p>
 
+        ${alertsHtml}
         ${ev.warning ? `<div class="modal-callout ${ev.isBestDaySevere ? "warn" : ""}" style="${ev.isBestDaySevere ? "" : "background:var(--amber-soft);color:var(--amber-ink);"}">${ev.isBestDaySevere ? "⚠️ " : "💡 "}${escapeHtml(ev.warning)}</div>` : ""}
 
         <div>
@@ -2360,6 +2415,7 @@
             </button>
             <a class="btn-action" href="https://search.bilibili.com/all?keyword=${encodeURIComponent(shortName + " 风景 航拍")}" target="_blank" rel="noopener noreferrer">B站搜视频</a>
             <a class="btn-action" href="https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(shortName + " 实拍 风景")}" target="_blank" rel="noopener noreferrer">小红书实拍</a>
+            <a class="btn-action" href="https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(shortName + " 封山 开放 最新")}" target="_blank" rel="noopener noreferrer">查封山/开放</a>
             <a class="btn-action" href="https://www.bing.com/search?q=${encodeURIComponent(shortName + " 最新门票 预约")}" target="_blank" rel="noopener noreferrer">公告 ↗</a>
           </div>
         </div>
@@ -2402,6 +2458,19 @@
       })
       .join("");
 
+    const trailAlertsHtml =
+      t.matched_alerts && t.matched_alerts.length
+        ? `<div class="modal-callout warn">
+            <strong>⚠️ 近期封山 / 管控通告（徒步出发前务必核实）：</strong>
+            ${t.matched_alerts
+              .map(
+                (a) =>
+                  `<div style="margin-top:4px;">· <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(a.title)}</a>${a.published_at ? ` (${escapeHtml(a.published_at)})` : ""}</div>`
+              )
+              .join("")}
+          </div>`
+        : "";
+
     els.modalContent.innerHTML = `
       <div class="modal-hero ${t.image_url ? "" : "no-img"}">
         ${t.image_url ? `<img src="${escapeHtml(t.image_url)}" alt="${escapeHtml(t.name)}" onerror="this.parentElement.classList.add('no-img'); this.remove();" />` : ""}
@@ -2426,6 +2495,7 @@
 
         <p class="modal-sub" style="color:var(--ink);">${escapeHtml(t.season_notes)}</p>
 
+        ${trailAlertsHtml}
         ${ev.warning ? `<div class="modal-callout ${ev.isBestDaySevere ? "warn" : ""}" style="${ev.isBestDaySevere ? "" : "background:var(--amber-soft);color:var(--amber-ink);"}">${ev.isBestDaySevere ? "⚠️ " : "💡 "}${escapeHtml(ev.warning)}${ev.isBestDaySevere ? "（高海拔/脊线徒步请务必评估撤退！）" : ""}</div>` : ""}
 
         <div>
@@ -2465,6 +2535,7 @@
             <button type="button" class="btn-action primary" data-modal-action="gen-trail-prompt" data-id="${escapeHtml(t.id)}">复制 AI 徒步指令</button>
             <a class="btn-action" href="https://search.bilibili.com/all?keyword=${encodeURIComponent(shortName + " 徒步 攻略")}" target="_blank" rel="noopener noreferrer">B站搜攻略</a>
             <a class="btn-action" href="https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(shortName + " 徒步 路况")}" target="_blank" rel="noopener noreferrer">小红书路况</a>
+            <a class="btn-action" href="https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(shortName + " 封山 开放 最新")}" target="_blank" rel="noopener noreferrer">查封山/开放</a>
           </div>
         </div>
 
@@ -2541,6 +2612,19 @@
         `<button type="button" class="pill-sm ${state.plannerStyle === st ? "active" : ""}" data-planner-style="${escapeHtml(st)}">${escapeHtml(st)}</button>`
     ).join("");
 
+    const trailAlertsHtml =
+      t.matched_alerts && t.matched_alerts.length
+        ? `<div class="modal-callout warn">
+            <strong>⚠️ 近期封山 / 管控通告（徒步出发前务必核实）：</strong>
+            ${t.matched_alerts
+              .map(
+                (a) =>
+                  `<div style="margin-top:4px;">· <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(a.title)}</a>${a.published_at ? ` (${escapeHtml(a.published_at)})` : ""}</div>`
+              )
+              .join("")}
+          </div>`
+        : "";
+
     els.modalContent.innerHTML = `
       <div class="modal-body" style="padding-top:26px;">
         <div>
@@ -2580,6 +2664,19 @@
     state.openModalItem = { type: "deal", id };
     const isSaved = !!state.userPrefs.saved[d.id];
     const note = state.userPrefs.notes[d.id] || "";
+
+    const trailAlertsHtml =
+      t.matched_alerts && t.matched_alerts.length
+        ? `<div class="modal-callout warn">
+            <strong>⚠️ 近期封山 / 管控通告（徒步出发前务必核实）：</strong>
+            ${t.matched_alerts
+              .map(
+                (a) =>
+                  `<div style="margin-top:4px;">· <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(a.title)}</a>${a.published_at ? ` (${escapeHtml(a.published_at)})` : ""}</div>`
+              )
+              .join("")}
+          </div>`
+        : "";
 
     els.modalContent.innerHTML = `
       <div class="modal-body" style="padding-top:28px;">
@@ -2781,10 +2878,21 @@
       els.onlySaved,
     ].forEach((el) => el.addEventListener("input", render));
 
+    // 优惠情报快速分类胶囊
+    els.dealCategoryBar?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-deal-cat]");
+      if (!btn) return;
+      state.dealCategory = btn.dataset.dealCat;
+      els.dealCategoryBar.querySelectorAll("[data-deal-cat]").forEach((b) => b.classList.toggle("active", b === btn));
+      render();
+    });
+
     // 重置筛选
     els.resetFiltersBtn.addEventListener("click", () => {
       state.region = "all";
       state.styleGroup = "all";
+      state.dealCategory = "all";
+      els.dealCategoryBar?.querySelectorAll("[data-deal-cat]").forEach((b) => b.classList.toggle("active", b.dataset.dealCat === "all"));
       els.searchInput.value = "";
       els.provinceFilter.value = "all";
       els.landscapeFilter.value = "all";

@@ -229,10 +229,7 @@ class RadarPipelineTests(unittest.TestCase):
         self.assertIn("mapFilterBtn", index_html)
         self.assertIn("mapLocateBtn", index_html)
         self.assertIn("mapFilterDrawer", index_html)
-        app_js = (web_server.DOCS_DIR / "app.js").read_text(encoding="utf-8")
-        self.assertIn("function clearAmapLayers(", app_js)
-        self.assertIn("function renderAmapLayers(", app_js)
-        self.assertIn("function ensureMapAndRender(", app_js)
+        self.assertIn("dealCategoryBar", index_html)
         self.assertIn("https://qingchuanzhi.pages.dev", index_html)
         repo_root = web_server.DOCS_DIR.parent
         self.assertTrue((repo_root / "functions" / "api" / "map-config.js").exists())
@@ -240,6 +237,60 @@ class RadarPipelineTests(unittest.TestCase):
         self.assertIn("favicon.svg", index_html)
         self.assertIn("originCitySelect", index_html)
         self.assertIn("detailModal", index_html)
+        app_js = (web_server.DOCS_DIR / "app.js").read_text(encoding="utf-8")
+        self.assertIn("function clearAmapLayers(", app_js)
+        self.assertIn("function renderAmapLayers(", app_js)
+        self.assertIn("function ensureMapAndRender(", app_js)
+
+    def test_closure_alert_annual_card_and_museum_parsing(self) -> None:
+        cfg = json.loads((Path(__file__).resolve().parent.parent / "config.json").read_text(encoding="utf-8"))
+        articles = [
+            RawArticle(
+                title="紧急通告：三清山因护林防火与强降雪临时封山暂停开放",
+                url="https://example.com/alert-sqs",
+                source="文旅通告",
+                published_at="2026-12-21",
+                summary="三清山景区今日起封山暂停接待游客。",
+                query="test",
+                provider="test",
+            ),
+            RawArticle(
+                title="2026江西文旅一卡通惠民年卡优惠发行，含多处名山",
+                url="https://example.com/jx-card",
+                source="江西文旅",
+                published_at="2026-12-21",
+                summary="实名办理文旅年卡全年畅游。",
+                query="test",
+                provider="test",
+            ),
+            RawArticle(
+                title="大足石刻与三星堆博物馆推出淡季半价与免费开放日特展",
+                url="https://example.com/museum-dz",
+                source="文博发布",
+                published_at="2026-12-21",
+                summary="提前实名预约享受免票或特展优惠。",
+                query="test",
+                provider="test",
+            ),
+        ]
+        deals = parse_with_rules(articles, cfg)
+        by_url = {d["url"]: d for d in deals}
+        self.assertEqual(by_url["https://example.com/alert-sqs"]["deal_type"], "封山/管控")
+        self.assertTrue(by_url["https://example.com/alert-sqs"]["is_alert"])
+        self.assertEqual(by_url["https://example.com/jx-card"]["deal_type"], "文旅年卡")
+        self.assertEqual(by_url["https://example.com/museum-dz"]["deal_type"], "博物馆·人文")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store, _ = merge_and_save_deals(
+                data_path=Path(tmpdir) / "deals.json",
+                incoming_deals=deals,
+                fetch_stats={"raw": 3},
+                today=dt.date(2026, 12, 21),
+            )
+            sqs = next(s for s in store["spots"] if s["id"] == "spot-sanqingshan")
+            self.assertTrue(sqs["has_alert"])
+            self.assertEqual(len(sqs["matched_alerts"]), 1)
+            self.assertFalse(any(m["deal_type"] == "封山/管控" for m in sqs["matched_deals"]))
 
 
 if __name__ == "__main__":

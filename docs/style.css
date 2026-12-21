@@ -2220,6 +2220,33 @@ button, input, select {
   color: #1a1f1c;
 }
 
+/* 优惠情报快速分类胶囊与多分类标签 */
+.deal-cat-bar[hidden] {
+  display: none;
+}
+
+.deal-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.subtle-tag.card-tag {
+  background: #fdf6e3;
+  color: #8c5a08;
+}
+
+.subtle-tag.museum-tag {
+  background: #f3eee9;
+  color: #6b4c35;
+}
+
+.deal-card.is-alert {
+  border-color: rgba(201, 64, 52, 0.38);
+  background: linear-gradient(180deg, #fffafa 0%, #ffffff 100%);
+}
+
 /* 响应式 */
 @media (max-width: 1024px) {
   .cards-grid {

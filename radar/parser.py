@@ -21,7 +21,29 @@ def make_deal_id(title: str, url: str) -> str:
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
 
 
+CLOSURE_ALERT_KEYWORDS = (
+    "封山", "闭园", "暂停开放", "临时关闭", "暂停接待", "暂不开放",
+    "暂停对外开放", "护林防火", "封山育林", "禁止进入", "索道停运", "暂停营业",
+)
+
+ANNUAL_CARD_KEYWORDS = (
+    "文旅年卡", "旅游年卡", "一卡通", "惠民卡", "惠民年卡", "公园年卡", "畅游卡", "文旅卡", "年卡",
+)
+
+MUSEUM_CULTURE_KEYWORDS = (
+    "博物馆", "博物院", "美术馆", "纪念馆", "遗址", "石窟", "大足石刻", "三星堆",
+    "故宫", "上博", "陕历博", "南博", "省博", "应县木塔", "晋祠", "小西天",
+    "佛光寺", "三孔", "圆明园", "明十三陵", "特展", "文化遗产日", "博物馆日", "古建", "文博",
+)
+
+
 def _detect_deal_type(text: str) -> str:
+    if any(k in text for k in CLOSURE_ALERT_KEYWORDS):
+        return "封山/管控"
+    if any(k in text for k in ANNUAL_CARD_KEYWORDS):
+        return "文旅年卡"
+    if any(k in text for k in MUSEUM_CULTURE_KEYWORDS):
+        return "博物馆·人文"
     if any(k in text for k in ("高铁票", "票根", "动车票", "凭火车票", "凭机票")):
         return "高铁票根"
     if any(k in text for k in ("免大门票", "免门票", "免首道门票", "免费游", "免费开放", "0元门票", "免票")):
@@ -99,10 +121,14 @@ def _score_deal(
     published_at: str,
 ) -> int:
     score = 40
-    if deal_type in ("首道免票", "高铁票根"):
+    if deal_type == "封山/管控":
+        score += 32
+    elif deal_type in ("首道免票", "高铁票根"):
         score += 30
-    elif deal_type in ("特定人群免票", "文旅消费券"):
-        score += 20
+    elif deal_type == "文旅年卡":
+        score += 26
+    elif deal_type in ("特定人群免票", "文旅消费券", "博物馆·人文"):
+        score += 22
     else:
         score += 12
 
@@ -128,6 +154,7 @@ def _score_deal(
 def parse_with_rules(articles: List[RawArticle], config: Dict[str, Any]) -> List[Dict[str, Any]]:
     """零依赖规则解析引擎（支持全国景区与跨省定位）。"""
     include_kws = config.get("include_keywords", [])
+    alert_kws = config.get("alert_keywords", list(CLOSURE_ALERT_KEYWORDS))
     exclude_kws = config.get("exclude_keywords", [])
     target_provs = set(config.get("target_provinces", []))
     origin_city = str(config.get("home_city", "上饶"))
@@ -138,7 +165,8 @@ def parse_with_rules(articles: List[RawArticle], config: Dict[str, Any]) -> List
 
         if any(bad in combined for bad in exclude_kws):
             continue
-        if not any(kw in combined for kw in include_kws):
+        is_alert_hit = any(kw in combined for kw in alert_kws)
+        if not is_alert_hit and not any(kw in combined for kw in include_kws):
             continue
 
         geo = infer_geo_and_tips(combined, origin_city=origin_city)
@@ -148,12 +176,21 @@ def parse_with_rules(articles: List[RawArticle], config: Dict[str, Any]) -> List
             continue
 
         deal_type = _detect_deal_type(combined)
-        audience = _detect_audience(combined)
+        audience = "出行前务必核实开放状态" if deal_type == "封山/管控" else _detect_audience(combined)
         valid_until = _extract_valid_until(combined, art.published_at)
         score = _score_deal(combined, deal_type, geo, config, art.published_at)
 
         spots = geo["matched_spots"]
-        spot_name = " / ".join(spots[:3]) if spots else f"{geo['city']}自然景区/文旅优惠"
+        if spots:
+            spot_name = " / ".join(spots[:3])
+        elif deal_type == "封山/管控":
+            spot_name = f"{geo['city']}景区/山林管控通告"
+        elif deal_type == "文旅年卡":
+            spot_name = f"{province}文旅年卡/一卡通"
+        elif deal_type == "博物馆·人文":
+            spot_name = f"{geo['city']}博物馆/人文遗产"
+        else:
+            spot_name = f"{geo['city']}自然景区/文旅优惠"
         outdoor_match = bool(spots) or any(kw in combined for kw in config.get("outdoor_bonus_keywords", []))
 
         deals.append(
@@ -172,6 +209,7 @@ def parse_with_rules(articles: List[RawArticle], config: Dict[str, Any]) -> List
                 "travel_label": geo["travel_label"],
                 "category": geo["category"],
                 "deal_type": deal_type,
+                "is_alert": deal_type == "封山/管控",
                 "audience": audience,
                 "valid_until": valid_until,
                 "hiking_tip": geo["hiking_tip"],

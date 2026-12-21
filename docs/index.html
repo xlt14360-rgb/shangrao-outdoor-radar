@@ -10,8 +10,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261220j" />
   <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg?v=20261220j" />
   <link rel="apple-touch-icon" href="favicon.svg?v=20261220j" />
-  <link rel="manifest" href="manifest.json?v=20261220x" />
-  <link rel="stylesheet" href="style.css?v=20261220x" />
+  <link rel="manifest" href="manifest.json?v=20261221a" />
+  <link rel="stylesheet" href="style.css?v=20261221a" />
 </head>
 <body>
   <!-- 极简顶部导航 -->
@@ -183,13 +183,16 @@
               <option value="硬核">硬核（重装/强体能）</option>
             </select>
 
-            <select id="dealTypeFilter" class="deal-only-control" hidden aria-label="优惠类型">
-              <option value="all">全部优惠类型</option>
+            <select id="dealTypeFilter" class="deal-only-control" hidden aria-label="情报分类">
+              <option value="all">全部情报类型</option>
               <option value="首道免票">首道免票</option>
               <option value="高铁票根">高铁票根</option>
               <option value="特定人群免票">特定人群免票</option>
+              <option value="博物馆·人文">博物馆·人文</option>
+              <option value="文旅年卡">文旅年卡</option>
               <option value="文旅消费券">文旅消费券</option>
               <option value="淡季/折扣">淡季/折扣</option>
+              <option value="封山/管控">⚠️ 封山/管控</option>
               <option value="门票优惠">其他门票优惠</option>
             </select>
 
@@ -235,6 +238,16 @@
 
     <!-- 搜索任意冷门地点直查实时天气（仅在输入关键词时出现） -->
     <div id="liveLookupBar" class="lookup-bar" hidden></div>
+
+    <!-- 优惠情报快速分类胶囊（仅在优惠情报页显示） -->
+    <div id="dealCategoryBar" class="deal-cat-bar" hidden role="group" aria-label="情报快速分类">
+      <button type="button" class="pill-sm active" data-deal-cat="all">全部</button>
+      <button type="button" class="pill-sm" data-deal-cat="free">🎫 景区免票</button>
+      <button type="button" class="pill-sm" data-deal-cat="museum">🏛️ 博物馆·人文</button>
+      <button type="button" class="pill-sm" data-deal-cat="card">🪪 文旅年卡</button>
+      <button type="button" class="pill-sm" data-deal-cat="discount">消费券/折扣</button>
+      <button type="button" class="pill-sm" data-deal-cat="alert">⚠️ 封山/管控</button>
+    </div>
 
     <!-- 舒展三栏画册卡片 -->
     <section id="cardsGrid" class="cards-grid" aria-live="polite"></section>
@@ -356,6 +369,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261220x"></script>
+  <script src="app.js?v=20261221a"></script>
 </body>
 </html>

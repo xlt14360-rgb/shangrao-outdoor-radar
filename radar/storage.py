@@ -142,6 +142,106 @@ CURATED_BASE_DEALS: List[Dict[str, Any]] = [
         "source_type": "curated",
         "parser": "curated",
     },
+    {
+        "id": "curated-jiangxi-annual-card",
+        "spot_name": "江西文旅一卡通（覆三清山/武功山/庐山等部分景区）",
+        "matched_spot_ids": ["spot-sanqingshan", "spot-wugongshan", "spot-guifeng", "spot-mingyueshan"],
+        "title": "江西文旅一卡通 / 上饶旅游年卡：一年内畅游省内数十家热门景区",
+        "summary": "约 199 元左右即可一年内多次免首道大门票游玩省内数十家合作景区（部分 5A 景区节假日或限次，以当期「江西文旅一卡通」小程序权益清单为准），去 2~3 次即回本。",
+        "province": "江西",
+        "region": "华东",
+        "city": "上饶",
+        "lat": 28.4549,
+        "lon": 117.9434,
+        "category": "文旅年卡",
+        "deal_type": "文旅年卡",
+        "is_alert": False,
+        "audience": "全国游客（实名制激活）",
+        "valid_until": None,
+        "hiking_tip": "购卡前核对当期是否包含目标 5A 景区及预约规则；索道与景交车通常不含。",
+        "outdoor_friendly": True,
+        "score": 90,
+        "source": "文旅年卡常驻参考",
+        "url": "https://www.bing.com/search?q=%E6%B1%9F%E8%A5%BF%E6%96%87%E6%97%85%E4%B8%80%E5%8D%A1%E9%80%9A+%E6%99%AF%E5%8C%BA%E5%90%8D%E5%8D%95",
+        "published_at": "2026-12-20",
+        "source_type": "curated",
+        "parser": "curated",
+    },
+    {
+        "id": "curated-yangtze-annual-card",
+        "spot_name": "长三角 / 浙江诗画文旅惠民卡",
+        "matched_spot_ids": [],
+        "title": "长三角 / 浙江诗画文旅惠民卡：跨省高频出游高性价比年卡参考",
+        "summary": "面向江浙沪皖高频短途游玩家，覆盖多地古镇、森林公园与人文场馆，常有官方补贴或平台满减活动，购买前核对当年合作景区名录。",
+        "province": "浙江",
+        "region": "华东",
+        "city": "杭州",
+        "lat": 30.2741,
+        "lon": 120.1551,
+        "category": "文旅年卡",
+        "deal_type": "文旅年卡",
+        "is_alert": False,
+        "audience": "全国游客 / 长三角高频玩家",
+        "valid_until": None,
+        "hiking_tip": "对比「锦绣江山全国年卡」与本地惠民卡覆盖重叠度再入手，避免重复买。",
+        "outdoor_friendly": True,
+        "score": 86,
+        "source": "文旅年卡常驻参考",
+        "url": "https://www.bing.com/search?q=%E6%B5%99%E6%B1%9F%E8%AF%97%E7%94%BB%E6%96%87%E6%97%85%E6%83%A0%E6%B0%91%E5%8D%A1",
+        "published_at": "2026-12-20",
+        "source_type": "curated",
+        "parser": "curated",
+    },
+    {
+        "id": "curated-museum-guide",
+        "spot_name": "全国重点博物馆与世界遗产（国博/上博/陕历博/三星堆/大足石刻等）",
+        "matched_spot_ids": [],
+        "title": "全国重点博物馆免费开放与特展预约提示（含 5·18 博物馆日与淡季政策）",
+        "summary": "国博、上博、南博、陕历博、省博等常设展全年免费需提前 3~7 天实名预约；大足石刻、山西古建（应县木塔/晋祠/小西天）等淡季及文化遗产日常有免票或半价政策。",
+        "province": "全国/跨省",
+        "region": "全国",
+        "city": "全国",
+        "lat": 35.8617,
+        "lon": 104.1954,
+        "category": "博物馆·人文",
+        "deal_type": "博物馆·人文",
+        "is_alert": False,
+        "audience": "全国游客（提前实名预约）",
+        "valid_until": None,
+        "hiking_tip": "多数博物馆周一闭馆（法定节假日除外）；雨雪天不适合爬山时最适合转场看展。",
+        "outdoor_friendly": False,
+        "score": 84,
+        "source": "文博惠民常驻参考",
+        "url": "https://www.bing.com/search?q=%E5%85%A8%E5%9B%BD%E9%87%8D%E7%82%B9%E5%8D%9A%E7%89%A9%E9%A6%86+%E5%85%8D%E8%B4%B9%E5%BC%80%E6%94%BE+%E7%89%B9%E5%B1%95",
+        "published_at": "2026-12-20",
+        "source_type": "curated",
+        "parser": "curated",
+    },
+    {
+        "id": "curated-east-china-fire-ban",
+        "spot_name": "华东热门野山（太子尖 / 龙王山 / 浙西天池周边等）",
+        "matched_spot_ids": [],
+        "title": "⚠️ 冬春季森林防火封山高发提醒：太子尖等热门野山出发前务必核实是否封闭",
+        "summary": "每年 11 月至次年 4 月为华东森林防火期及雨雪冰冻管控高发期，临安太子尖、安吉龙王山等热门野山常由当地乡镇/林业部门临时发布封山通告，请出发前先查最新实拍与村口通知，切勿强闯。",
+        "province": "浙江",
+        "region": "华东",
+        "city": "杭州",
+        "lat": 30.1810,
+        "lon": 119.0400,
+        "category": "封山/管控",
+        "deal_type": "封山/管控",
+        "is_alert": True,
+        "audience": "徒步/户外玩家（出行前务必二次核实）",
+        "valid_until": "2027-04-30",
+        "hiking_tip": "野山临时封控往往只发在乡镇公众号或小红书当天路况，点原文或搜索「山名 + 封山 最新」核实最准。",
+        "outdoor_friendly": True,
+        "score": 94,
+        "source": "户外安全常驻提醒",
+        "url": "https://www.bing.com/search?q=%E5%A4%AA%E5%AD%90%E5%B0%96+%E5%B0%81%E5%B1%B1+%E5%BC%80%E6%94%BE+%E6%9C%80%E6%96%B0",
+        "published_at": "2026-12-21",
+        "source_type": "curated",
+        "parser": "curated",
+    },
 ]
 
 
@@ -216,23 +316,26 @@ def build_scenic_spots_payload(
             spot_images = {}
     orig = ORIGIN_CITIES.get(origin_city, ORIGIN_CITIES["上饶"])
 
-    # 将未过期优惠按匹配到的景点 ID 归组
+    # 将未过期优惠与封山/管控预警分开归组（避免封山公告被误判为「有免票/优惠」）
     deals_by_spot: Dict[str, List[Dict[str, Any]]] = {}
+    alerts_by_spot: Dict[str, List[Dict[str, Any]]] = {}
     for d in all_deals:
         if d.get("status") == "expired":
             continue
+        is_alert = bool(d.get("is_alert")) or d.get("deal_type") == "封山/管控"
+        entry = {
+            "id": d["id"],
+            "title": d["title"],
+            "deal_type": d["deal_type"],
+            "audience": d["audience"],
+            "valid_until": d.get("valid_until"),
+            "published_at": d.get("published_at"),
+            "url": d["url"],
+            "source_type": d.get("source_type", "live"),
+        }
+        target_map = alerts_by_spot if is_alert else deals_by_spot
         for sid in d.get("matched_spot_ids") or []:
-            deals_by_spot.setdefault(sid, []).append(
-                {
-                    "id": d["id"],
-                    "title": d["title"],
-                    "deal_type": d["deal_type"],
-                    "audience": d["audience"],
-                    "valid_until": d.get("valid_until"),
-                    "url": d["url"],
-                    "source_type": d.get("source_type", "live"),
-                }
-            )
+            target_map.setdefault(sid, []).append(entry)
 
     spots_out: List[Dict[str, Any]] = []
     for base_spot in SCENIC_SPOTS_DB:
@@ -241,6 +344,7 @@ def build_scenic_spots_payload(
         eval_res = evaluate_scenic_window(base_spot, days, start_date=start_str, end_date=end_3d)
         km = haversine_km(orig[2], orig[3], base_spot["lat"], base_spot["lon"])
         matched = deals_by_spot.get(sid, [])[:3]
+        matched_alerts = alerts_by_spot.get(sid, [])[:2]
         has_free_deal = any("免" in (m.get("deal_type") or "") for m in matched) or ("免" in base_spot["ticket_normal"])
 
         spots_out.append(
@@ -258,6 +362,8 @@ def build_scenic_spots_payload(
                 "best_day": eval_res["best_day"],
                 "warning": eval_res["warning"],
                 "matched_deals": matched,
+                "matched_alerts": matched_alerts,
+                "has_alert": bool(matched_alerts),
                 "has_deal": bool(matched) or has_free_deal,
                 "has_free_deal": has_free_deal,
             }
@@ -270,6 +376,7 @@ def build_scenic_spots_payload(
 def build_trails_payload(
     weather_by_id: Dict[str, List[Dict[str, Any]]],
     existing_trails: List[Dict[str, Any]],
+    all_deals: Optional[List[Dict[str, Any]]] = None,
     origin_city: str = "上饶",
     today: Optional[dt.date] = None,
 ) -> List[Dict[str, Any]]:
@@ -292,6 +399,11 @@ def build_trails_payload(
             spot_images = {}
     orig = ORIGIN_CITIES.get(origin_city, ORIGIN_CITIES["上饶"])
 
+    active_alerts = [
+        d for d in (all_deals or [])
+        if d.get("status") != "expired" and (bool(d.get("is_alert")) or d.get("deal_type") == "封山/管控")
+    ]
+
     out: List[Dict[str, Any]] = []
     for base_t in TRAILS_DB:
         tid = base_t["id"]
@@ -305,6 +417,22 @@ def build_trails_payload(
         eval_res = evaluate_scenic_window(pseudo_spot, days, start_date=start_str, end_date=end_3d)
         km = haversine_km(orig[2], orig[3], base_t["lat"], base_t["lon"])
         ref_spot_id = base_t.get("image_ref_spot")
+        t_name_head = re.split(r"[→+·\s（(]", base_t["name"])[0][:4]
+        matched_alerts = []
+        for a in active_alerts:
+            a_text = f"{a.get('title', '')} {a.get('spot_name', '')}"
+            if (ref_spot_id and ref_spot_id in (a.get("matched_spot_ids") or [])) or (
+                len(t_name_head) >= 2 and t_name_head in a_text
+            ):
+                matched_alerts.append(
+                    {
+                        "id": a["id"],
+                        "title": a["title"],
+                        "published_at": a.get("published_at"),
+                        "url": a["url"],
+                    }
+                )
+        matched_alerts = matched_alerts[:2]
         out.append(
             {
                 **base_t,
@@ -320,6 +448,8 @@ def build_trails_payload(
                 "phenomenon": eval_res["phenomenon"],
                 "best_day": eval_res["best_day"],
                 "warning": eval_res["warning"],
+                "matched_alerts": matched_alerts,
+                "has_alert": bool(matched_alerts),
             }
         )
 
@@ -420,12 +550,16 @@ def merge_and_save_deals(
     trails_payload = build_trails_payload(
         weather_by_id=weather_by_id or {},
         existing_trails=existing_trails,
+        all_deals=all_deals,
         origin_city=origin_city,
         today=today,
     )
 
     active_deals_count = sum(1 for d in all_deals if d["status"] != "expired")
     free_deals_count = sum(1 for d in all_deals if d["status"] != "expired" and "免" in d.get("deal_type", ""))
+    alerts_count = sum(1 for d in all_deals if d["status"] != "expired" and d.get("deal_type") == "封山/管控")
+    annual_cards_count = sum(1 for d in all_deals if d["status"] != "expired" and d.get("deal_type") == "文旅年卡")
+    museum_deals_count = sum(1 for d in all_deals if d["status"] != "expired" and d.get("deal_type") == "博物馆·人文")
     high_beauty_count = sum(1 for s in spots_payload if s.get("beauty_score", 0) >= 90)
     cloud_sea_count = sum(1 for s in spots_payload if "云海" in (s.get("phenomenon") or ""))
 
@@ -444,6 +578,9 @@ def merge_and_save_deals(
             "total": len(all_deals),
             "active": active_deals_count,
             "free_deals": free_deals_count,
+            "alerts_count": alerts_count,
+            "annual_cards_count": annual_cards_count,
+            "museum_deals_count": museum_deals_count,
             "live_count": len(live_list),
             "curated_count": len(curated_list),
             "new_this_run": len(newly_added),
