@@ -11,6 +11,20 @@
 
   const TRAVEL_STYLES = ["省钱穷游", "轻松慢逛", "摄影出片", "硬核徒步"];
 
+  const DEFAULT_RADIUS_BY_TAB = {
+    spots: 4000,
+    trails: 4000,
+    deals: 4000,
+    map: 4000,
+  };
+
+  const TAB_RADIUS_LABELS = {
+    spots: "风光距离范围",
+    trails: "徒步距离范围",
+    deals: "情报距离范围",
+    map: "地图距离范围",
+  };
+
   const state = {
     spots: [],
     trails: [],
@@ -141,20 +155,6 @@
     detailModal: document.getElementById("detailModal"),
     modalCloseBtn: document.getElementById("modalCloseBtn"),
     modalContent: document.getElementById("modalContent"),
-  };
-
-  const DEFAULT_RADIUS_BY_TAB = {
-    spots: 4000,
-    trails: 4000,
-    deals: 4000,
-    map: 4000,
-  };
-
-  const TAB_RADIUS_LABELS = {
-    spots: "风光距离范围",
-    trails: "徒步距离范围",
-    deals: "情报距离范围",
-    map: "地图距离范围",
   };
 
   function normalizeRadius(val, fallback = 4000) {
