@@ -2427,19 +2427,6 @@
           </div>`
         : "";
 
-    const trailAlertsHtml =
-      t.matched_alerts && t.matched_alerts.length
-        ? `<div class="modal-callout warn">
-            <strong>⚠️ 近期封山 / 管控通告（徒步出发前务必核实）：</strong>
-            ${t.matched_alerts
-              .map(
-                (a) =>
-                  `<div style="margin-top:4px;">· <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(a.title)}</a>${a.published_at ? ` (${escapeHtml(a.published_at)})` : ""}</div>`
-              )
-              .join("")}
-          </div>`
-        : "";
-
     els.modalContent.innerHTML = `
       <div class="modal-hero ${s.style_group === "culture" ? "culture-fallback" : ""} ${s.image_url ? "" : "no-img"}">
         ${
@@ -2707,19 +2694,6 @@
         `<button type="button" class="pill-sm ${state.plannerStyle === st ? "active" : ""}" data-planner-style="${escapeHtml(st)}">${escapeHtml(st)}</button>`
     ).join("");
 
-    const trailAlertsHtml =
-      t.matched_alerts && t.matched_alerts.length
-        ? `<div class="modal-callout warn">
-            <strong>⚠️ 近期封山 / 管控通告（徒步出发前务必核实）：</strong>
-            ${t.matched_alerts
-              .map(
-                (a) =>
-                  `<div style="margin-top:4px;">· <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(a.title)}</a>${a.published_at ? ` (${escapeHtml(a.published_at)})` : ""}</div>`
-              )
-              .join("")}
-          </div>`
-        : "";
-
     els.modalContent.innerHTML = `
       <div class="modal-body" style="padding-top:26px;">
         <div>
@@ -2759,19 +2733,6 @@
     state.openModalItem = { type: "deal", id };
     const isSaved = !!state.userPrefs.saved[d.id];
     const note = state.userPrefs.notes[d.id] || "";
-
-    const trailAlertsHtml =
-      t.matched_alerts && t.matched_alerts.length
-        ? `<div class="modal-callout warn">
-            <strong>⚠️ 近期封山 / 管控通告（徒步出发前务必核实）：</strong>
-            ${t.matched_alerts
-              .map(
-                (a) =>
-                  `<div style="margin-top:4px;">· <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(a.title)}</a>${a.published_at ? ` (${escapeHtml(a.published_at)})` : ""}</div>`
-              )
-              .join("")}
-          </div>`
-        : "";
 
     els.modalContent.innerHTML = `
       <div class="modal-body" style="padding-top:28px;">
