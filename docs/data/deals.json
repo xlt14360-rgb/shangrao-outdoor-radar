@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21 10:48:03",
+  "updated_at": "2026-12-21 12:45:34",
   "home_city": "上饶",
   "cities": [
     {
@@ -767,7 +767,7 @@
           "tmax": -7.0,
           "tmin": -19.2,
           "precip_mm": 0.4,
-          "precip_prob": 20,
+          "precip_prob": 24,
           "cloud": 50,
           "wind_max": 3.1
         },
@@ -791,7 +791,7 @@
           "tmax": -12.4,
           "tmin": -24.1,
           "precip_mm": 1.8,
-          "precip_prob": 80,
+          "precip_prob": 57,
           "cloud": 71,
           "wind_max": 5.6
         },
@@ -827,7 +827,7 @@
           "tmax": -5.6,
           "tmin": -18.3,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 0,
           "wind_max": 3.1
         },
@@ -932,7 +932,7 @@
       "weather_badge": "❄️ 小雪 -19.2~-7.0°C",
       "phenomenon": "❄️ 雾凇/雪景概率高",
       "best_day": "2026-12-21",
-      "warning": "提示：12-22、12-23有较强雨风，建议优先选绿色高亮的最佳日出行",
+      "warning": "提示：12-22有较强雨风，建议优先选绿色高亮的最佳日出行",
       "matched_deals": [],
       "matched_alerts": [],
       "has_alert": false,
@@ -1010,7 +1010,7 @@
           "tmax": 0.1,
           "tmin": -4.6,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 4,
           "cloud": 86,
           "wind_max": 8.5
         },
@@ -1634,7 +1634,7 @@
           "tmax": -7.5,
           "tmin": -22.5,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 47,
           "wind_max": 4.6
         },
@@ -1646,7 +1646,7 @@
           "tmax": -6.3,
           "tmin": -20.1,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 31,
           "wind_max": 8.5
         },
@@ -1658,7 +1658,7 @@
           "tmax": -4.6,
           "tmin": -17.1,
           "precip_mm": 3.6,
-          "precip_prob": 69,
+          "precip_prob": 65,
           "cloud": 90,
           "wind_max": 7.7
         },
@@ -1670,7 +1670,7 @@
           "tmax": -6.4,
           "tmin": -17.9,
           "precip_mm": 7.8,
-          "precip_prob": 69,
+          "precip_prob": 56,
           "cloud": 87,
           "wind_max": 10.5
         },
@@ -2039,7 +2039,7 @@
           "tmax": -13.1,
           "tmin": -18.2,
           "precip_mm": 1.6,
-          "precip_prob": 87,
+          "precip_prob": 85,
           "cloud": 91,
           "wind_max": 41.0
         },
@@ -2051,7 +2051,7 @@
           "tmax": -13.6,
           "tmin": -24.5,
           "precip_mm": 2.4,
-          "precip_prob": 36,
+          "precip_prob": 43,
           "cloud": 79,
           "wind_max": 18.7
         },
@@ -2063,7 +2063,7 @@
           "tmax": -19.8,
           "tmin": -36.4,
           "precip_mm": 1.5,
-          "precip_prob": 55,
+          "precip_prob": 53,
           "cloud": 79,
           "wind_max": 11.5
         },
@@ -2075,7 +2075,7 @@
           "tmax": -26.7,
           "tmin": -36.4,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 0,
           "wind_max": 10.3
         },
@@ -2248,7 +2248,7 @@
           "tmax": -6.1,
           "tmin": -8.9,
           "precip_mm": 1.0,
-          "precip_prob": 23,
+          "precip_prob": 37,
           "cloud": 80,
           "wind_max": 22.1
         },
@@ -2260,7 +2260,7 @@
           "tmax": -7.3,
           "tmin": -12.4,
           "precip_mm": 0.6,
-          "precip_prob": 18,
+          "precip_prob": 13,
           "cloud": 52,
           "wind_max": 6.9
         },
@@ -2675,7 +2675,7 @@
           "tmax": -2.3,
           "tmin": -10.9,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 85,
           "wind_max": 13.0
         },
@@ -3289,7 +3289,7 @@
           "tmax": -0.2,
           "tmin": -12.2,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 2,
           "cloud": 55,
           "wind_max": 4.6
         },
@@ -3301,7 +3301,7 @@
           "tmax": -2.7,
           "tmin": -11.8,
           "precip_mm": 1.8,
-          "precip_prob": 78,
+          "precip_prob": 84,
           "cloud": 100,
           "wind_max": 7.1
         },
@@ -3313,7 +3313,7 @@
           "tmax": -9.4,
           "tmin": -17.6,
           "precip_mm": 0.0,
-          "precip_prob": 13,
+          "precip_prob": 7,
           "cloud": 84,
           "wind_max": 10.3
         },
@@ -3325,7 +3325,7 @@
           "tmax": -4.4,
           "tmin": -19.6,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 3,
           "wind_max": 4.6
         },
@@ -3531,7 +3531,7 @@
           "tmax": -0.9,
           "tmin": -14.8,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 17,
           "wind_max": 14.1
         },
@@ -3898,7 +3898,7 @@
           "tmax": 2.6,
           "tmin": -9.8,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 42,
           "wind_max": 4.6
         },
@@ -3934,7 +3934,7 @@
           "tmax": -8.3,
           "tmin": -14.9,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 0,
           "cloud": 21,
           "wind_max": 21.1
         },
@@ -4059,6 +4059,210 @@
       "has_free_deal": false
     },
     {
+      "id": "spot-xuexiang",
+      "name": "黑龙江雪乡 & 漠河北极村",
+      "province": "黑龙江",
+      "city": "哈尔滨",
+      "lat": 44.502,
+      "lon": 128.25,
+      "elevation": 1200,
+      "landscape_type": "雪山冰川",
+      "beauty_base": 93,
+      "best_months": [
+        1,
+        2,
+        12
+      ],
+      "season_notes": "童话雪蘑菇灯笼夜景与泼水成冰极寒体验，冬季专属奇观",
+      "ticket_normal": "雪乡¥120/北极村¥68",
+      "hiking_tip": "极寒零下20-35°C注意手机防关机和专业保暖；也可平替去横道河子。",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Morning_in_China_Snow_Town.jpg/960px-Morning_in_China_Snow_Town.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "style_group": "nature",
+      "region": "东北",
+      "distance_km": 2004.4,
+      "travel_label": "约 2004km · 跨省长线(飞约4.2h)",
+      "weather_days": [
+        {
+          "date": "2026-12-21",
+          "wcode": 45,
+          "icon": "🌫️",
+          "label": "大雾",
+          "tmax": -15.5,
+          "tmin": -26.2,
+          "precip_mm": 0.0,
+          "precip_prob": 0,
+          "cloud": 35,
+          "wind_max": 10.9
+        },
+        {
+          "date": "2026-12-22",
+          "wcode": 3,
+          "icon": "☁️",
+          "label": "阴天",
+          "tmax": -9.3,
+          "tmin": -22.6,
+          "precip_mm": 0.0,
+          "precip_prob": 0,
+          "cloud": 10,
+          "wind_max": 8.2
+        },
+        {
+          "date": "2026-12-23",
+          "wcode": 71,
+          "icon": "❄️",
+          "label": "小雪",
+          "tmax": -10.9,
+          "tmin": -19.1,
+          "precip_mm": 2.0,
+          "precip_prob": 49,
+          "cloud": 100,
+          "wind_max": 16.1
+        },
+        {
+          "date": "2026-12-24",
+          "wcode": 71,
+          "icon": "❄️",
+          "label": "小雪",
+          "tmax": -17.4,
+          "tmin": -26.4,
+          "precip_mm": 1.5,
+          "precip_prob": 40,
+          "cloud": 90,
+          "wind_max": 8.7
+        },
+        {
+          "date": "2026-12-25",
+          "wcode": 71,
+          "icon": "❄️",
+          "label": "小雪",
+          "tmax": -22.8,
+          "tmin": -35.2,
+          "precip_mm": 0.3,
+          "precip_prob": 35,
+          "cloud": 75,
+          "wind_max": 10.3
+        },
+        {
+          "date": "2026-12-26",
+          "wcode": 3,
+          "icon": "☁️",
+          "label": "阴天",
+          "tmax": -25.8,
+          "tmin": -36.2,
+          "precip_mm": 0.0,
+          "precip_prob": 2,
+          "cloud": 40,
+          "wind_max": 9.6
+        },
+        {
+          "date": "2026-12-27",
+          "wcode": 71,
+          "icon": "❄️",
+          "label": "小雪",
+          "tmax": -21.6,
+          "tmin": -35.7,
+          "precip_mm": 1.2,
+          "precip_prob": 25,
+          "cloud": 83,
+          "wind_max": 9.0
+        },
+        {
+          "date": "2026-12-28",
+          "wcode": 71,
+          "icon": "❄️",
+          "label": "小雪",
+          "tmax": -22.8,
+          "tmin": -28.8,
+          "precip_mm": 2.4,
+          "precip_prob": 26,
+          "cloud": 95,
+          "wind_max": 16.0
+        },
+        {
+          "date": "2026-12-29",
+          "wcode": 45,
+          "icon": "🌫️",
+          "label": "大雾",
+          "tmax": -14.3,
+          "tmin": -26.9,
+          "precip_mm": 0.0,
+          "precip_prob": 50,
+          "cloud": 41,
+          "wind_max": 16.9
+        },
+        {
+          "date": "2026-12-30",
+          "wcode": 45,
+          "icon": "🌫️",
+          "label": "大雾",
+          "tmax": -12.0,
+          "tmin": -21.0,
+          "precip_mm": 0.0,
+          "precip_prob": 50,
+          "cloud": 76,
+          "wind_max": 14.0
+        },
+        {
+          "date": "2026-12-31",
+          "wcode": 71,
+          "icon": "❄️",
+          "label": "小雪",
+          "tmax": -12.8,
+          "tmin": -25.0,
+          "precip_mm": 2.7,
+          "precip_prob": 29,
+          "cloud": 100,
+          "wind_max": 6.0
+        },
+        {
+          "date": "2027-01-01",
+          "wcode": 71,
+          "icon": "❄️",
+          "label": "小雪",
+          "tmax": -20.0,
+          "tmin": -37.2,
+          "precip_mm": 0.9,
+          "precip_prob": 16,
+          "cloud": 100,
+          "wind_max": 9.3
+        },
+        {
+          "date": "2027-01-02",
+          "wcode": 71,
+          "icon": "❄️",
+          "label": "小雪",
+          "tmax": -31.3,
+          "tmin": -38.4,
+          "precip_mm": 0.6,
+          "precip_prob": 16,
+          "cloud": 100,
+          "wind_max": 10.3
+        },
+        {
+          "date": "2027-01-03",
+          "wcode": 45,
+          "icon": "🌫️",
+          "label": "大雾",
+          "tmax": -30.0,
+          "tmin": -36.4,
+          "precip_mm": 0.0,
+          "precip_prob": 10,
+          "cloud": 97,
+          "wind_max": 10.0
+        }
+      ],
+      "beauty_score": 99,
+      "weather_badge": "❄️ 小雪 -19.1~-10.9°C",
+      "phenomenon": "❄️ 雾凇/雪景概率高",
+      "best_day": "2026-12-23",
+      "warning": null,
+      "matched_deals": [],
+      "matched_alerts": [],
+      "has_alert": false,
+      "has_deal": false,
+      "has_free_deal": false
+    },
+    {
       "id": "spot-shenxianju",
       "name": "神仙居",
       "province": "浙江",
@@ -4130,7 +4334,7 @@
           "tmax": 18.1,
           "tmin": 6.9,
           "precip_mm": 0.3,
-          "precip_prob": 41,
+          "precip_prob": 51,
           "cloud": 89,
           "wind_max": 5.3
         },
@@ -4142,7 +4346,7 @@
           "tmax": 11.9,
           "tmin": 1.0,
           "precip_mm": 2.7,
-          "precip_prob": 75,
+          "precip_prob": 78,
           "cloud": 91,
           "wind_max": 9.8
         },
@@ -4154,7 +4358,7 @@
           "tmax": 5.5,
           "tmin": -4.5,
           "precip_mm": 0.0,
-          "precip_prob": 3,
+          "precip_prob": 0,
           "cloud": 3,
           "wind_max": 12.3
         },
@@ -4337,7 +4541,7 @@
           "tmax": -10.6,
           "tmin": -21.0,
           "precip_mm": 1.8,
-          "precip_prob": 67,
+          "precip_prob": 80,
           "cloud": 99,
           "wind_max": 20.4
         },
@@ -4349,7 +4553,7 @@
           "tmax": -18.4,
           "tmin": -29.5,
           "precip_mm": 0.6,
-          "precip_prob": 37,
+          "precip_prob": 24,
           "cloud": 73,
           "wind_max": 22.1
         },
@@ -4373,7 +4577,7 @@
           "tmax": -15.8,
           "tmin": -22.4,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 8,
           "cloud": 64,
           "wind_max": 25.6
         },
@@ -4567,7 +4771,7 @@
           "tmax": 6.2,
           "tmin": -5.5,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 27,
           "wind_max": 11.3
         },
@@ -4579,7 +4783,7 @@
           "tmax": 13.9,
           "tmin": 0.0,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 17,
           "wind_max": 4.9
         },
@@ -4735,7 +4939,7 @@
           "tmax": -2.4,
           "tmin": -14.0,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 2,
           "cloud": 65,
           "wind_max": 16.5
         },
@@ -4747,7 +4951,7 @@
           "tmax": -7.5,
           "tmin": -18.5,
           "precip_mm": 0.3,
-          "precip_prob": 14,
+          "precip_prob": 20,
           "cloud": 65,
           "wind_max": 17.7
         },
@@ -4759,7 +4963,7 @@
           "tmax": -14.3,
           "tmin": -22.7,
           "precip_mm": 0.0,
-          "precip_prob": 7,
+          "precip_prob": 18,
           "cloud": 35,
           "wind_max": 17.1
         },
@@ -4918,7 +5122,7 @@
           "tmax": 19.4,
           "tmin": 4.5,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 36,
           "wind_max": 12.4
         },
@@ -5152,7 +5356,7 @@
           "tmax": 7.3,
           "tmin": -2.0,
           "precip_mm": 0.0,
-          "precip_prob": 7,
+          "precip_prob": 6,
           "cloud": 65,
           "wind_max": 5.6
         },
@@ -5164,7 +5368,7 @@
           "tmax": 7.9,
           "tmin": -1.0,
           "precip_mm": 3.4,
-          "precip_prob": 82,
+          "precip_prob": 98,
           "cloud": 84,
           "wind_max": 4.4
         },
@@ -5176,7 +5380,7 @@
           "tmax": 1.5,
           "tmin": -10.0,
           "precip_mm": 2.4,
-          "precip_prob": 90,
+          "precip_prob": 97,
           "cloud": 92,
           "wind_max": 12.5
         },
@@ -5392,7 +5596,7 @@
           "tmax": -3.6,
           "tmin": -14.2,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 10,
           "cloud": 69,
           "wind_max": 26.4
         },
@@ -5404,7 +5608,7 @@
           "tmax": -12.0,
           "tmin": -19.2,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 3,
           "cloud": 11,
           "wind_max": 24.9
         },
@@ -5588,7 +5792,7 @@
           "tmax": 7.6,
           "tmin": -8.1,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 13,
           "wind_max": 5.6
         },
@@ -5600,7 +5804,7 @@
           "tmax": 0.2,
           "tmin": -8.3,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 4,
           "cloud": 84,
           "wind_max": 4.9
         },
@@ -5624,7 +5828,7 @@
           "tmax": 8.4,
           "tmin": -9.9,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 4,
           "cloud": 17,
           "wind_max": 6.5
         },
@@ -6027,7 +6231,7 @@
           "tmax": 18.2,
           "tmin": 6.3,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 6,
           "cloud": 65,
           "wind_max": 4.6
         },
@@ -6039,7 +6243,7 @@
           "tmax": 20.1,
           "tmin": 8.7,
           "precip_mm": 0.5,
-          "precip_prob": 48,
+          "precip_prob": 57,
           "cloud": 67,
           "wind_max": 5.5
         },
@@ -6051,7 +6255,7 @@
           "tmax": 13.4,
           "tmin": 4.7,
           "precip_mm": 4.5,
-          "precip_prob": 63,
+          "precip_prob": 71,
           "cloud": 92,
           "wind_max": 15.9
         },
@@ -6063,7 +6267,7 @@
           "tmax": 9.8,
           "tmin": -0.6,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 0,
           "cloud": 2,
           "wind_max": 17.1
         },
@@ -6454,7 +6658,7 @@
           "tmax": 19.9,
           "tmin": 8.3,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 4,
           "cloud": 28,
           "wind_max": 7.6
         },
@@ -6466,7 +6670,7 @@
           "tmax": 20.7,
           "tmin": 10.6,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 45,
           "wind_max": 11.3
         },
@@ -6478,7 +6682,7 @@
           "tmax": 17.3,
           "tmin": 7.3,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 13,
           "cloud": 67,
           "wind_max": 11.7
         },
@@ -6490,7 +6694,7 @@
           "tmax": 13.5,
           "tmin": 1.4,
           "precip_mm": 0.0,
-          "precip_prob": 5,
+          "precip_prob": 8,
           "cloud": 11,
           "wind_max": 14.5
         },
@@ -6809,212 +7013,6 @@
       "has_free_deal": false
     },
     {
-      "id": "spot-nalati",
-      "name": "新疆那拉提草原 & 独库公路",
-      "province": "新疆",
-      "city": "伊宁",
-      "lat": 43.255,
-      "lon": 84.018,
-      "elevation": 2200,
-      "landscape_type": "高山草甸",
-      "beauty_base": 97,
-      "best_months": [
-        5,
-        6,
-        7,
-        8,
-        9
-      ],
-      "season_notes": "空中草原、雪山云杉溪流野花，独库公路一日看四季",
-      "ticket_normal": "¥95(自驾票另计)",
-      "hiking_tip": "独库公路通常仅6-9月开放，冬季大雪封闭；夏季务必挑晴天去。",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Nalati_Grassland_2.jpg/960px-Nalati_Grassland_2.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "style_group": "nature",
-      "region": "西北",
-      "distance_km": 3439.0,
-      "travel_label": "约 3439km · 跨省长线(飞约6.1h)",
-      "weather_days": [
-        {
-          "date": "2026-12-21",
-          "wcode": 3,
-          "icon": "☁️",
-          "label": "阴天",
-          "tmax": -5.0,
-          "tmin": -12.9,
-          "precip_mm": 0.0,
-          "precip_prob": 20,
-          "cloud": 80,
-          "wind_max": 8.4
-        },
-        {
-          "date": "2026-12-22",
-          "wcode": 85,
-          "icon": "🌨️",
-          "label": "阵雪",
-          "tmax": -10.6,
-          "tmin": -18.4,
-          "precip_mm": 6.0,
-          "precip_prob": 100,
-          "cloud": 68,
-          "wind_max": 14.5
-        },
-        {
-          "date": "2026-12-23",
-          "wcode": 85,
-          "icon": "🌨️",
-          "label": "阵雪",
-          "tmax": -14.5,
-          "tmin": -22.6,
-          "precip_mm": 1.1,
-          "precip_prob": 45,
-          "cloud": 47,
-          "wind_max": 9.1
-        },
-        {
-          "date": "2026-12-24",
-          "wcode": 2,
-          "icon": "⛅",
-          "label": "多云",
-          "tmax": -9.2,
-          "tmin": -21.1,
-          "precip_mm": 0.0,
-          "precip_prob": 2,
-          "cloud": 27,
-          "wind_max": 11.5
-        },
-        {
-          "date": "2026-12-25",
-          "wcode": 0,
-          "icon": "☀️",
-          "label": "晴朗",
-          "tmax": -6.5,
-          "tmin": -16.2,
-          "precip_mm": 0.0,
-          "precip_prob": 0,
-          "cloud": 0,
-          "wind_max": 15.3
-        },
-        {
-          "date": "2026-12-26",
-          "wcode": 3,
-          "icon": "☁️",
-          "label": "阴天",
-          "tmax": -3.1,
-          "tmin": -14.3,
-          "precip_mm": 0.0,
-          "precip_prob": 0,
-          "cloud": 20,
-          "wind_max": 14.5
-        },
-        {
-          "date": "2026-12-27",
-          "wcode": 3,
-          "icon": "☁️",
-          "label": "阴天",
-          "tmax": -4.9,
-          "tmin": -11.8,
-          "precip_mm": 0.0,
-          "precip_prob": 2,
-          "cloud": 86,
-          "wind_max": 6.0
-        },
-        {
-          "date": "2026-12-28",
-          "wcode": 3,
-          "icon": "☁️",
-          "label": "阴天",
-          "tmax": -7.4,
-          "tmin": -14.0,
-          "precip_mm": 0.0,
-          "precip_prob": 6,
-          "cloud": 93,
-          "wind_max": 3.6
-        },
-        {
-          "date": "2026-12-29",
-          "wcode": 3,
-          "icon": "☁️",
-          "label": "阴天",
-          "tmax": -3.0,
-          "tmin": -13.9,
-          "precip_mm": 0.0,
-          "precip_prob": 4,
-          "cloud": 47,
-          "wind_max": 6.8
-        },
-        {
-          "date": "2026-12-30",
-          "wcode": 71,
-          "icon": "❄️",
-          "label": "小雪",
-          "tmax": 0.5,
-          "tmin": -12.1,
-          "precip_mm": 0.3,
-          "precip_prob": 2,
-          "cloud": 14,
-          "wind_max": 13.0
-        },
-        {
-          "date": "2026-12-31",
-          "wcode": 71,
-          "icon": "❄️",
-          "label": "小雪",
-          "tmax": 0.2,
-          "tmin": -8.1,
-          "precip_mm": 0.9,
-          "precip_prob": 6,
-          "cloud": 90,
-          "wind_max": 7.4
-        },
-        {
-          "date": "2027-01-01",
-          "wcode": 71,
-          "icon": "❄️",
-          "label": "小雪",
-          "tmax": -1.6,
-          "tmin": -5.3,
-          "precip_mm": 0.6,
-          "precip_prob": 15,
-          "cloud": 81,
-          "wind_max": 4.2
-        },
-        {
-          "date": "2027-01-02",
-          "wcode": 45,
-          "icon": "🌫️",
-          "label": "大雾",
-          "tmax": -0.3,
-          "tmin": -9.4,
-          "precip_mm": 0.0,
-          "precip_prob": 20,
-          "cloud": 59,
-          "wind_max": 10.1
-        },
-        {
-          "date": "2027-01-03",
-          "wcode": 73,
-          "icon": "❄️",
-          "label": "中雪",
-          "tmax": 0.1,
-          "tmin": -10.0,
-          "precip_mm": 1.8,
-          "precip_prob": 18,
-          "cloud": 80,
-          "wind_max": 11.9
-        }
-      ],
-      "beauty_score": 96,
-      "weather_badge": "🌨️ 阵雪 -22.6~-14.5°C",
-      "phenomenon": "❄️ 雾凇/雪景概率高",
-      "best_day": "2026-12-23",
-      "warning": "提示：12-22有较强雨风，建议优先选绿色高亮的最佳日出行",
-      "matched_deals": [],
-      "matched_alerts": [],
-      "has_alert": false,
-      "has_deal": false,
-      "has_free_deal": false
-    },
-    {
       "id": "spot-gulangyu",
       "name": "厦门鼓浪屿 & 环岛路",
       "province": "福建",
@@ -7074,7 +7072,7 @@
           "tmax": 23.4,
           "tmin": 11.1,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 6,
           "cloud": 11,
           "wind_max": 11.7
         },
@@ -7086,7 +7084,7 @@
           "tmax": 23.4,
           "tmin": 15.3,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 34,
           "wind_max": 15.3
         },
@@ -7098,7 +7096,7 @@
           "tmax": 22.9,
           "tmin": 13.1,
           "precip_mm": 0.6,
-          "precip_prob": 53,
+          "precip_prob": 57,
           "cloud": 49,
           "wind_max": 16.1
         },
@@ -7110,7 +7108,7 @@
           "tmax": 16.6,
           "tmin": 7.2,
           "precip_mm": 0.0,
-          "precip_prob": 14,
+          "precip_prob": 10,
           "cloud": 20,
           "wind_max": 24.0
         },
@@ -7282,7 +7280,7 @@
           "tmax": 5.8,
           "tmin": -0.6,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 49,
           "wind_max": 11.5
         },
@@ -7294,7 +7292,7 @@
           "tmax": 4.2,
           "tmin": 1.7,
           "precip_mm": 0.0,
-          "precip_prob": 12,
+          "precip_prob": 20,
           "cloud": 91,
           "wind_max": 18.1
         },
@@ -7306,7 +7304,7 @@
           "tmax": 1.9,
           "tmin": -7.0,
           "precip_mm": 1.2,
-          "precip_prob": 29,
+          "precip_prob": 38,
           "cloud": 76,
           "wind_max": 36.2
         },
@@ -7330,7 +7328,7 @@
           "tmax": 1.2,
           "tmin": -5.8,
           "precip_mm": 0.0,
-          "precip_prob": 3,
+          "precip_prob": 12,
           "cloud": 24,
           "wind_max": 27.9
         },
@@ -7478,7 +7476,7 @@
           "tmax": 20.0,
           "tmin": 7.9,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 18,
           "wind_max": 7.1
         },
@@ -7490,7 +7488,7 @@
           "tmax": 24.5,
           "tmin": 12.1,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 4,
           "cloud": 10,
           "wind_max": 9.6
         },
@@ -7526,7 +7524,7 @@
           "tmax": 18.2,
           "tmin": 6.7,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 5,
           "cloud": 11,
           "wind_max": 10.7
         },
@@ -7710,7 +7708,7 @@
           "tmax": -1.4,
           "tmin": -10.2,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 6,
           "cloud": 78,
           "wind_max": 7.0
         },
@@ -7722,7 +7720,7 @@
           "tmax": -8.8,
           "tmin": -16.5,
           "precip_mm": 0.6,
-          "precip_prob": 24,
+          "precip_prob": 26,
           "cloud": 25,
           "wind_max": 24.7
         },
@@ -7908,7 +7906,7 @@
           "tmax": 5.5,
           "tmin": -1.6,
           "precip_mm": 0.1,
-          "precip_prob": 14,
+          "precip_prob": 2,
           "cloud": 83,
           "wind_max": 5.0
         },
@@ -7920,7 +7918,7 @@
           "tmax": 7.1,
           "tmin": -2.6,
           "precip_mm": 3.8,
-          "precip_prob": 85,
+          "precip_prob": 89,
           "cloud": 91,
           "wind_max": 6.7
         },
@@ -7932,7 +7930,7 @@
           "tmax": -1.3,
           "tmin": -10.8,
           "precip_mm": 1.2,
-          "precip_prob": 82,
+          "precip_prob": 84,
           "cloud": 82,
           "wind_max": 17.6
         },
@@ -8171,7 +8169,7 @@
           "tmax": -3.3,
           "tmin": -9.9,
           "precip_mm": 0.6,
-          "precip_prob": 6,
+          "precip_prob": 10,
           "cloud": 93,
           "wind_max": 8.5
         },
@@ -8183,7 +8181,7 @@
           "tmax": 3.1,
           "tmin": -12.6,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 24,
           "wind_max": 4.3
         },
@@ -8342,7 +8340,7 @@
           "tmax": 16.2,
           "tmin": 3.0,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 6,
           "cloud": 48,
           "wind_max": 6.5
         },
@@ -8354,7 +8352,7 @@
           "tmax": 13.2,
           "tmin": 8.9,
           "precip_mm": 2.6,
-          "precip_prob": 75,
+          "precip_prob": 80,
           "cloud": 98,
           "wind_max": 9.9
         },
@@ -8366,7 +8364,7 @@
           "tmax": 15.6,
           "tmin": 10.0,
           "precip_mm": 2.8,
-          "precip_prob": 69,
+          "precip_prob": 82,
           "cloud": 98,
           "wind_max": 12.6
         },
@@ -8378,7 +8376,7 @@
           "tmax": 17.1,
           "tmin": 8.3,
           "precip_mm": 0.3,
-          "precip_prob": 69,
+          "precip_prob": 79,
           "cloud": 68,
           "wind_max": 17.8
         },
@@ -8561,7 +8559,7 @@
           "tmax": 16.1,
           "tmin": 9.7,
           "precip_mm": 0.2,
-          "precip_prob": 37,
+          "precip_prob": 20,
           "cloud": 91,
           "wind_max": 9.9
         },
@@ -8573,7 +8571,7 @@
           "tmax": 19.3,
           "tmin": 12.2,
           "precip_mm": 1.5,
-          "precip_prob": 31,
+          "precip_prob": 27,
           "cloud": 93,
           "wind_max": 7.6
         },
@@ -8585,7 +8583,7 @@
           "tmax": 14.7,
           "tmin": 8.2,
           "precip_mm": 1.5,
-          "precip_prob": 45,
+          "precip_prob": 47,
           "cloud": 85,
           "wind_max": 17.6
         },
@@ -8769,7 +8767,7 @@
           "tmax": 10.2,
           "tmin": 5.9,
           "precip_mm": 0.0,
-          "precip_prob": 16,
+          "precip_prob": 6,
           "cloud": 99,
           "wind_max": 11.9
         },
@@ -8781,7 +8779,7 @@
           "tmax": 6.8,
           "tmin": 4.7,
           "precip_mm": 4.9,
-          "precip_prob": 75,
+          "precip_prob": 78,
           "cloud": 100,
           "wind_max": 14.3
         },
@@ -8793,7 +8791,7 @@
           "tmax": 8.5,
           "tmin": 3.3,
           "precip_mm": 0.0,
-          "precip_prob": 27,
+          "precip_prob": 36,
           "cloud": 98,
           "wind_max": 16.8
         },
@@ -8988,7 +8986,7 @@
           "tmax": -0.8,
           "tmin": -6.4,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 92,
           "wind_max": 16.0
         },
@@ -9000,7 +8998,7 @@
           "tmax": -5.1,
           "tmin": -14.1,
           "precip_mm": 0.0,
-          "precip_prob": 18,
+          "precip_prob": 10,
           "cloud": 38,
           "wind_max": 18.3
         },
@@ -9012,7 +9010,7 @@
           "tmax": -5.8,
           "tmin": -16.0,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 1,
           "wind_max": 23.4
         },
@@ -9184,7 +9182,7 @@
           "tmax": 6.5,
           "tmin": 0.3,
           "precip_mm": 0.2,
-          "precip_prob": 8,
+          "precip_prob": 14,
           "cloud": 98,
           "wind_max": 5.2
         },
@@ -9196,7 +9194,7 @@
           "tmax": 3.4,
           "tmin": 1.3,
           "precip_mm": 4.3,
-          "precip_prob": 79,
+          "precip_prob": 86,
           "cloud": 100,
           "wind_max": 5.6
         },
@@ -9208,7 +9206,7 @@
           "tmax": 5.0,
           "tmin": -1.9,
           "precip_mm": 0.3,
-          "precip_prob": 12,
+          "precip_prob": 9,
           "cloud": 82,
           "wind_max": 9.0
         },
@@ -9369,7 +9367,7 @@
           "tmax": -7.1,
           "tmin": -9.5,
           "precip_mm": 0.0,
-          "precip_prob": 43,
+          "precip_prob": 47,
           "cloud": 88,
           "wind_max": 22.6
         },
@@ -9393,7 +9391,7 @@
           "tmax": -16.6,
           "tmin": -19.6,
           "precip_mm": 1.6,
-          "precip_prob": 66,
+          "precip_prob": 67,
           "cloud": 89,
           "wind_max": 18.8
         },
@@ -9590,7 +9588,7 @@
           "tmax": 5.5,
           "tmin": -8.2,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 29,
           "wind_max": 5.4
         },
@@ -9602,7 +9600,7 @@
           "tmax": 6.8,
           "tmin": 0.6,
           "precip_mm": 0.0,
-          "precip_prob": 21,
+          "precip_prob": 24,
           "cloud": 96,
           "wind_max": 4.7
         },
@@ -9614,7 +9612,7 @@
           "tmax": 7.1,
           "tmin": 0.5,
           "precip_mm": 3.1,
-          "precip_prob": 75,
+          "precip_prob": 76,
           "cloud": 88,
           "wind_max": 4.9
         },
@@ -9626,7 +9624,7 @@
           "tmax": 1.4,
           "tmin": -6.4,
           "precip_mm": 2.7,
-          "precip_prob": 81,
+          "precip_prob": 82,
           "cloud": 91,
           "wind_max": 6.8
         },
@@ -9638,7 +9636,7 @@
           "tmax": 1.2,
           "tmin": -8.7,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 3,
           "wind_max": 5.0
         },
@@ -9841,7 +9839,7 @@
           "tmax": 11.3,
           "tmin": 7.8,
           "precip_mm": 2.5,
-          "precip_prob": 55,
+          "precip_prob": 63,
           "cloud": 100,
           "wind_max": 9.3
         },
@@ -9853,7 +9851,7 @@
           "tmax": 13.9,
           "tmin": 8.0,
           "precip_mm": 4.3,
-          "precip_prob": 76,
+          "precip_prob": 70,
           "cloud": 100,
           "wind_max": 16.1
         },
@@ -9865,7 +9863,7 @@
           "tmax": 10.5,
           "tmin": 6.4,
           "precip_mm": 0.6,
-          "precip_prob": 67,
+          "precip_prob": 61,
           "cloud": 100,
           "wind_max": 18.3
         },
@@ -9877,7 +9875,7 @@
           "tmax": 12.2,
           "tmin": 3.0,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 51,
           "wind_max": 16.4
         },
@@ -10048,7 +10046,7 @@
           "tmax": 5.5,
           "tmin": -5.0,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 12,
           "cloud": 60,
           "wind_max": 4.9
         },
@@ -10060,7 +10058,7 @@
           "tmax": 3.3,
           "tmin": -5.0,
           "precip_mm": 3.0,
-          "precip_prob": 81,
+          "precip_prob": 66,
           "cloud": 93,
           "wind_max": 4.4
         },
@@ -10072,7 +10070,7 @@
           "tmax": 2.1,
           "tmin": -8.8,
           "precip_mm": 0.0,
-          "precip_prob": 28,
+          "precip_prob": 17,
           "cloud": 47,
           "wind_max": 12.6
         },
@@ -10255,7 +10253,7 @@
           "tmax": 8.5,
           "tmin": 3.8,
           "precip_mm": 1.9,
-          "precip_prob": 37,
+          "precip_prob": 51,
           "cloud": 100,
           "wind_max": 5.9
         },
@@ -10267,7 +10265,7 @@
           "tmax": 9.1,
           "tmin": 3.9,
           "precip_mm": 3.8,
-          "precip_prob": 73,
+          "precip_prob": 92,
           "cloud": 100,
           "wind_max": 10.6
         },
@@ -10279,7 +10277,7 @@
           "tmax": 5.7,
           "tmin": 2.0,
           "precip_mm": 0.6,
-          "precip_prob": 75,
+          "precip_prob": 67,
           "cloud": 100,
           "wind_max": 15.7
         },
@@ -10450,7 +10448,7 @@
           "tmax": 14.7,
           "tmin": 1.5,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 4,
           "cloud": 22,
           "wind_max": 6.5
         },
@@ -10462,7 +10460,7 @@
           "tmax": 15.5,
           "tmin": 9.4,
           "precip_mm": 1.2,
-          "precip_prob": 57,
+          "precip_prob": 47,
           "cloud": 98,
           "wind_max": 5.2
         },
@@ -10474,7 +10472,7 @@
           "tmax": 17.4,
           "tmin": 10.9,
           "precip_mm": 3.1,
-          "precip_prob": 42,
+          "precip_prob": 37,
           "cloud": 92,
           "wind_max": 6.9
         },
@@ -10486,7 +10484,7 @@
           "tmax": 12.6,
           "tmin": 4.7,
           "precip_mm": 1.5,
-          "precip_prob": 41,
+          "precip_prob": 43,
           "cloud": 79,
           "wind_max": 13.9
         },
@@ -10498,7 +10496,7 @@
           "tmax": 12.1,
           "tmin": 2.4,
           "precip_mm": 0.0,
-          "precip_prob": 3,
+          "precip_prob": 2,
           "cloud": 20,
           "wind_max": 15.5
         },
@@ -10669,7 +10667,7 @@
           "tmax": 14.5,
           "tmin": 9.6,
           "precip_mm": 2.9,
-          "precip_prob": 73,
+          "precip_prob": 51,
           "cloud": 98,
           "wind_max": 9.6
         },
@@ -10681,7 +10679,7 @@
           "tmax": 15.4,
           "tmin": 10.2,
           "precip_mm": 4.2,
-          "precip_prob": 57,
+          "precip_prob": 75,
           "cloud": 100,
           "wind_max": 13.0
         },
@@ -10693,7 +10691,7 @@
           "tmax": 12.8,
           "tmin": 6.0,
           "precip_mm": 6.0,
-          "precip_prob": 63,
+          "precip_prob": 74,
           "cloud": 80,
           "wind_max": 26.3
         },
@@ -10864,7 +10862,7 @@
           "tmax": -1.5,
           "tmin": -8.1,
           "precip_mm": 0.3,
-          "precip_prob": 2,
+          "precip_prob": 4,
           "cloud": 88,
           "wind_max": 4.3
         },
@@ -10876,7 +10874,7 @@
           "tmax": 1.3,
           "tmin": -4.5,
           "precip_mm": 0.2,
-          "precip_prob": 20,
+          "precip_prob": 24,
           "cloud": 99,
           "wind_max": 5.0
         },
@@ -10888,7 +10886,7 @@
           "tmax": -1.5,
           "tmin": -4.2,
           "precip_mm": 5.7,
-          "precip_prob": 92,
+          "precip_prob": 94,
           "cloud": 100,
           "wind_max": 4.6
         },
@@ -10900,7 +10898,7 @@
           "tmax": -3.4,
           "tmin": -8.9,
           "precip_mm": 0.6,
-          "precip_prob": 82,
+          "precip_prob": 71,
           "cloud": 99,
           "wind_max": 10.6
         },
@@ -10912,7 +10910,7 @@
           "tmax": 0.6,
           "tmin": -9.3,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 33,
           "wind_max": 5.2
         },
@@ -11096,7 +11094,7 @@
           "tmax": 11.6,
           "tmin": 4.4,
           "precip_mm": 1.6,
-          "precip_prob": 86,
+          "precip_prob": 76,
           "cloud": 85,
           "wind_max": 15.7
         },
@@ -11108,7 +11106,7 @@
           "tmax": 10.1,
           "tmin": 0.4,
           "precip_mm": 1.5,
-          "precip_prob": 87,
+          "precip_prob": 79,
           "cloud": 86,
           "wind_max": 19.1
         },
@@ -11278,7 +11276,7 @@
           "tmax": 1.6,
           "tmin": -8.5,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 39,
           "wind_max": 6.7
         },
@@ -11290,7 +11288,7 @@
           "tmax": 2.9,
           "tmin": -7.2,
           "precip_mm": 0.4,
-          "precip_prob": 27,
+          "precip_prob": 20,
           "cloud": 54,
           "wind_max": 4.8
         },
@@ -11302,7 +11300,7 @@
           "tmax": 5.8,
           "tmin": -4.0,
           "precip_mm": 0.2,
-          "precip_prob": 23,
+          "precip_prob": 19,
           "cloud": 83,
           "wind_max": 6.5
         },
@@ -11326,7 +11324,7 @@
           "tmax": 0.4,
           "tmin": -3.3,
           "precip_mm": 3.6,
-          "precip_prob": 94,
+          "precip_prob": 92,
           "cloud": 100,
           "wind_max": 4.6
         },
@@ -11338,7 +11336,7 @@
           "tmax": -0.7,
           "tmin": -5.7,
           "precip_mm": 0.9,
-          "precip_prob": 48,
+          "precip_prob": 33,
           "cloud": 75,
           "wind_max": 3.3
         },
@@ -11520,7 +11518,7 @@
           "tmax": -2.1,
           "tmin": -18.3,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 4,
           "cloud": 63,
           "wind_max": 21.7
         },
@@ -11544,7 +11542,7 @@
           "tmax": -12.3,
           "tmin": -18.9,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 2,
           "wind_max": 17.6
         },
@@ -11704,7 +11702,7 @@
           "tmax": 10.1,
           "tmin": -1.7,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 38,
           "wind_max": 5.0
         },
@@ -11716,7 +11714,7 @@
           "tmax": 11.0,
           "tmin": 2.7,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 12,
           "cloud": 82,
           "wind_max": 8.0
         },
@@ -11728,7 +11726,7 @@
           "tmax": 7.4,
           "tmin": 2.0,
           "precip_mm": 2.6,
-          "precip_prob": 64,
+          "precip_prob": 66,
           "cloud": 100,
           "wind_max": 11.7
         },
@@ -11740,7 +11738,7 @@
           "tmax": 5.2,
           "tmin": -0.9,
           "precip_mm": 0.9,
-          "precip_prob": 47,
+          "precip_prob": 66,
           "cloud": 98,
           "wind_max": 18.2
         },
@@ -11924,7 +11922,7 @@
           "tmax": 12.4,
           "tmin": 4.5,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 14,
           "cloud": 56,
           "wind_max": 7.7
         },
@@ -11936,7 +11934,7 @@
           "tmax": 15.5,
           "tmin": 5.6,
           "precip_mm": 1.6,
-          "precip_prob": 57,
+          "precip_prob": 51,
           "cloud": 65,
           "wind_max": 9.3
         },
@@ -11948,7 +11946,7 @@
           "tmax": 9.0,
           "tmin": -1.9,
           "precip_mm": 0.6,
-          "precip_prob": 76,
+          "precip_prob": 86,
           "cloud": 85,
           "wind_max": 27.0
         },
@@ -11960,7 +11958,7 @@
           "tmax": 1.4,
           "tmin": -5.7,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 3,
           "wind_max": 22.8
         },
@@ -12131,7 +12129,7 @@
           "tmax": 14.2,
           "tmin": 6.7,
           "precip_mm": 0.0,
-          "precip_prob": 28,
+          "precip_prob": 18,
           "cloud": 94,
           "wind_max": 9.1
         },
@@ -12143,7 +12141,7 @@
           "tmax": 12.0,
           "tmin": 5.8,
           "precip_mm": 3.9,
-          "precip_prob": 73,
+          "precip_prob": 84,
           "cloud": 100,
           "wind_max": 11.5
         },
@@ -12155,7 +12153,7 @@
           "tmax": 9.3,
           "tmin": 3.4,
           "precip_mm": 1.2,
-          "precip_prob": 72,
+          "precip_prob": 81,
           "cloud": 77,
           "wind_max": 18.9
         },
@@ -12338,7 +12336,7 @@
           "tmax": -18.5,
           "tmin": -25.7,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 4,
           "cloud": 67,
           "wind_max": 17.1
         },
@@ -12374,7 +12372,7 @@
           "tmax": -22.3,
           "tmin": -32.4,
           "precip_mm": 0.3,
-          "precip_prob": 3,
+          "precip_prob": 2,
           "cloud": 45,
           "wind_max": 12.8
         },
@@ -12545,7 +12543,7 @@
           "tmax": -3.1,
           "tmin": -11.0,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 4,
           "cloud": 42,
           "wind_max": 12.5
         },
@@ -12557,7 +12555,7 @@
           "tmax": -9.3,
           "tmin": -16.7,
           "precip_mm": 2.4,
-          "precip_prob": 30,
+          "precip_prob": 24,
           "cloud": 89,
           "wind_max": 9.3
         },
@@ -12763,7 +12761,7 @@
           "tmax": -4.5,
           "tmin": -9.3,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 8,
           "cloud": 75,
           "wind_max": 14.5
         },
@@ -12775,7 +12773,7 @@
           "tmax": -6.7,
           "tmin": -16.5,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 12,
           "cloud": 5,
           "wind_max": 23.4
         },
@@ -12934,7 +12932,7 @@
           "tmax": 18.1,
           "tmin": 3.3,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 7,
           "cloud": 62,
           "wind_max": 14.6
         },
@@ -12958,7 +12956,7 @@
           "tmax": 15.3,
           "tmin": 6.6,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 4,
           "cloud": 83,
           "wind_max": 6.0
         },
@@ -12970,7 +12968,7 @@
           "tmax": 22.4,
           "tmin": 8.7,
           "precip_mm": 0.0,
-          "precip_prob": 16,
+          "precip_prob": 24,
           "cloud": 83,
           "wind_max": 9.5
         },
@@ -12982,7 +12980,7 @@
           "tmax": 12.0,
           "tmin": 5.7,
           "precip_mm": 3.9,
-          "precip_prob": 93,
+          "precip_prob": 100,
           "cloud": 100,
           "wind_max": 10.8
         },
@@ -12994,7 +12992,7 @@
           "tmax": 11.0,
           "tmin": 3.0,
           "precip_mm": 0.3,
-          "precip_prob": 41,
+          "precip_prob": 33,
           "cloud": 78,
           "wind_max": 11.2
         },
@@ -13154,7 +13152,7 @@
           "tmax": -8.3,
           "tmin": -12.7,
           "precip_mm": 0.3,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 100,
           "wind_max": 3.5
         },
@@ -13166,7 +13164,7 @@
           "tmax": -2.9,
           "tmin": -12.9,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 98,
           "wind_max": 4.0
         },
@@ -13178,7 +13176,7 @@
           "tmax": -6.8,
           "tmin": -11.7,
           "precip_mm": 0.9,
-          "precip_prob": 27,
+          "precip_prob": 31,
           "cloud": 100,
           "wind_max": 6.3
         },
@@ -13190,7 +13188,7 @@
           "tmax": -9.4,
           "tmin": -12.4,
           "precip_mm": 0.0,
-          "precip_prob": 16,
+          "precip_prob": 8,
           "cloud": 99,
           "wind_max": 5.9
         },
@@ -13202,7 +13200,7 @@
           "tmax": -5.2,
           "tmin": -15.1,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 4,
           "cloud": 32,
           "wind_max": 4.4
         },
@@ -13362,7 +13360,7 @@
           "tmax": 4.4,
           "tmin": -0.3,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 2,
           "cloud": 79,
           "wind_max": 6.5
         },
@@ -13386,7 +13384,7 @@
           "tmax": 5.7,
           "tmin": 3.8,
           "precip_mm": 2.5,
-          "precip_prob": 95,
+          "precip_prob": 96,
           "cloud": 100,
           "wind_max": 6.6
         },
@@ -13398,7 +13396,7 @@
           "tmax": 5.1,
           "tmin": 2.3,
           "precip_mm": 2.1,
-          "precip_prob": 88,
+          "precip_prob": 90,
           "cloud": 98,
           "wind_max": 6.9
         },
@@ -13410,7 +13408,7 @@
           "tmax": 4.8,
           "tmin": -0.0,
           "precip_mm": 0.0,
-          "precip_prob": 14,
+          "precip_prob": 21,
           "cloud": 85,
           "wind_max": 5.9
         },
@@ -13523,210 +13521,6 @@
       "has_free_deal": false
     },
     {
-      "id": "spot-xuexiang",
-      "name": "黑龙江雪乡 & 漠河北极村",
-      "province": "黑龙江",
-      "city": "哈尔滨",
-      "lat": 44.502,
-      "lon": 128.25,
-      "elevation": 1200,
-      "landscape_type": "雪山冰川",
-      "beauty_base": 93,
-      "best_months": [
-        1,
-        2,
-        12
-      ],
-      "season_notes": "童话雪蘑菇灯笼夜景与泼水成冰极寒体验，冬季专属奇观",
-      "ticket_normal": "雪乡¥120/北极村¥68",
-      "hiking_tip": "极寒零下20-35°C注意手机防关机和专业保暖；也可平替去横道河子。",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Morning_in_China_Snow_Town.jpg/960px-Morning_in_China_Snow_Town.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "style_group": "nature",
-      "region": "东北",
-      "distance_km": 2004.4,
-      "travel_label": "约 2004km · 跨省长线(飞约4.2h)",
-      "weather_days": [
-        {
-          "date": "2026-12-21",
-          "wcode": 45,
-          "icon": "🌫️",
-          "label": "大雾",
-          "tmax": -15.5,
-          "tmin": -26.2,
-          "precip_mm": 0.0,
-          "precip_prob": 0,
-          "cloud": 35,
-          "wind_max": 10.9
-        },
-        {
-          "date": "2026-12-22",
-          "wcode": 3,
-          "icon": "☁️",
-          "label": "阴天",
-          "tmax": -9.3,
-          "tmin": -22.6,
-          "precip_mm": 0.0,
-          "precip_prob": 0,
-          "cloud": 10,
-          "wind_max": 8.2
-        },
-        {
-          "date": "2026-12-23",
-          "wcode": 71,
-          "icon": "❄️",
-          "label": "小雪",
-          "tmax": -10.9,
-          "tmin": -19.1,
-          "precip_mm": 2.0,
-          "precip_prob": 61,
-          "cloud": 100,
-          "wind_max": 16.1
-        },
-        {
-          "date": "2026-12-24",
-          "wcode": 71,
-          "icon": "❄️",
-          "label": "小雪",
-          "tmax": -17.4,
-          "tmin": -26.4,
-          "precip_mm": 1.5,
-          "precip_prob": 26,
-          "cloud": 90,
-          "wind_max": 8.7
-        },
-        {
-          "date": "2026-12-25",
-          "wcode": 71,
-          "icon": "❄️",
-          "label": "小雪",
-          "tmax": -22.8,
-          "tmin": -35.2,
-          "precip_mm": 0.3,
-          "precip_prob": 22,
-          "cloud": 75,
-          "wind_max": 10.3
-        },
-        {
-          "date": "2026-12-26",
-          "wcode": 3,
-          "icon": "☁️",
-          "label": "阴天",
-          "tmax": -25.8,
-          "tmin": -36.2,
-          "precip_mm": 0.0,
-          "precip_prob": 2,
-          "cloud": 40,
-          "wind_max": 9.6
-        },
-        {
-          "date": "2026-12-27",
-          "wcode": 71,
-          "icon": "❄️",
-          "label": "小雪",
-          "tmax": -21.6,
-          "tmin": -35.7,
-          "precip_mm": 1.2,
-          "precip_prob": 25,
-          "cloud": 83,
-          "wind_max": 9.0
-        },
-        {
-          "date": "2026-12-28",
-          "wcode": 71,
-          "icon": "❄️",
-          "label": "小雪",
-          "tmax": -22.8,
-          "tmin": -28.8,
-          "precip_mm": 2.4,
-          "precip_prob": 26,
-          "cloud": 95,
-          "wind_max": 16.0
-        },
-        {
-          "date": "2026-12-29",
-          "wcode": 45,
-          "icon": "🌫️",
-          "label": "大雾",
-          "tmax": -14.3,
-          "tmin": -26.9,
-          "precip_mm": 0.0,
-          "precip_prob": 50,
-          "cloud": 41,
-          "wind_max": 16.9
-        },
-        {
-          "date": "2026-12-30",
-          "wcode": 45,
-          "icon": "🌫️",
-          "label": "大雾",
-          "tmax": -12.0,
-          "tmin": -21.0,
-          "precip_mm": 0.0,
-          "precip_prob": 50,
-          "cloud": 76,
-          "wind_max": 14.0
-        },
-        {
-          "date": "2026-12-31",
-          "wcode": 71,
-          "icon": "❄️",
-          "label": "小雪",
-          "tmax": -12.8,
-          "tmin": -25.0,
-          "precip_mm": 2.7,
-          "precip_prob": 29,
-          "cloud": 100,
-          "wind_max": 6.0
-        },
-        {
-          "date": "2027-01-01",
-          "wcode": 71,
-          "icon": "❄️",
-          "label": "小雪",
-          "tmax": -20.0,
-          "tmin": -37.2,
-          "precip_mm": 0.9,
-          "precip_prob": 16,
-          "cloud": 100,
-          "wind_max": 9.3
-        },
-        {
-          "date": "2027-01-02",
-          "wcode": 71,
-          "icon": "❄️",
-          "label": "小雪",
-          "tmax": -31.3,
-          "tmin": -38.4,
-          "precip_mm": 0.6,
-          "precip_prob": 16,
-          "cloud": 100,
-          "wind_max": 10.3
-        },
-        {
-          "date": "2027-01-03",
-          "wcode": 45,
-          "icon": "🌫️",
-          "label": "大雾",
-          "tmax": -30.0,
-          "tmin": -36.4,
-          "precip_mm": 0.0,
-          "precip_prob": 10,
-          "cloud": 97,
-          "wind_max": 10.0
-        }
-      ],
-      "beauty_score": 91,
-      "weather_badge": "🌫️ 大雾 -26.2~-15.5°C",
-      "phenomenon": "❄️ 雾凇/雪景概率高",
-      "best_day": "2026-12-21",
-      "warning": null,
-      "matched_deals": [],
-      "matched_alerts": [],
-      "has_alert": false,
-      "has_deal": false,
-      "has_free_deal": false
-    },
-    {
       "id": "spot-taimushan",
       "name": "太姥山",
       "province": "福建",
@@ -13797,7 +13591,7 @@
           "tmax": 17.8,
           "tmin": 11.6,
           "precip_mm": 0.0,
-          "precip_prob": 27,
+          "precip_prob": 25,
           "cloud": 70,
           "wind_max": 8.5
         },
@@ -13809,7 +13603,7 @@
           "tmax": 13.9,
           "tmin": 7.3,
           "precip_mm": 3.9,
-          "precip_prob": 39,
+          "precip_prob": 37,
           "cloud": 97,
           "wind_max": 19.8
         },
@@ -13821,7 +13615,7 @@
           "tmax": 9.6,
           "tmin": -0.2,
           "precip_mm": 0.0,
-          "precip_prob": 12,
+          "precip_prob": 3,
           "cloud": 11,
           "wind_max": 18.4
         },
@@ -13978,7 +13772,7 @@
           "tmax": 9.2,
           "tmin": -4.1,
           "precip_mm": 0.1,
-          "precip_prob": 43,
+          "precip_prob": 25,
           "cloud": 48,
           "wind_max": 8.5
         },
@@ -13990,7 +13784,7 @@
           "tmax": 9.7,
           "tmin": 3.4,
           "precip_mm": 3.0,
-          "precip_prob": 93,
+          "precip_prob": 73,
           "cloud": 100,
           "wind_max": 5.4
         },
@@ -14002,7 +13796,7 @@
           "tmax": 10.8,
           "tmin": 4.0,
           "precip_mm": 4.2,
-          "precip_prob": 86,
+          "precip_prob": 88,
           "cloud": 100,
           "wind_max": 6.3
         },
@@ -14014,7 +13808,7 @@
           "tmax": 7.3,
           "tmin": -0.7,
           "precip_mm": 0.6,
-          "precip_prob": 65,
+          "precip_prob": 57,
           "cloud": 77,
           "wind_max": 13.8
         },
@@ -14131,7 +13925,7 @@
       "weather_badge": "☀️ 晴朗 -8.2~7.0°C",
       "phenomenon": "☀️ 晴朗通透宜出片",
       "best_day": "2026-12-21",
-      "warning": "提示：12-23有较强雨风，建议优先选绿色高亮的最佳日出行",
+      "warning": null,
       "matched_deals": [],
       "matched_alerts": [],
       "has_alert": false,
@@ -14198,7 +13992,7 @@
           "tmax": 17.6,
           "tmin": 13.9,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 6,
           "wind_max": 29.9
         },
@@ -14222,7 +14016,7 @@
           "tmax": 17.0,
           "tmin": 12.1,
           "precip_mm": 1.8,
-          "precip_prob": 31,
+          "precip_prob": 43,
           "cloud": 75,
           "wind_max": 43.3
         },
@@ -14234,7 +14028,7 @@
           "tmax": 12.9,
           "tmin": 9.0,
           "precip_mm": 0.0,
-          "precip_prob": 24,
+          "precip_prob": 14,
           "cloud": 21,
           "wind_max": 41.0
         },
@@ -14406,7 +14200,7 @@
           "tmax": 16.4,
           "tmin": 12.6,
           "precip_mm": 1.4,
-          "precip_prob": 66,
+          "precip_prob": 56,
           "cloud": 99,
           "wind_max": 5.4
         },
@@ -14418,7 +14212,7 @@
           "tmax": 20.9,
           "tmin": 14.2,
           "precip_mm": 1.0,
-          "precip_prob": 33,
+          "precip_prob": 37,
           "cloud": 99,
           "wind_max": 12.6
         },
@@ -14430,7 +14224,7 @@
           "tmax": 17.4,
           "tmin": 11.9,
           "precip_mm": 3.6,
-          "precip_prob": 52,
+          "precip_prob": 73,
           "cloud": 100,
           "wind_max": 18.2
         },
@@ -14442,7 +14236,7 @@
           "tmax": 15.7,
           "tmin": 6.3,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 51,
           "wind_max": 18.2
         },
@@ -14624,7 +14418,7 @@
           "tmax": -5.1,
           "tmin": -16.0,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 75,
           "wind_max": 23.2
         },
@@ -14818,7 +14612,7 @@
           "tmax": 12.9,
           "tmin": 5.2,
           "precip_mm": 0.0,
-          "precip_prob": 7,
+          "precip_prob": 10,
           "cloud": 73,
           "wind_max": 11.6
         },
@@ -14830,7 +14624,7 @@
           "tmax": 10.9,
           "tmin": 6.4,
           "precip_mm": 3.7,
-          "precip_prob": 72,
+          "precip_prob": 85,
           "cloud": 97,
           "wind_max": 18.1
         },
@@ -14842,7 +14636,7 @@
           "tmax": 9.6,
           "tmin": 1.9,
           "precip_mm": 1.2,
-          "precip_prob": 65,
+          "precip_prob": 71,
           "cloud": 90,
           "wind_max": 22.5
         },
@@ -15038,7 +14832,7 @@
           "tmax": 0.2,
           "tmin": -4.6,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 8,
           "cloud": 98,
           "wind_max": 7.8
         },
@@ -15050,7 +14844,7 @@
           "tmax": -0.5,
           "tmin": -8.7,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 28,
           "wind_max": 14.0
         },
@@ -15441,7 +15235,7 @@
           "tmax": 15.1,
           "tmin": 4.8,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 12,
           "cloud": 45,
           "wind_max": 8.4
         },
@@ -15453,7 +15247,7 @@
           "tmax": 16.4,
           "tmin": 9.0,
           "precip_mm": 0.0,
-          "precip_prob": 35,
+          "precip_prob": 31,
           "cloud": 78,
           "wind_max": 9.0
         },
@@ -15477,7 +15271,7 @@
           "tmax": 4.5,
           "tmin": -5.1,
           "precip_mm": 0.0,
-          "precip_prob": 13,
+          "precip_prob": 0,
           "cloud": 6,
           "wind_max": 19.5
         },
@@ -15648,7 +15442,7 @@
           "tmax": 7.1,
           "tmin": -0.4,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 0,
           "cloud": 68,
           "wind_max": 10.3
         },
@@ -15660,7 +15454,7 @@
           "tmax": 4.2,
           "tmin": -0.6,
           "precip_mm": 6.3,
-          "precip_prob": 34,
+          "precip_prob": 41,
           "cloud": 97,
           "wind_max": 12.2
         },
@@ -15672,7 +15466,7 @@
           "tmax": 1.5,
           "tmin": -8.3,
           "precip_mm": 0.0,
-          "precip_prob": 20,
+          "precip_prob": 16,
           "cloud": 69,
           "wind_max": 24.9
         },
@@ -15684,7 +15478,7 @@
           "tmax": -5.9,
           "tmin": -9.5,
           "precip_mm": 0.0,
-          "precip_prob": 12,
+          "precip_prob": 10,
           "cloud": 33,
           "wind_max": 21.6
         },
@@ -15851,7 +15645,7 @@
           "tmax": 0.6,
           "tmin": -12.3,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 51,
           "wind_max": 11.4
         },
@@ -15863,7 +15657,7 @@
           "tmax": -5.1,
           "tmin": -14.1,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 4,
           "cloud": 79,
           "wind_max": 7.1
         },
@@ -15875,7 +15669,7 @@
           "tmax": -12.0,
           "tmin": -23.2,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 14,
           "cloud": 44,
           "wind_max": 20.7
         },
@@ -16047,7 +15841,7 @@
           "tmax": 0.4,
           "tmin": -7.0,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 67,
           "wind_max": 3.1
         },
@@ -16059,7 +15853,7 @@
           "tmax": 3.3,
           "tmin": -2.6,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 16,
           "cloud": 100,
           "wind_max": 5.8
         },
@@ -16071,7 +15865,7 @@
           "tmax": -0.7,
           "tmin": -2.4,
           "precip_mm": 3.9,
-          "precip_prob": 93,
+          "precip_prob": 98,
           "cloud": 100,
           "wind_max": 9.8
         },
@@ -16083,7 +15877,7 @@
           "tmax": 1.2,
           "tmin": -5.4,
           "precip_mm": 0.0,
-          "precip_prob": 20,
+          "precip_prob": 10,
           "cloud": 83,
           "wind_max": 13.1
         },
@@ -16266,7 +16060,7 @@
           "tmax": 12.4,
           "tmin": 3.8,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 2,
           "cloud": 80,
           "wind_max": 5.0
         },
@@ -16278,7 +16072,7 @@
           "tmax": 14.0,
           "tmin": 4.8,
           "precip_mm": 1.7,
-          "precip_prob": 92,
+          "precip_prob": 90,
           "cloud": 89,
           "wind_max": 8.8
         },
@@ -16290,7 +16084,7 @@
           "tmax": 6.4,
           "tmin": -2.8,
           "precip_mm": 0.6,
-          "precip_prob": 85,
+          "precip_prob": 80,
           "cloud": 86,
           "wind_max": 20.3
         },
@@ -16450,7 +16244,7 @@
           "tmax": -4.6,
           "tmin": -11.4,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 4,
           "cloud": 75,
           "wind_max": 11.9
         },
@@ -16462,7 +16256,7 @@
           "tmax": -7.8,
           "tmin": -14.3,
           "precip_mm": 2.1,
-          "precip_prob": 92,
+          "precip_prob": 98,
           "cloud": 66,
           "wind_max": 12.8
         },
@@ -16474,7 +16268,7 @@
           "tmax": -14.3,
           "tmin": -21.8,
           "precip_mm": 1.8,
-          "precip_prob": 98,
+          "precip_prob": 100,
           "cloud": 43,
           "wind_max": 10.4
         },
@@ -16691,7 +16485,7 @@
           "tmax": -5.1,
           "tmin": -14.2,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 63,
           "wind_max": 9.7
         },
@@ -16715,7 +16509,7 @@
           "tmax": 2.7,
           "tmin": -19.5,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 33,
           "wind_max": 16.3
         },
@@ -16727,7 +16521,7 @@
           "tmax": 5.0,
           "tmin": -6.4,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 0,
           "wind_max": 23.4
         },
@@ -16886,7 +16680,7 @@
           "tmax": 20.3,
           "tmin": 10.7,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 53,
           "wind_max": 10.6
         },
@@ -16898,7 +16692,7 @@
           "tmax": 19.8,
           "tmin": 14.1,
           "precip_mm": 0.6,
-          "precip_prob": 25,
+          "precip_prob": 20,
           "cloud": 71,
           "wind_max": 10.9
         },
@@ -16910,7 +16704,7 @@
           "tmax": 16.4,
           "tmin": 9.9,
           "precip_mm": 5.1,
-          "precip_prob": 82,
+          "precip_prob": 79,
           "cloud": 100,
           "wind_max": 9.4
         },
@@ -16922,7 +16716,7 @@
           "tmax": 11.5,
           "tmin": 2.0,
           "precip_mm": 0.0,
-          "precip_prob": 17,
+          "precip_prob": 6,
           "cloud": 6,
           "wind_max": 8.9
         },
@@ -17105,7 +16899,7 @@
           "tmax": 5.5,
           "tmin": -0.0,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 78,
           "wind_max": 17.8
         },
@@ -17312,7 +17106,7 @@
           "tmax": 9.2,
           "tmin": -1.4,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 56,
           "wind_max": 19.7
         },
@@ -17495,7 +17289,7 @@
           "tmax": 26.1,
           "tmin": 16.4,
           "precip_mm": 0.0,
-          "precip_prob": 18,
+          "precip_prob": 20,
           "cloud": 62,
           "wind_max": 16.9
         },
@@ -17507,7 +17301,7 @@
           "tmax": 27.4,
           "tmin": 20.3,
           "precip_mm": 0.0,
-          "precip_prob": 81,
+          "precip_prob": 82,
           "cloud": 80,
           "wind_max": 17.1
         },
@@ -17519,7 +17313,7 @@
           "tmax": 27.1,
           "tmin": 22.2,
           "precip_mm": 0.8,
-          "precip_prob": 82,
+          "precip_prob": 73,
           "cloud": 51,
           "wind_max": 16.3
         },
@@ -17531,7 +17325,7 @@
           "tmax": 27.7,
           "tmin": 20.8,
           "precip_mm": 2.7,
-          "precip_prob": 79,
+          "precip_prob": 86,
           "cloud": 51,
           "wind_max": 20.4
         },
@@ -17543,7 +17337,7 @@
           "tmax": 22.2,
           "tmin": 16.5,
           "precip_mm": 1.8,
-          "precip_prob": 14,
+          "precip_prob": 19,
           "cloud": 89,
           "wind_max": 27.8
         },
@@ -17726,7 +17520,7 @@
           "tmax": 3.2,
           "tmin": -5.7,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 54,
           "wind_max": 29.1
         },
@@ -17921,7 +17715,7 @@
           "tmax": 14.8,
           "tmin": 5.9,
           "precip_mm": 0.2,
-          "precip_prob": 6,
+          "precip_prob": 4,
           "cloud": 75,
           "wind_max": 7.0
         },
@@ -17933,7 +17727,7 @@
           "tmax": 13.9,
           "tmin": 8.0,
           "precip_mm": 2.0,
-          "precip_prob": 69,
+          "precip_prob": 78,
           "cloud": 88,
           "wind_max": 6.3
         },
@@ -17957,7 +17751,7 @@
           "tmax": 6.1,
           "tmin": -2.3,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 7,
           "wind_max": 9.8
         },
@@ -18139,7 +17933,7 @@
           "tmax": 12.9,
           "tmin": 5.7,
           "precip_mm": 2.4,
-          "precip_prob": 70,
+          "precip_prob": 67,
           "cloud": 99,
           "wind_max": 4.7
         },
@@ -18151,7 +17945,7 @@
           "tmax": 14.8,
           "tmin": 4.9,
           "precip_mm": 4.3,
-          "precip_prob": 63,
+          "precip_prob": 62,
           "cloud": 100,
           "wind_max": 6.1
         },
@@ -18163,7 +17957,7 @@
           "tmax": 7.1,
           "tmin": -3.0,
           "precip_mm": 2.4,
-          "precip_prob": 62,
+          "precip_prob": 78,
           "cloud": 89,
           "wind_max": 16.7
         },
@@ -18345,7 +18139,7 @@
           "tmax": 11.6,
           "tmin": 7.7,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 99,
           "wind_max": 6.7
         },
@@ -18357,7 +18151,7 @@
           "tmax": 10.3,
           "tmin": 8.8,
           "precip_mm": 2.0,
-          "precip_prob": 76,
+          "precip_prob": 73,
           "cloud": 100,
           "wind_max": 6.5
         },
@@ -18369,7 +18163,7 @@
           "tmax": 9.5,
           "tmin": 6.6,
           "precip_mm": 2.7,
-          "precip_prob": 39,
+          "precip_prob": 31,
           "cloud": 100,
           "wind_max": 7.7
         },
@@ -18381,7 +18175,7 @@
           "tmax": 10.7,
           "tmin": 5.6,
           "precip_mm": 0.3,
-          "precip_prob": 22,
+          "precip_prob": 20,
           "cloud": 69,
           "wind_max": 6.9
         },
@@ -18393,7 +18187,7 @@
           "tmax": 12.8,
           "tmin": 3.7,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 11,
           "wind_max": 5.7
         },
@@ -18567,7 +18361,7 @@
           "tmax": 1.7,
           "tmin": -3.1,
           "precip_mm": 2.8,
-          "precip_prob": 84,
+          "precip_prob": 82,
           "cloud": 99,
           "wind_max": 8.3
         },
@@ -18579,7 +18373,7 @@
           "tmax": -0.4,
           "tmin": -9.6,
           "precip_mm": 1.2,
-          "precip_prob": 77,
+          "precip_prob": 72,
           "cloud": 81,
           "wind_max": 9.1
         },
@@ -18794,7 +18588,7 @@
           "tmax": 7.6,
           "tmin": 1.4,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 4,
           "cloud": 63,
           "wind_max": 3.5
         },
@@ -18806,7 +18600,7 @@
           "tmax": 7.5,
           "tmin": 1.2,
           "precip_mm": 3.7,
-          "precip_prob": 94,
+          "precip_prob": 78,
           "cloud": 93,
           "wind_max": 4.3
         },
@@ -18818,7 +18612,7 @@
           "tmax": 4.3,
           "tmin": -6.9,
           "precip_mm": 0.3,
-          "precip_prob": 84,
+          "precip_prob": 64,
           "cloud": 51,
           "wind_max": 14.5
         },
@@ -19025,7 +18819,7 @@
           "tmax": -8.3,
           "tmin": -16.8,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 0,
           "cloud": 10,
           "wind_max": 25.8
         },
@@ -19219,7 +19013,7 @@
           "tmax": 7.8,
           "tmin": 1.8,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 0,
           "cloud": 68,
           "wind_max": 8.0
         },
@@ -19231,7 +19025,7 @@
           "tmax": 8.5,
           "tmin": 0.5,
           "precip_mm": 0.4,
-          "precip_prob": 40,
+          "precip_prob": 31,
           "cloud": 70,
           "wind_max": 11.4
         },
@@ -19243,7 +19037,7 @@
           "tmax": 6.9,
           "tmin": -2.3,
           "precip_mm": 0.0,
-          "precip_prob": 28,
+          "precip_prob": 20,
           "cloud": 40,
           "wind_max": 18.1
         },
@@ -19425,7 +19219,7 @@
           "tmax": 13.4,
           "tmin": 4.8,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 77,
           "wind_max": 12.2
         },
@@ -19437,7 +19231,7 @@
           "tmax": 14.8,
           "tmin": 7.2,
           "precip_mm": 4.6,
-          "precip_prob": 86,
+          "precip_prob": 92,
           "cloud": 91,
           "wind_max": 11.7
         },
@@ -19449,7 +19243,7 @@
           "tmax": 8.4,
           "tmin": -3.1,
           "precip_mm": 1.8,
-          "precip_prob": 89,
+          "precip_prob": 94,
           "cloud": 90,
           "wind_max": 14.0
         },
@@ -19622,7 +19416,7 @@
           "tmax": 20.4,
           "tmin": 15.8,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 4,
           "cloud": 86,
           "wind_max": 25.1
         },
@@ -19634,7 +19428,7 @@
           "tmax": 20.7,
           "tmin": 18.6,
           "precip_mm": 0.4,
-          "precip_prob": 39,
+          "precip_prob": 43,
           "cloud": 91,
           "wind_max": 25.7
         },
@@ -19646,7 +19440,7 @@
           "tmax": 21.0,
           "tmin": 19.2,
           "precip_mm": 1.5,
-          "precip_prob": 54,
+          "precip_prob": 67,
           "cloud": 97,
           "wind_max": 22.1
         },
@@ -19658,7 +19452,7 @@
           "tmax": 20.3,
           "tmin": 16.3,
           "precip_mm": 8.7,
-          "precip_prob": 73,
+          "precip_prob": 78,
           "cloud": 99,
           "wind_max": 39.8
         },
@@ -19670,7 +19464,7 @@
           "tmax": 17.5,
           "tmin": 14.0,
           "precip_mm": 0.0,
-          "precip_prob": 25,
+          "precip_prob": 18,
           "cloud": 52,
           "wind_max": 41.2
         },
@@ -19854,7 +19648,7 @@
           "tmax": 6.2,
           "tmin": -2.0,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 4,
           "cloud": 52,
           "wind_max": 24.1
         },
@@ -19991,6 +19785,212 @@
       "has_free_deal": false
     },
     {
+      "id": "spot-nalati",
+      "name": "新疆那拉提草原 & 独库公路",
+      "province": "新疆",
+      "city": "伊宁",
+      "lat": 43.255,
+      "lon": 84.018,
+      "elevation": 2200,
+      "landscape_type": "高山草甸",
+      "beauty_base": 97,
+      "best_months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "season_notes": "空中草原、雪山云杉溪流野花，独库公路一日看四季",
+      "ticket_normal": "¥95(自驾票另计)",
+      "hiking_tip": "独库公路通常仅6-9月开放，冬季大雪封闭；夏季务必挑晴天去。",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Nalati_Grassland_2.jpg/960px-Nalati_Grassland_2.jpg?utm_source=zh.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "style_group": "nature",
+      "region": "西北",
+      "distance_km": 3439.0,
+      "travel_label": "约 3439km · 跨省长线(飞约6.1h)",
+      "weather_days": [
+        {
+          "date": "2026-12-21",
+          "wcode": 3,
+          "icon": "☁️",
+          "label": "阴天",
+          "tmax": -5.0,
+          "tmin": -12.9,
+          "precip_mm": 0.0,
+          "precip_prob": 6,
+          "cloud": 80,
+          "wind_max": 8.4
+        },
+        {
+          "date": "2026-12-22",
+          "wcode": 85,
+          "icon": "🌨️",
+          "label": "阵雪",
+          "tmax": -10.6,
+          "tmin": -18.4,
+          "precip_mm": 6.0,
+          "precip_prob": 100,
+          "cloud": 68,
+          "wind_max": 14.5
+        },
+        {
+          "date": "2026-12-23",
+          "wcode": 85,
+          "icon": "🌨️",
+          "label": "阵雪",
+          "tmax": -14.5,
+          "tmin": -22.6,
+          "precip_mm": 1.1,
+          "precip_prob": 55,
+          "cloud": 47,
+          "wind_max": 9.1
+        },
+        {
+          "date": "2026-12-24",
+          "wcode": 2,
+          "icon": "⛅",
+          "label": "多云",
+          "tmax": -9.2,
+          "tmin": -21.1,
+          "precip_mm": 0.0,
+          "precip_prob": 0,
+          "cloud": 27,
+          "wind_max": 11.5
+        },
+        {
+          "date": "2026-12-25",
+          "wcode": 0,
+          "icon": "☀️",
+          "label": "晴朗",
+          "tmax": -6.5,
+          "tmin": -16.2,
+          "precip_mm": 0.0,
+          "precip_prob": 0,
+          "cloud": 0,
+          "wind_max": 15.3
+        },
+        {
+          "date": "2026-12-26",
+          "wcode": 3,
+          "icon": "☁️",
+          "label": "阴天",
+          "tmax": -3.1,
+          "tmin": -14.3,
+          "precip_mm": 0.0,
+          "precip_prob": 2,
+          "cloud": 20,
+          "wind_max": 14.5
+        },
+        {
+          "date": "2026-12-27",
+          "wcode": 3,
+          "icon": "☁️",
+          "label": "阴天",
+          "tmax": -4.9,
+          "tmin": -11.8,
+          "precip_mm": 0.0,
+          "precip_prob": 2,
+          "cloud": 86,
+          "wind_max": 6.0
+        },
+        {
+          "date": "2026-12-28",
+          "wcode": 3,
+          "icon": "☁️",
+          "label": "阴天",
+          "tmax": -7.4,
+          "tmin": -14.0,
+          "precip_mm": 0.0,
+          "precip_prob": 6,
+          "cloud": 93,
+          "wind_max": 3.6
+        },
+        {
+          "date": "2026-12-29",
+          "wcode": 3,
+          "icon": "☁️",
+          "label": "阴天",
+          "tmax": -3.0,
+          "tmin": -13.9,
+          "precip_mm": 0.0,
+          "precip_prob": 4,
+          "cloud": 47,
+          "wind_max": 6.8
+        },
+        {
+          "date": "2026-12-30",
+          "wcode": 71,
+          "icon": "❄️",
+          "label": "小雪",
+          "tmax": 0.5,
+          "tmin": -12.1,
+          "precip_mm": 0.3,
+          "precip_prob": 2,
+          "cloud": 14,
+          "wind_max": 13.0
+        },
+        {
+          "date": "2026-12-31",
+          "wcode": 71,
+          "icon": "❄️",
+          "label": "小雪",
+          "tmax": 0.2,
+          "tmin": -8.1,
+          "precip_mm": 0.9,
+          "precip_prob": 6,
+          "cloud": 90,
+          "wind_max": 7.4
+        },
+        {
+          "date": "2027-01-01",
+          "wcode": 71,
+          "icon": "❄️",
+          "label": "小雪",
+          "tmax": -1.6,
+          "tmin": -5.3,
+          "precip_mm": 0.6,
+          "precip_prob": 15,
+          "cloud": 81,
+          "wind_max": 4.2
+        },
+        {
+          "date": "2027-01-02",
+          "wcode": 45,
+          "icon": "🌫️",
+          "label": "大雾",
+          "tmax": -0.3,
+          "tmin": -9.4,
+          "precip_mm": 0.0,
+          "precip_prob": 20,
+          "cloud": 59,
+          "wind_max": 10.1
+        },
+        {
+          "date": "2027-01-03",
+          "wcode": 73,
+          "icon": "❄️",
+          "label": "中雪",
+          "tmax": 0.1,
+          "tmin": -10.0,
+          "precip_mm": 1.8,
+          "precip_prob": 18,
+          "cloud": 80,
+          "wind_max": 11.9
+        }
+      ],
+      "beauty_score": 86,
+      "weather_badge": "☁️ 阴天 -12.9~-5.0°C",
+      "phenomenon": "❄️ 雾凇/雪景概率高",
+      "best_day": "2026-12-21",
+      "warning": "提示：12-22有较强雨风，建议优先选绿色高亮的最佳日出行",
+      "matched_deals": [],
+      "matched_alerts": [],
+      "has_alert": false,
+      "has_deal": false,
+      "has_free_deal": false
+    },
+    {
       "id": "spot-suzhou",
       "name": "苏州古典园林 & 平江路",
       "province": "江苏",
@@ -20049,7 +20049,7 @@
           "tmax": 11.4,
           "tmin": 5.7,
           "precip_mm": 0.0,
-          "precip_prob": 17,
+          "precip_prob": 8,
           "cloud": 86,
           "wind_max": 10.2
         },
@@ -20061,7 +20061,7 @@
           "tmax": 10.6,
           "tmin": 4.1,
           "precip_mm": 3.4,
-          "precip_prob": 65,
+          "precip_prob": 71,
           "cloud": 84,
           "wind_max": 15.6
         },
@@ -20073,7 +20073,7 @@
           "tmax": 9.4,
           "tmin": 0.9,
           "precip_mm": 1.8,
-          "precip_prob": 69,
+          "precip_prob": 72,
           "cloud": 55,
           "wind_max": 22.5
         },
@@ -20257,7 +20257,7 @@
           "tmax": 15.1,
           "tmin": 6.0,
           "precip_mm": 0.0,
-          "precip_prob": 12,
+          "precip_prob": 16,
           "cloud": 76,
           "wind_max": 3.6
         },
@@ -20269,7 +20269,7 @@
           "tmax": 13.5,
           "tmin": 7.5,
           "precip_mm": 4.4,
-          "precip_prob": 88,
+          "precip_prob": 94,
           "cloud": 95,
           "wind_max": 4.9
         },
@@ -20281,7 +20281,7 @@
           "tmax": 9.3,
           "tmin": -2.3,
           "precip_mm": 0.9,
-          "precip_prob": 92,
+          "precip_prob": 93,
           "cloud": 92,
           "wind_max": 11.5
         },
@@ -20463,7 +20463,7 @@
           "tmax": 12.0,
           "tmin": 4.7,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 6,
           "cloud": 83,
           "wind_max": 5.4
         },
@@ -20475,7 +20475,7 @@
           "tmax": 12.9,
           "tmin": 5.4,
           "precip_mm": 2.0,
-          "precip_prob": 90,
+          "precip_prob": 88,
           "cloud": 93,
           "wind_max": 4.5
         },
@@ -20487,7 +20487,7 @@
           "tmax": 8.1,
           "tmin": -2.5,
           "precip_mm": 0.9,
-          "precip_prob": 88,
+          "precip_prob": 83,
           "cloud": 90,
           "wind_max": 9.4
         },
@@ -20681,7 +20681,7 @@
           "tmax": 9.7,
           "tmin": 2.7,
           "precip_mm": 2.5,
-          "precip_prob": 63,
+          "precip_prob": 65,
           "cloud": 83,
           "wind_max": 14.5
         },
@@ -20693,7 +20693,7 @@
           "tmax": 8.5,
           "tmin": 0.2,
           "precip_mm": 1.5,
-          "precip_prob": 65,
+          "precip_prob": 62,
           "cloud": 44,
           "wind_max": 21.1
         },
@@ -20864,7 +20864,7 @@
           "tmax": 13.1,
           "tmin": 0.7,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 27,
           "wind_max": 7.2
         },
@@ -20876,7 +20876,7 @@
           "tmax": 13.8,
           "tmin": 8.1,
           "precip_mm": 0.4,
-          "precip_prob": 21,
+          "precip_prob": 24,
           "cloud": 92,
           "wind_max": 6.4
         },
@@ -20888,7 +20888,7 @@
           "tmax": 13.6,
           "tmin": 8.2,
           "precip_mm": 4.8,
-          "precip_prob": 75,
+          "precip_prob": 76,
           "cloud": 85,
           "wind_max": 5.7
         },
@@ -20900,7 +20900,7 @@
           "tmax": 10.4,
           "tmin": 2.0,
           "precip_mm": 4.5,
-          "precip_prob": 81,
+          "precip_prob": 82,
           "cloud": 92,
           "wind_max": 5.4
         },
@@ -20912,7 +20912,7 @@
           "tmax": 9.4,
           "tmin": -0.4,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 2,
           "wind_max": 6.0
         },
@@ -21277,7 +21277,7 @@
           "tmax": -25.0,
           "tmin": -29.0,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 14,
           "cloud": 84,
           "wind_max": 10.9
         },
@@ -21301,7 +21301,7 @@
           "tmax": -25.6,
           "tmin": -31.3,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 6,
           "cloud": 22,
           "wind_max": 22.9
         },
@@ -21313,7 +21313,7 @@
           "tmax": -27.1,
           "tmin": -31.9,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 12,
           "wind_max": 16.1
         },
@@ -21497,7 +21497,7 @@
           "tmax": 14.8,
           "tmin": 5.8,
           "precip_mm": 0.0,
-          "precip_prob": 18,
+          "precip_prob": 8,
           "cloud": 71,
           "wind_max": 4.6
         },
@@ -21509,7 +21509,7 @@
           "tmax": 14.3,
           "tmin": 8.3,
           "precip_mm": 2.0,
-          "precip_prob": 78,
+          "precip_prob": 73,
           "cloud": 89,
           "wind_max": 5.9
         },
@@ -21521,7 +21521,7 @@
           "tmax": 9.6,
           "tmin": 1.8,
           "precip_mm": 6.6,
-          "precip_prob": 96,
+          "precip_prob": 90,
           "cloud": 92,
           "wind_max": 7.4
         },
@@ -21533,7 +21533,7 @@
           "tmax": 7.5,
           "tmin": -2.7,
           "precip_mm": 0.0,
-          "precip_prob": 5,
+          "precip_prob": 9,
           "cloud": 5,
           "wind_max": 8.5
         },
@@ -21705,7 +21705,7 @@
           "tmax": 13.4,
           "tmin": 4.4,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 8,
           "cloud": 80,
           "wind_max": 10.3
         },
@@ -21717,7 +21717,7 @@
           "tmax": 12.7,
           "tmin": 3.9,
           "precip_mm": 2.7,
-          "precip_prob": 73,
+          "precip_prob": 75,
           "cloud": 75,
           "wind_max": 17.8
         },
@@ -21729,7 +21729,7 @@
           "tmax": 9.6,
           "tmin": 1.2,
           "precip_mm": 2.1,
-          "precip_prob": 80,
+          "precip_prob": 76,
           "cloud": 49,
           "wind_max": 28.3
         },
@@ -21912,7 +21912,7 @@
           "tmax": 17.2,
           "tmin": 4.1,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 6,
           "cloud": 61,
           "wind_max": 5.1
         },
@@ -21924,7 +21924,7 @@
           "tmax": 18.7,
           "tmin": 7.5,
           "precip_mm": 0.0,
-          "precip_prob": 39,
+          "precip_prob": 33,
           "cloud": 79,
           "wind_max": 3.6
         },
@@ -21936,7 +21936,7 @@
           "tmax": 11.8,
           "tmin": 3.0,
           "precip_mm": 1.2,
-          "precip_prob": 65,
+          "precip_prob": 55,
           "cloud": 95,
           "wind_max": 17.6
         },
@@ -21948,7 +21948,7 @@
           "tmax": 6.7,
           "tmin": -3.2,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 0,
           "cloud": 6,
           "wind_max": 17.3
         },
@@ -22119,7 +22119,7 @@
           "tmax": 18.6,
           "tmin": 8.1,
           "precip_mm": 0.1,
-          "precip_prob": 14,
+          "precip_prob": 6,
           "cloud": 83,
           "wind_max": 4.2
         },
@@ -22131,7 +22131,7 @@
           "tmax": 19.5,
           "tmin": 10.3,
           "precip_mm": 2.5,
-          "precip_prob": 43,
+          "precip_prob": 57,
           "cloud": 78,
           "wind_max": 5.5
         },
@@ -22143,7 +22143,7 @@
           "tmax": 12.2,
           "tmin": 2.5,
           "precip_mm": 5.4,
-          "precip_prob": 61,
+          "precip_prob": 71,
           "cloud": 93,
           "wind_max": 8.3
         },
@@ -22155,7 +22155,7 @@
           "tmax": 10.4,
           "tmin": -1.9,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 1,
           "cloud": 1,
           "wind_max": 8.7
         },
@@ -22315,7 +22315,7 @@
           "tmax": 8.7,
           "tmin": -4.5,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 28,
           "wind_max": 6.3
         },
@@ -22327,7 +22327,7 @@
           "tmax": 10.4,
           "tmin": 3.5,
           "precip_mm": 0.0,
-          "precip_prob": 21,
+          "precip_prob": 24,
           "cloud": 96,
           "wind_max": 4.6
         },
@@ -22339,7 +22339,7 @@
           "tmax": 10.7,
           "tmin": 4.0,
           "precip_mm": 2.9,
-          "precip_prob": 75,
+          "precip_prob": 76,
           "cloud": 87,
           "wind_max": 5.0
         },
@@ -22351,7 +22351,7 @@
           "tmax": 5.0,
           "tmin": -2.2,
           "precip_mm": 3.3,
-          "precip_prob": 81,
+          "precip_prob": 82,
           "cloud": 88,
           "wind_max": 9.0
         },
@@ -22363,7 +22363,7 @@
           "tmax": 3.7,
           "tmin": -4.4,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 4,
           "wind_max": 7.6
         },
@@ -22556,7 +22556,7 @@
           "tmax": 14.9,
           "tmin": 5.6,
           "precip_mm": 0.1,
-          "precip_prob": 6,
+          "precip_prob": 4,
           "cloud": 78,
           "wind_max": 6.8
         },
@@ -22568,7 +22568,7 @@
           "tmax": 12.9,
           "tmin": 7.8,
           "precip_mm": 2.2,
-          "precip_prob": 69,
+          "precip_prob": 78,
           "cloud": 89,
           "wind_max": 8.2
         },
@@ -22592,7 +22592,7 @@
           "tmax": 7.4,
           "tmin": -2.0,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 4,
           "wind_max": 13.0
         },
@@ -22763,7 +22763,7 @@
           "tmax": 8.8,
           "tmin": 0.1,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 4,
           "cloud": 57,
           "wind_max": 5.8
         },
@@ -22775,7 +22775,7 @@
           "tmax": 8.7,
           "tmin": 2.3,
           "precip_mm": 3.7,
-          "precip_prob": 87,
+          "precip_prob": 78,
           "cloud": 90,
           "wind_max": 7.1
         },
@@ -22787,7 +22787,7 @@
           "tmax": 9.4,
           "tmin": -3.1,
           "precip_mm": 0.3,
-          "precip_prob": 82,
+          "precip_prob": 65,
           "cloud": 46,
           "wind_max": 16.5
         },
@@ -22969,7 +22969,7 @@
           "tmax": 10.7,
           "tmin": 5.6,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 4,
           "cloud": 99,
           "wind_max": 12.6
         },
@@ -22981,7 +22981,7 @@
           "tmax": 8.3,
           "tmin": 5.5,
           "precip_mm": 2.9,
-          "precip_prob": 69,
+          "precip_prob": 71,
           "cloud": 100,
           "wind_max": 17.7
         },
@@ -22993,7 +22993,7 @@
           "tmax": 8.4,
           "tmin": 2.1,
           "precip_mm": 0.0,
-          "precip_prob": 48,
+          "precip_prob": 52,
           "cloud": 87,
           "wind_max": 18.9
         },
@@ -23172,7 +23172,7 @@
           "tmax": -4.8,
           "tmin": -14.0,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 4,
           "cloud": 71,
           "wind_max": 24.8
         },
@@ -23380,7 +23380,7 @@
           "tmax": 14.2,
           "tmin": 5.6,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 4,
           "cloud": 78,
           "wind_max": 7.2
         },
@@ -23392,7 +23392,7 @@
           "tmax": 12.5,
           "tmin": 7.3,
           "precip_mm": 3.6,
-          "precip_prob": 80,
+          "precip_prob": 93,
           "cloud": 96,
           "wind_max": 9.4
         },
@@ -23404,7 +23404,7 @@
           "tmax": 9.3,
           "tmin": 0.5,
           "precip_mm": 1.5,
-          "precip_prob": 77,
+          "precip_prob": 82,
           "cloud": 81,
           "wind_max": 17.4
         },
@@ -23599,7 +23599,7 @@
           "tmax": 5.9,
           "tmin": -4.0,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 63,
           "wind_max": 23.5
         },
@@ -23781,7 +23781,7 @@
           "tmax": 9.4,
           "tmin": 0.2,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 54,
           "wind_max": 8.7
         },
@@ -23805,7 +23805,7 @@
           "tmax": 7.6,
           "tmin": 5.5,
           "precip_mm": 2.2,
-          "precip_prob": 71,
+          "precip_prob": 55,
           "cloud": 98,
           "wind_max": 11.1
         },
@@ -23817,7 +23817,7 @@
           "tmax": 8.4,
           "tmin": 0.5,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 78,
           "wind_max": 17.1
         },
@@ -24215,7 +24215,7 @@
           "tmax": 5.3,
           "tmin": -7.4,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 2,
           "cloud": 38,
           "wind_max": 18.7
         },
@@ -24227,7 +24227,7 @@
           "tmax": -0.9,
           "tmin": -8.7,
           "precip_mm": 1.0,
-          "precip_prob": 33,
+          "precip_prob": 43,
           "cloud": 74,
           "wind_max": 18.8
         },
@@ -24421,7 +24421,7 @@
           "tmax": 12.1,
           "tmin": 2.6,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 8,
           "cloud": 85,
           "wind_max": 8.1
         },
@@ -24445,7 +24445,7 @@
           "tmax": 7.1,
           "tmin": -3.1,
           "precip_mm": 0.6,
-          "precip_prob": 91,
+          "precip_prob": 89,
           "cloud": 87,
           "wind_max": 13.1
         },
@@ -24614,7 +24614,7 @@
           "tmax": 13.9,
           "tmin": 6.6,
           "precip_mm": 0.2,
-          "precip_prob": 12,
+          "precip_prob": 15,
           "cloud": 100,
           "wind_max": 5.6
         },
@@ -24626,7 +24626,7 @@
           "tmax": 13.6,
           "tmin": 8.7,
           "precip_mm": 1.2,
-          "precip_prob": 31,
+          "precip_prob": 45,
           "cloud": 100,
           "wind_max": 11.5
         },
@@ -24638,7 +24638,7 @@
           "tmax": 16.1,
           "tmin": 9.9,
           "precip_mm": 4.1,
-          "precip_prob": 48,
+          "precip_prob": 49,
           "cloud": 98,
           "wind_max": 7.8
         },
@@ -24650,7 +24650,7 @@
           "tmax": 19.2,
           "tmin": 9.5,
           "precip_mm": 0.3,
-          "precip_prob": 4,
+          "precip_prob": 10,
           "cloud": 86,
           "wind_max": 12.1
         },
@@ -24674,7 +24674,7 @@
           "tmax": 11.7,
           "tmin": 6.5,
           "precip_mm": 0.0,
-          "precip_prob": 63,
+          "precip_prob": 51,
           "cloud": 97,
           "wind_max": 7.3
         },
@@ -24686,7 +24686,7 @@
           "tmax": 14.7,
           "tmin": 4.4,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 6,
           "cloud": 74,
           "wind_max": 8.0
         },
@@ -24845,7 +24845,7 @@
           "tmax": 11.1,
           "tmin": 6.0,
           "precip_mm": 1.5,
-          "precip_prob": 61,
+          "precip_prob": 76,
           "cloud": 100,
           "wind_max": 11.7
         },
@@ -24857,7 +24857,7 @@
           "tmax": 13.2,
           "tmin": 7.4,
           "precip_mm": 3.2,
-          "precip_prob": 68,
+          "precip_prob": 85,
           "cloud": 100,
           "wind_max": 16.7
         },
@@ -24869,7 +24869,7 @@
           "tmax": 10.1,
           "tmin": 5.4,
           "precip_mm": 0.3,
-          "precip_prob": 51,
+          "precip_prob": 40,
           "cloud": 100,
           "wind_max": 14.2
         },
@@ -24881,7 +24881,7 @@
           "tmax": 10.8,
           "tmin": 3.6,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 71,
           "wind_max": 12.9
         },
@@ -24986,7 +24986,7 @@
       "weather_badge": "☁️ 阴天 3.6~10.2°C",
       "phenomenon": "☁️ 阴天",
       "best_day": "2026-12-21",
-      "warning": null,
+      "warning": "提示：12-23有较强雨风，建议优先选绿色高亮的最佳日出行",
       "matched_deals": [],
       "matched_alerts": [],
       "has_alert": false,
@@ -25027,7 +25027,7 @@
           "tmax": -7.3,
           "tmin": -24.8,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 40,
           "wind_max": 7.0
         },
@@ -25039,7 +25039,7 @@
           "tmax": -7.3,
           "tmin": -18.4,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 66,
           "wind_max": 4.4
         },
@@ -25063,7 +25063,7 @@
           "tmax": -14.0,
           "tmin": -25.4,
           "precip_mm": 0.8,
-          "precip_prob": 60,
+          "precip_prob": 54,
           "cloud": 77,
           "wind_max": 7.7
         },
@@ -25271,7 +25271,7 @@
           "tmax": 13.9,
           "tmin": 7.7,
           "precip_mm": 2.6,
-          "precip_prob": 73,
+          "precip_prob": 78,
           "cloud": 94,
           "wind_max": 12.2
         },
@@ -25283,7 +25283,7 @@
           "tmax": 10.3,
           "tmin": 2.2,
           "precip_mm": 1.5,
-          "precip_prob": 79,
+          "precip_prob": 92,
           "cloud": 91,
           "wind_max": 13.6
         },
@@ -25295,7 +25295,7 @@
           "tmax": 8.4,
           "tmin": -2.6,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 2,
           "wind_max": 10.6
         },
@@ -25476,7 +25476,7 @@
           "tmax": 13.0,
           "tmin": -0.7,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 13,
           "wind_max": 8.9
         },
@@ -25488,7 +25488,7 @@
           "tmax": 14.3,
           "tmin": 7.2,
           "precip_mm": 0.1,
-          "precip_prob": 12,
+          "precip_prob": 10,
           "cloud": 78,
           "wind_max": 10.1
         },
@@ -25512,7 +25512,7 @@
           "tmax": 9.6,
           "tmin": 2.0,
           "precip_mm": 0.6,
-          "precip_prob": 78,
+          "precip_prob": 88,
           "cloud": 91,
           "wind_max": 17.5
         },
@@ -25696,7 +25696,7 @@
           "tmax": 15.3,
           "tmin": 5.5,
           "precip_mm": 0.0,
-          "precip_prob": 14,
+          "precip_prob": 12,
           "cloud": 64,
           "wind_max": 9.0
         },
@@ -25708,7 +25708,7 @@
           "tmax": 16.9,
           "tmin": 7.2,
           "precip_mm": 0.6,
-          "precip_prob": 69,
+          "precip_prob": 80,
           "cloud": 86,
           "wind_max": 9.1
         },
@@ -25720,7 +25720,7 @@
           "tmax": 8.4,
           "tmin": -1.5,
           "precip_mm": 3.9,
-          "precip_prob": 88,
+          "precip_prob": 96,
           "cloud": 88,
           "wind_max": 15.1
         },
@@ -25732,7 +25732,7 @@
           "tmax": 3.6,
           "tmin": -5.7,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 2,
           "wind_max": 14.2
         },
@@ -25914,7 +25914,7 @@
           "tmax": 8.9,
           "tmin": 4.1,
           "precip_mm": 0.5,
-          "precip_prob": 51,
+          "precip_prob": 71,
           "cloud": 86,
           "wind_max": 8.8
         },
@@ -25926,7 +25926,7 @@
           "tmax": 14.4,
           "tmin": 6.9,
           "precip_mm": 2.9,
-          "precip_prob": 84,
+          "precip_prob": 90,
           "cloud": 97,
           "wind_max": 11.4
         },
@@ -25938,7 +25938,7 @@
           "tmax": 9.6,
           "tmin": 4.0,
           "precip_mm": 1.2,
-          "precip_prob": 97,
+          "precip_prob": 100,
           "cloud": 99,
           "wind_max": 13.6
         },
@@ -25950,7 +25950,7 @@
           "tmax": 8.5,
           "tmin": 2.4,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 2,
           "cloud": 73,
           "wind_max": 14.9
         },
@@ -26122,7 +26122,7 @@
           "tmax": 11.0,
           "tmin": 5.2,
           "precip_mm": 2.0,
-          "precip_prob": 35,
+          "precip_prob": 37,
           "cloud": 96,
           "wind_max": 6.0
         },
@@ -26134,7 +26134,7 @@
           "tmax": 10.5,
           "tmin": 4.7,
           "precip_mm": 6.7,
-          "precip_prob": 71,
+          "precip_prob": 73,
           "cloud": 88,
           "wind_max": 9.0
         },
@@ -26146,7 +26146,7 @@
           "tmax": 6.2,
           "tmin": 1.6,
           "precip_mm": 3.3,
-          "precip_prob": 83,
+          "precip_prob": 93,
           "cloud": 95,
           "wind_max": 13.1
         },
@@ -26329,7 +26329,7 @@
           "tmax": 12.7,
           "tmin": 2.7,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 4,
           "cloud": 85,
           "wind_max": 5.3
         },
@@ -26341,7 +26341,7 @@
           "tmax": 13.6,
           "tmin": 5.8,
           "precip_mm": 4.7,
-          "precip_prob": 73,
+          "precip_prob": 88,
           "cloud": 83,
           "wind_max": 4.9
         },
@@ -26353,7 +26353,7 @@
           "tmax": 9.8,
           "tmin": 1.0,
           "precip_mm": 2.7,
-          "precip_prob": 80,
+          "precip_prob": 88,
           "cloud": 91,
           "wind_max": 16.8
         },
@@ -26538,7 +26538,7 @@
           "tmax": 15.4,
           "tmin": 7.6,
           "precip_mm": 0.1,
-          "precip_prob": 8,
+          "precip_prob": 12,
           "cloud": 74,
           "wind_max": 7.6
         },
@@ -26550,7 +26550,7 @@
           "tmax": 13.7,
           "tmin": 9.0,
           "precip_mm": 3.4,
-          "precip_prob": 77,
+          "precip_prob": 88,
           "cloud": 87,
           "wind_max": 9.9
         },
@@ -26562,7 +26562,7 @@
           "tmax": 11.0,
           "tmin": 0.8,
           "precip_mm": 2.4,
-          "precip_prob": 86,
+          "precip_prob": 89,
           "cloud": 92,
           "wind_max": 8.8
         },
@@ -26574,7 +26574,7 @@
           "tmax": 8.1,
           "tmin": -2.3,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 8,
           "wind_max": 11.2
         },
@@ -26755,7 +26755,7 @@
           "tmax": -4.7,
           "tmin": -12.4,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 4,
           "cloud": 44,
           "wind_max": 22.9
         },
@@ -26767,7 +26767,7 @@
           "tmax": -4.9,
           "tmin": -13.6,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 26,
           "wind_max": 11.8
         },
@@ -26950,7 +26950,7 @@
           "tmax": 16.6,
           "tmin": 9.2,
           "precip_mm": 0.0,
-          "precip_prob": 39,
+          "precip_prob": 29,
           "cloud": 73,
           "wind_max": 13.4
         },
@@ -26962,7 +26962,7 @@
           "tmax": 15.7,
           "tmin": 9.0,
           "precip_mm": 1.8,
-          "precip_prob": 65,
+          "precip_prob": 57,
           "cloud": 83,
           "wind_max": 16.3
         },
@@ -26974,7 +26974,7 @@
           "tmax": 10.5,
           "tmin": 3.5,
           "precip_mm": 1.8,
-          "precip_prob": 88,
+          "precip_prob": 85,
           "cloud": 90,
           "wind_max": 37.0
         },
@@ -27168,7 +27168,7 @@
           "tmax": 2.1,
           "tmin": -5.5,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 55,
           "wind_max": 16.6
         },
@@ -27338,7 +27338,7 @@
           "tmax": 8.0,
           "tmin": -6.3,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 52,
           "wind_max": 5.2
         },
@@ -27350,7 +27350,7 @@
           "tmax": 8.0,
           "tmin": -3.2,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 41,
           "wind_max": 4.1
         },
@@ -27362,7 +27362,7 @@
           "tmax": 11.2,
           "tmin": 2.9,
           "precip_mm": 0.0,
-          "precip_prob": 3,
+          "precip_prob": 2,
           "cloud": 67,
           "wind_max": 7.2
         },
@@ -27374,7 +27374,7 @@
           "tmax": 6.9,
           "tmin": 4.7,
           "precip_mm": 1.2,
-          "precip_prob": 55,
+          "precip_prob": 59,
           "cloud": 100,
           "wind_max": 2.7
         },
@@ -27386,7 +27386,7 @@
           "tmax": 7.9,
           "tmin": 0.3,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 90,
           "wind_max": 8.1
         },
@@ -27557,7 +27557,7 @@
           "tmax": 5.8,
           "tmin": -5.7,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 71,
           "wind_max": 6.9
         },
@@ -27569,7 +27569,7 @@
           "tmax": 5.2,
           "tmin": -2.9,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 32,
           "wind_max": 6.1
         },
@@ -27775,7 +27775,7 @@
           "tmax": 8.8,
           "tmin": 2.0,
           "precip_mm": 0.0,
-          "precip_prob": 14,
+          "precip_prob": 4,
           "cloud": 68,
           "wind_max": 7.9
         },
@@ -27787,7 +27787,7 @@
           "tmax": 9.3,
           "tmin": 1.8,
           "precip_mm": 0.5,
-          "precip_prob": 41,
+          "precip_prob": 29,
           "cloud": 84,
           "wind_max": 13.6
         },
@@ -27799,7 +27799,7 @@
           "tmax": 7.2,
           "tmin": -1.4,
           "precip_mm": 0.0,
-          "precip_prob": 32,
+          "precip_prob": 24,
           "cloud": 48,
           "wind_max": 23.7
         },
@@ -28005,7 +28005,7 @@
           "tmax": 3.9,
           "tmin": -4.5,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 6,
           "cloud": 45,
           "wind_max": 16.1
         },
@@ -28224,7 +28224,7 @@
           "tmax": 8.2,
           "tmin": 4.1,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 86,
           "wind_max": 8.9
         },
@@ -28421,7 +28421,7 @@
           "tmax": 12.7,
           "tmin": 2.9,
           "precip_mm": 3.7,
-          "precip_prob": 89,
+          "precip_prob": 90,
           "cloud": 90,
           "wind_max": 7.7
         },
@@ -28433,7 +28433,7 @@
           "tmax": 5.6,
           "tmin": -3.7,
           "precip_mm": 0.6,
-          "precip_prob": 80,
+          "precip_prob": 68,
           "cloud": 80,
           "wind_max": 14.8
         },
@@ -28616,7 +28616,7 @@
           "tmax": 13.6,
           "tmin": 5.1,
           "precip_mm": 0.0,
-          "precip_prob": 31,
+          "precip_prob": 27,
           "cloud": 71,
           "wind_max": 8.7
         },
@@ -28628,7 +28628,7 @@
           "tmax": 15.0,
           "tmin": 6.6,
           "precip_mm": 2.0,
-          "precip_prob": 59,
+          "precip_prob": 68,
           "cloud": 87,
           "wind_max": 9.5
         },
@@ -28640,7 +28640,7 @@
           "tmax": 7.1,
           "tmin": -0.5,
           "precip_mm": 2.7,
-          "precip_prob": 57,
+          "precip_prob": 56,
           "cloud": 87,
           "wind_max": 8.4
         },
@@ -28652,7 +28652,7 @@
           "tmax": 4.9,
           "tmin": -3.6,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 1,
           "cloud": 7,
           "wind_max": 7.3
         },
@@ -28824,7 +28824,7 @@
           "tmax": 17.6,
           "tmin": 8.1,
           "precip_mm": 0.5,
-          "precip_prob": 12,
+          "precip_prob": 18,
           "cloud": 67,
           "wind_max": 7.9
         },
@@ -28836,7 +28836,7 @@
           "tmax": 20.4,
           "tmin": 7.8,
           "precip_mm": 1.9,
-          "precip_prob": 67,
+          "precip_prob": 75,
           "cloud": 77,
           "wind_max": 9.1
         },
@@ -28848,7 +28848,7 @@
           "tmax": 9.0,
           "tmin": 1.0,
           "precip_mm": 5.1,
-          "precip_prob": 80,
+          "precip_prob": 79,
           "cloud": 89,
           "wind_max": 14.5
         },
@@ -29043,7 +29043,7 @@
           "tmax": 17.6,
           "tmin": 9.0,
           "precip_mm": 1.7,
-          "precip_prob": 59,
+          "precip_prob": 75,
           "cloud": 89,
           "wind_max": 9.9
         },
@@ -29055,7 +29055,7 @@
           "tmax": 10.0,
           "tmin": 0.4,
           "precip_mm": 3.0,
-          "precip_prob": 82,
+          "precip_prob": 78,
           "cloud": 91,
           "wind_max": 17.3
         },
@@ -29067,7 +29067,7 @@
           "tmax": 4.7,
           "tmin": -3.3,
           "precip_mm": 0.0,
-          "precip_prob": 5,
+          "precip_prob": 1,
           "cloud": 2,
           "wind_max": 16.5
         },
@@ -29238,7 +29238,7 @@
           "tmax": 8.9,
           "tmin": 0.4,
           "precip_mm": 0.0,
-          "precip_prob": 18,
+          "precip_prob": 10,
           "cloud": 75,
           "wind_max": 6.9
         },
@@ -29250,7 +29250,7 @@
           "tmax": 10.7,
           "tmin": 0.2,
           "precip_mm": 2.2,
-          "precip_prob": 73,
+          "precip_prob": 79,
           "cloud": 79,
           "wind_max": 18.2
         },
@@ -29262,7 +29262,7 @@
           "tmax": 7.5,
           "tmin": -3.1,
           "precip_mm": 1.2,
-          "precip_prob": 75,
+          "precip_prob": 77,
           "cloud": 53,
           "wind_max": 24.6
         },
@@ -29911,7 +29911,7 @@
           "tmax": -0.9,
           "tmin": -14.8,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 17,
           "wind_max": 14.1
         },
@@ -30311,7 +30311,7 @@
           "tmax": 18.1,
           "tmin": 6.9,
           "precip_mm": 0.3,
-          "precip_prob": 41,
+          "precip_prob": 51,
           "cloud": 89,
           "wind_max": 5.3
         },
@@ -30323,7 +30323,7 @@
           "tmax": 11.9,
           "tmin": 1.0,
           "precip_mm": 2.7,
-          "precip_prob": 75,
+          "precip_prob": 78,
           "cloud": 91,
           "wind_max": 9.8
         },
@@ -30335,7 +30335,7 @@
           "tmax": 5.5,
           "tmin": -4.5,
           "precip_mm": 0.0,
-          "precip_prob": 3,
+          "precip_prob": 0,
           "cloud": 3,
           "wind_max": 12.3
         },
@@ -30509,7 +30509,7 @@
           "tmax": 16.1,
           "tmin": 9.7,
           "precip_mm": 0.2,
-          "precip_prob": 37,
+          "precip_prob": 20,
           "cloud": 91,
           "wind_max": 9.9
         },
@@ -30521,7 +30521,7 @@
           "tmax": 19.3,
           "tmin": 12.2,
           "precip_mm": 1.5,
-          "precip_prob": 31,
+          "precip_prob": 27,
           "cloud": 93,
           "wind_max": 7.6
         },
@@ -30533,7 +30533,7 @@
           "tmax": 14.7,
           "tmin": 8.2,
           "precip_mm": 1.5,
-          "precip_prob": 45,
+          "precip_prob": 47,
           "cloud": 85,
           "wind_max": 17.6
         },
@@ -30707,7 +30707,7 @@
           "tmax": 14.7,
           "tmin": 1.5,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 4,
           "cloud": 22,
           "wind_max": 6.5
         },
@@ -30719,7 +30719,7 @@
           "tmax": 15.5,
           "tmin": 9.4,
           "precip_mm": 1.2,
-          "precip_prob": 57,
+          "precip_prob": 47,
           "cloud": 98,
           "wind_max": 5.2
         },
@@ -30731,7 +30731,7 @@
           "tmax": 17.4,
           "tmin": 10.9,
           "precip_mm": 3.1,
-          "precip_prob": 42,
+          "precip_prob": 37,
           "cloud": 92,
           "wind_max": 6.9
         },
@@ -30743,7 +30743,7 @@
           "tmax": 12.6,
           "tmin": 4.7,
           "precip_mm": 1.5,
-          "precip_prob": 41,
+          "precip_prob": 43,
           "cloud": 79,
           "wind_max": 13.9
         },
@@ -30755,7 +30755,7 @@
           "tmax": 12.1,
           "tmin": 2.4,
           "precip_mm": 0.0,
-          "precip_prob": 3,
+          "precip_prob": 2,
           "cloud": 20,
           "wind_max": 15.5
         },
@@ -30930,7 +30930,7 @@
           "tmax": 16.4,
           "tmin": 12.6,
           "precip_mm": 1.4,
-          "precip_prob": 66,
+          "precip_prob": 56,
           "cloud": 99,
           "wind_max": 5.4
         },
@@ -30942,7 +30942,7 @@
           "tmax": 20.9,
           "tmin": 14.2,
           "precip_mm": 1.0,
-          "precip_prob": 33,
+          "precip_prob": 37,
           "cloud": 99,
           "wind_max": 12.6
         },
@@ -30954,7 +30954,7 @@
           "tmax": 17.4,
           "tmin": 11.9,
           "precip_mm": 3.6,
-          "precip_prob": 52,
+          "precip_prob": 73,
           "cloud": 100,
           "wind_max": 18.2
         },
@@ -30966,7 +30966,7 @@
           "tmax": 15.7,
           "tmin": 6.3,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 51,
           "wind_max": 18.2
         },
@@ -31143,7 +31143,7 @@
           "tmax": 7.3,
           "tmin": -2.0,
           "precip_mm": 0.0,
-          "precip_prob": 7,
+          "precip_prob": 6,
           "cloud": 65,
           "wind_max": 5.6
         },
@@ -31155,7 +31155,7 @@
           "tmax": 7.9,
           "tmin": -1.0,
           "precip_mm": 3.4,
-          "precip_prob": 82,
+          "precip_prob": 98,
           "cloud": 84,
           "wind_max": 4.4
         },
@@ -31167,7 +31167,7 @@
           "tmax": 1.5,
           "tmin": -10.0,
           "precip_mm": 2.4,
-          "precip_prob": 90,
+          "precip_prob": 97,
           "cloud": 92,
           "wind_max": 12.5
         },
@@ -31356,7 +31356,7 @@
           "tmax": 18.2,
           "tmin": 6.3,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 6,
           "cloud": 65,
           "wind_max": 4.6
         },
@@ -31368,7 +31368,7 @@
           "tmax": 20.1,
           "tmin": 8.7,
           "precip_mm": 0.5,
-          "precip_prob": 48,
+          "precip_prob": 57,
           "cloud": 67,
           "wind_max": 5.5
         },
@@ -31380,7 +31380,7 @@
           "tmax": 13.4,
           "tmin": 4.7,
           "precip_mm": 4.5,
-          "precip_prob": 63,
+          "precip_prob": 71,
           "cloud": 92,
           "wind_max": 15.9
         },
@@ -31392,7 +31392,7 @@
           "tmax": 9.8,
           "tmin": -0.6,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 0,
           "cloud": 2,
           "wind_max": 17.1
         },
@@ -31555,7 +31555,7 @@
           "tmax": 10.1,
           "tmin": -1.7,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 38,
           "wind_max": 5.0
         },
@@ -31567,7 +31567,7 @@
           "tmax": 11.0,
           "tmin": 2.7,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 12,
           "cloud": 82,
           "wind_max": 8.0
         },
@@ -31579,7 +31579,7 @@
           "tmax": 7.4,
           "tmin": 2.0,
           "precip_mm": 2.6,
-          "precip_prob": 64,
+          "precip_prob": 66,
           "cloud": 100,
           "wind_max": 11.7
         },
@@ -31591,7 +31591,7 @@
           "tmax": 5.2,
           "tmin": -0.9,
           "precip_mm": 0.9,
-          "precip_prob": 47,
+          "precip_prob": 66,
           "cloud": 98,
           "wind_max": 18.2
         },
@@ -31998,7 +31998,7 @@
           "tmax": -2.1,
           "tmin": -18.3,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 4,
           "cloud": 63,
           "wind_max": 21.7
         },
@@ -32022,7 +32022,7 @@
           "tmax": -12.3,
           "tmin": -18.9,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 2,
           "wind_max": 17.6
         },
@@ -32197,7 +32197,7 @@
           "tmax": 12.4,
           "tmin": 4.5,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 14,
           "cloud": 56,
           "wind_max": 7.7
         },
@@ -32209,7 +32209,7 @@
           "tmax": 15.5,
           "tmin": 5.6,
           "precip_mm": 1.6,
-          "precip_prob": 57,
+          "precip_prob": 51,
           "cloud": 65,
           "wind_max": 9.3
         },
@@ -32221,7 +32221,7 @@
           "tmax": 9.0,
           "tmin": -1.9,
           "precip_mm": 0.6,
-          "precip_prob": 76,
+          "precip_prob": 86,
           "cloud": 85,
           "wind_max": 27.0
         },
@@ -32233,7 +32233,7 @@
           "tmax": 1.4,
           "tmin": -5.7,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 3,
           "wind_max": 22.8
         },
@@ -32407,7 +32407,7 @@
           "tmax": 5.5,
           "tmin": -5.0,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 12,
           "cloud": 60,
           "wind_max": 4.9
         },
@@ -32419,7 +32419,7 @@
           "tmax": 3.3,
           "tmin": -5.0,
           "precip_mm": 3.0,
-          "precip_prob": 81,
+          "precip_prob": 66,
           "cloud": 93,
           "wind_max": 4.4
         },
@@ -32431,7 +32431,7 @@
           "tmax": 2.1,
           "tmin": -8.8,
           "precip_mm": 0.0,
-          "precip_prob": 28,
+          "precip_prob": 17,
           "cloud": 47,
           "wind_max": 12.6
         },
@@ -32827,7 +32827,7 @@
           "tmax": -13.1,
           "tmin": -18.2,
           "precip_mm": 1.6,
-          "precip_prob": 87,
+          "precip_prob": 85,
           "cloud": 91,
           "wind_max": 41.0
         },
@@ -32839,7 +32839,7 @@
           "tmax": -13.6,
           "tmin": -24.5,
           "precip_mm": 2.4,
-          "precip_prob": 36,
+          "precip_prob": 43,
           "cloud": 79,
           "wind_max": 18.7
         },
@@ -32851,7 +32851,7 @@
           "tmax": -19.8,
           "tmin": -36.4,
           "precip_mm": 1.5,
-          "precip_prob": 55,
+          "precip_prob": 53,
           "cloud": 79,
           "wind_max": 11.5
         },
@@ -32863,7 +32863,7 @@
           "tmax": -26.7,
           "tmin": -36.4,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 0,
           "wind_max": 10.3
         },
@@ -33035,7 +33035,7 @@
           "tmax": 11.4,
           "tmin": 0.6,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 8,
           "cloud": 69,
           "wind_max": 8.5
         },
@@ -33047,7 +33047,7 @@
           "tmax": 12.3,
           "tmin": 4.6,
           "precip_mm": 0.6,
-          "precip_prob": 51,
+          "precip_prob": 53,
           "cloud": 92,
           "wind_max": 7.7
         },
@@ -33059,7 +33059,7 @@
           "tmax": 7.6,
           "tmin": -7.5,
           "precip_mm": 4.5,
-          "precip_prob": 86,
+          "precip_prob": 88,
           "cloud": 95,
           "wind_max": 11.8
         },
@@ -33071,7 +33071,7 @@
           "tmax": -0.4,
           "tmin": -9.9,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 5,
           "wind_max": 11.4
         },
@@ -33234,7 +33234,7 @@
           "tmax": -8.3,
           "tmin": -12.7,
           "precip_mm": 0.3,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 100,
           "wind_max": 3.5
         },
@@ -33246,7 +33246,7 @@
           "tmax": -2.9,
           "tmin": -12.9,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 98,
           "wind_max": 4.0
         },
@@ -33258,7 +33258,7 @@
           "tmax": -6.8,
           "tmin": -11.7,
           "precip_mm": 0.9,
-          "precip_prob": 27,
+          "precip_prob": 31,
           "cloud": 100,
           "wind_max": 6.3
         },
@@ -33270,7 +33270,7 @@
           "tmax": -9.4,
           "tmin": -12.4,
           "precip_mm": 0.0,
-          "precip_prob": 16,
+          "precip_prob": 8,
           "cloud": 99,
           "wind_max": 5.9
         },
@@ -33282,7 +33282,7 @@
           "tmax": -5.2,
           "tmin": -15.1,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 4,
           "cloud": 32,
           "wind_max": 4.4
         },
@@ -33468,7 +33468,7 @@
           "tmax": 17.8,
           "tmin": 11.6,
           "precip_mm": 0.0,
-          "precip_prob": 27,
+          "precip_prob": 25,
           "cloud": 70,
           "wind_max": 8.5
         },
@@ -33480,7 +33480,7 @@
           "tmax": 13.9,
           "tmin": 7.3,
           "precip_mm": 3.9,
-          "precip_prob": 39,
+          "precip_prob": 37,
           "cloud": 97,
           "wind_max": 19.8
         },
@@ -33492,7 +33492,7 @@
           "tmax": 9.6,
           "tmin": -0.2,
           "precip_mm": 0.0,
-          "precip_prob": 12,
+          "precip_prob": 3,
           "cloud": 11,
           "wind_max": 18.4
         },
@@ -33654,7 +33654,7 @@
           "tmax": 16.2,
           "tmin": 3.0,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 6,
           "cloud": 48,
           "wind_max": 6.5
         },
@@ -33666,7 +33666,7 @@
           "tmax": 13.2,
           "tmin": 8.9,
           "precip_mm": 2.6,
-          "precip_prob": 75,
+          "precip_prob": 80,
           "cloud": 98,
           "wind_max": 9.9
         },
@@ -33678,7 +33678,7 @@
           "tmax": 15.6,
           "tmin": 10.0,
           "precip_mm": 2.8,
-          "precip_prob": 69,
+          "precip_prob": 82,
           "cloud": 98,
           "wind_max": 12.6
         },
@@ -33690,7 +33690,7 @@
           "tmax": 17.1,
           "tmin": 8.3,
           "precip_mm": 0.3,
-          "precip_prob": 69,
+          "precip_prob": 79,
           "cloud": 68,
           "wind_max": 17.8
         },
@@ -33862,7 +33862,7 @@
           "tmax": 9.2,
           "tmin": -4.1,
           "precip_mm": 0.1,
-          "precip_prob": 43,
+          "precip_prob": 25,
           "cloud": 48,
           "wind_max": 8.5
         },
@@ -33874,7 +33874,7 @@
           "tmax": 9.7,
           "tmin": 3.4,
           "precip_mm": 3.0,
-          "precip_prob": 93,
+          "precip_prob": 73,
           "cloud": 100,
           "wind_max": 5.4
         },
@@ -33886,7 +33886,7 @@
           "tmax": 10.8,
           "tmin": 4.0,
           "precip_mm": 4.2,
-          "precip_prob": 86,
+          "precip_prob": 88,
           "cloud": 100,
           "wind_max": 6.3
         },
@@ -33898,7 +33898,7 @@
           "tmax": 7.3,
           "tmin": -0.7,
           "precip_mm": 0.6,
-          "precip_prob": 65,
+          "precip_prob": 57,
           "cloud": 77,
           "wind_max": 13.8
         },
@@ -34015,7 +34015,7 @@
       "weather_badge": "☀️ 晴朗 -8.2~7.0°C",
       "phenomenon": "☀️ 晴朗通透宜出片",
       "best_day": "2026-12-21",
-      "warning": "提示：12-23有较强雨风，建议优先选绿色高亮的最佳日出行",
+      "warning": null,
       "matched_alerts": [],
       "has_alert": false
     },
@@ -34095,7 +34095,7 @@
           "tmax": 0.1,
           "tmin": -8.5,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 4,
           "cloud": 81,
           "wind_max": 14.5
         },
@@ -34107,7 +34107,7 @@
           "tmax": -6.9,
           "tmin": -17.2,
           "precip_mm": 0.0,
-          "precip_prob": 12,
+          "precip_prob": 14,
           "cloud": 17,
           "wind_max": 20.0
         },
@@ -34293,7 +34293,7 @@
           "tmax": 15.1,
           "tmin": 4.8,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 12,
           "cloud": 45,
           "wind_max": 8.4
         },
@@ -34305,7 +34305,7 @@
           "tmax": 16.4,
           "tmin": 9.0,
           "precip_mm": 0.0,
-          "precip_prob": 35,
+          "precip_prob": 31,
           "cloud": 78,
           "wind_max": 9.0
         },
@@ -34329,7 +34329,7 @@
           "tmax": 4.5,
           "tmin": -5.1,
           "precip_mm": 0.0,
-          "precip_prob": 13,
+          "precip_prob": 0,
           "cloud": 6,
           "wind_max": 19.5
         },
@@ -34503,7 +34503,7 @@
           "tmax": 7.1,
           "tmin": -0.4,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 0,
           "cloud": 68,
           "wind_max": 10.3
         },
@@ -34515,7 +34515,7 @@
           "tmax": 4.2,
           "tmin": -0.6,
           "precip_mm": 6.3,
-          "precip_prob": 34,
+          "precip_prob": 41,
           "cloud": 97,
           "wind_max": 12.2
         },
@@ -34527,7 +34527,7 @@
           "tmax": 1.5,
           "tmin": -8.3,
           "precip_mm": 0.0,
-          "precip_prob": 20,
+          "precip_prob": 16,
           "cloud": 69,
           "wind_max": 24.9
         },
@@ -34539,7 +34539,7 @@
           "tmax": -5.9,
           "tmin": -9.5,
           "precip_mm": 0.0,
-          "precip_prob": 12,
+          "precip_prob": 10,
           "cloud": 33,
           "wind_max": 21.6
         },
@@ -34725,7 +34725,7 @@
           "tmax": 1.2,
           "tmin": -7.7,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 4,
           "cloud": 78,
           "wind_max": 4.2
         },
@@ -34897,7 +34897,7 @@
           "tmax": -7.0,
           "tmin": -19.2,
           "precip_mm": 0.4,
-          "precip_prob": 20,
+          "precip_prob": 24,
           "cloud": 50,
           "wind_max": 3.1
         },
@@ -34921,7 +34921,7 @@
           "tmax": -12.4,
           "tmin": -24.1,
           "precip_mm": 1.8,
-          "precip_prob": 80,
+          "precip_prob": 57,
           "cloud": 71,
           "wind_max": 5.6
         },
@@ -34957,7 +34957,7 @@
           "tmax": -5.6,
           "tmin": -18.3,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 0,
           "wind_max": 3.1
         },
@@ -35062,7 +35062,7 @@
       "weather_badge": "❄️ 小雪 -19.2~-7.0°C",
       "phenomenon": "❄️ 雾凇/雪景概率高",
       "best_day": "2026-12-21",
-      "warning": "提示：12-22、12-23有较强雨风，建议优先选绿色高亮的最佳日出行",
+      "warning": "提示：12-22有较强雨风，建议优先选绿色高亮的最佳日出行",
       "matched_alerts": [],
       "has_alert": false
     },
@@ -35107,7 +35107,7 @@
           "tmax": 1.6,
           "tmin": -8.5,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 39,
           "wind_max": 6.7
         },
@@ -35119,7 +35119,7 @@
           "tmax": 2.9,
           "tmin": -7.2,
           "precip_mm": 0.4,
-          "precip_prob": 27,
+          "precip_prob": 20,
           "cloud": 54,
           "wind_max": 4.8
         },
@@ -35131,7 +35131,7 @@
           "tmax": 5.8,
           "tmin": -4.0,
           "precip_mm": 0.2,
-          "precip_prob": 23,
+          "precip_prob": 19,
           "cloud": 83,
           "wind_max": 6.5
         },
@@ -35155,7 +35155,7 @@
           "tmax": 0.4,
           "tmin": -3.3,
           "precip_mm": 3.6,
-          "precip_prob": 94,
+          "precip_prob": 92,
           "cloud": 100,
           "wind_max": 4.6
         },
@@ -35167,7 +35167,7 @@
           "tmax": -0.7,
           "tmin": -5.7,
           "precip_mm": 0.9,
-          "precip_prob": 48,
+          "precip_prob": 33,
           "cloud": 75,
           "wind_max": 3.3
         },
@@ -35330,7 +35330,7 @@
           "tmax": 8.4,
           "tmin": -5.3,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 29,
           "wind_max": 5.4
         },
@@ -35342,7 +35342,7 @@
           "tmax": 9.7,
           "tmin": 3.5,
           "precip_mm": 0.0,
-          "precip_prob": 21,
+          "precip_prob": 24,
           "cloud": 96,
           "wind_max": 4.7
         },
@@ -35354,7 +35354,7 @@
           "tmax": 9.9,
           "tmin": 3.4,
           "precip_mm": 3.1,
-          "precip_prob": 75,
+          "precip_prob": 76,
           "cloud": 88,
           "wind_max": 4.9
         },
@@ -35366,7 +35366,7 @@
           "tmax": 4.2,
           "tmin": -3.6,
           "precip_mm": 2.7,
-          "precip_prob": 81,
+          "precip_prob": 82,
           "cloud": 91,
           "wind_max": 6.8
         },
@@ -35378,7 +35378,7 @@
           "tmax": 4.0,
           "tmin": -5.8,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 3,
           "wind_max": 5.0
         },
@@ -35553,7 +35553,7 @@
           "tmax": 14.9,
           "tmin": 5.6,
           "precip_mm": 0.1,
-          "precip_prob": 6,
+          "precip_prob": 4,
           "cloud": 78,
           "wind_max": 6.8
         },
@@ -35565,7 +35565,7 @@
           "tmax": 12.9,
           "tmin": 7.8,
           "precip_mm": 2.2,
-          "precip_prob": 69,
+          "precip_prob": 78,
           "cloud": 89,
           "wind_max": 8.2
         },
@@ -35589,7 +35589,7 @@
           "tmax": 7.4,
           "tmin": -2.0,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 4,
           "wind_max": 13.0
         },
@@ -35776,7 +35776,7 @@
           "tmax": 11.6,
           "tmin": 4.4,
           "precip_mm": 1.6,
-          "precip_prob": 86,
+          "precip_prob": 76,
           "cloud": 85,
           "wind_max": 15.7
         },
@@ -35788,7 +35788,7 @@
           "tmax": 10.1,
           "tmin": 0.4,
           "precip_mm": 1.5,
-          "precip_prob": 87,
+          "precip_prob": 79,
           "cloud": 86,
           "wind_max": 19.1
         },
@@ -35974,7 +35974,7 @@
           "tmax": 14.8,
           "tmin": 5.9,
           "precip_mm": 0.2,
-          "precip_prob": 6,
+          "precip_prob": 4,
           "cloud": 75,
           "wind_max": 7.0
         },
@@ -35986,7 +35986,7 @@
           "tmax": 13.9,
           "tmin": 8.0,
           "precip_mm": 2.0,
-          "precip_prob": 69,
+          "precip_prob": 78,
           "cloud": 88,
           "wind_max": 6.3
         },
@@ -36010,7 +36010,7 @@
           "tmax": 6.1,
           "tmin": -2.3,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 7,
           "wind_max": 9.8
         },
@@ -36184,7 +36184,7 @@
           "tmax": 12.9,
           "tmin": 5.7,
           "precip_mm": 2.4,
-          "precip_prob": 70,
+          "precip_prob": 67,
           "cloud": 99,
           "wind_max": 4.7
         },
@@ -36196,7 +36196,7 @@
           "tmax": 14.8,
           "tmin": 4.9,
           "precip_mm": 4.3,
-          "precip_prob": 63,
+          "precip_prob": 62,
           "cloud": 100,
           "wind_max": 6.1
         },
@@ -36208,7 +36208,7 @@
           "tmax": 7.1,
           "tmin": -3.0,
           "precip_mm": 2.4,
-          "precip_prob": 62,
+          "precip_prob": 78,
           "cloud": 89,
           "wind_max": 16.7
         },
@@ -36419,7 +36419,7 @@
           "tmax": -3.3,
           "tmin": -9.9,
           "precip_mm": 0.6,
-          "precip_prob": 6,
+          "precip_prob": 10,
           "cloud": 93,
           "wind_max": 8.5
         },
@@ -36431,7 +36431,7 @@
           "tmax": 3.1,
           "tmin": -12.6,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 24,
           "wind_max": 4.3
         },
@@ -36800,7 +36800,7 @@
           "tmax": 2.6,
           "tmin": -9.8,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 42,
           "wind_max": 4.6
         },
@@ -36836,7 +36836,7 @@
           "tmax": -8.3,
           "tmin": -14.9,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 0,
           "cloud": 21,
           "wind_max": 21.1
         },
@@ -37022,7 +37022,7 @@
           "tmax": 18.6,
           "tmin": 8.1,
           "precip_mm": 0.1,
-          "precip_prob": 14,
+          "precip_prob": 6,
           "cloud": 83,
           "wind_max": 4.2
         },
@@ -37034,7 +37034,7 @@
           "tmax": 19.5,
           "tmin": 10.3,
           "precip_mm": 2.5,
-          "precip_prob": 43,
+          "precip_prob": 57,
           "cloud": 78,
           "wind_max": 5.5
         },
@@ -37046,7 +37046,7 @@
           "tmax": 12.2,
           "tmin": 2.5,
           "precip_mm": 5.4,
-          "precip_prob": 61,
+          "precip_prob": 71,
           "cloud": 93,
           "wind_max": 8.3
         },
@@ -37058,7 +37058,7 @@
           "tmax": 10.4,
           "tmin": -1.9,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 1,
           "cloud": 1,
           "wind_max": 8.7
         },
@@ -37456,7 +37456,7 @@
           "tmax": 1.7,
           "tmin": -3.1,
           "precip_mm": 2.8,
-          "precip_prob": 84,
+          "precip_prob": 82,
           "cloud": 99,
           "wind_max": 8.3
         },
@@ -37468,7 +37468,7 @@
           "tmax": -0.4,
           "tmin": -9.6,
           "precip_mm": 1.2,
-          "precip_prob": 77,
+          "precip_prob": 72,
           "cloud": 81,
           "wind_max": 9.1
         },
@@ -37666,7 +37666,7 @@
           "tmax": 9.9,
           "tmin": 1.6,
           "precip_mm": 2.5,
-          "precip_prob": 88,
+          "precip_prob": 94,
           "cloud": 91,
           "wind_max": 6.9
         },
@@ -37678,7 +37678,7 @@
           "tmax": 3.4,
           "tmin": -7.6,
           "precip_mm": 0.9,
-          "precip_prob": 88,
+          "precip_prob": 91,
           "cloud": 87,
           "wind_max": 15.4
         },
@@ -37864,7 +37864,7 @@
           "tmax": 10.8,
           "tmin": 2.0,
           "precip_mm": 0.1,
-          "precip_prob": 22,
+          "precip_prob": 14,
           "cloud": 87,
           "wind_max": 4.0
         },
@@ -37876,7 +37876,7 @@
           "tmax": 12.0,
           "tmin": 3.7,
           "precip_mm": 2.6,
-          "precip_prob": 89,
+          "precip_prob": 85,
           "cloud": 94,
           "wind_max": 7.7
         },
@@ -37888,7 +37888,7 @@
           "tmax": 5.3,
           "tmin": -5.8,
           "precip_mm": 1.2,
-          "precip_prob": 86,
+          "precip_prob": 83,
           "cloud": 91,
           "wind_max": 15.7
         },
@@ -38077,7 +38077,7 @@
           "tmax": 5.5,
           "tmin": -1.6,
           "precip_mm": 0.1,
-          "precip_prob": 14,
+          "precip_prob": 2,
           "cloud": 83,
           "wind_max": 5.0
         },
@@ -38089,7 +38089,7 @@
           "tmax": 7.1,
           "tmin": -2.6,
           "precip_mm": 3.8,
-          "precip_prob": 85,
+          "precip_prob": 89,
           "cloud": 91,
           "wind_max": 6.7
         },
@@ -38101,7 +38101,7 @@
           "tmax": -1.3,
           "tmin": -10.8,
           "precip_mm": 1.2,
-          "precip_prob": 82,
+          "precip_prob": 84,
           "cloud": 82,
           "wind_max": 17.6
         },
@@ -38288,7 +38288,7 @@
           "tmax": 6.5,
           "tmin": 0.3,
           "precip_mm": 0.2,
-          "precip_prob": 8,
+          "precip_prob": 14,
           "cloud": 98,
           "wind_max": 5.2
         },
@@ -38300,7 +38300,7 @@
           "tmax": 3.4,
           "tmin": 1.3,
           "precip_mm": 4.3,
-          "precip_prob": 79,
+          "precip_prob": 86,
           "cloud": 100,
           "wind_max": 5.6
         },
@@ -38312,7 +38312,7 @@
           "tmax": 5.0,
           "tmin": -1.9,
           "precip_mm": 0.3,
-          "precip_prob": 12,
+          "precip_prob": 9,
           "cloud": 82,
           "wind_max": 9.0
         },
@@ -38487,7 +38487,7 @@
           "tmax": 18.9,
           "tmin": 12.1,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 10,
           "cloud": 56,
           "wind_max": 25.0
         },
@@ -38499,7 +38499,7 @@
           "tmax": 22.3,
           "tmin": 16.8,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 9,
           "cloud": 50,
           "wind_max": 24.3
         },
@@ -38511,7 +38511,7 @@
           "tmax": 21.4,
           "tmin": 16.1,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 2,
           "cloud": 13,
           "wind_max": 22.5
         },
@@ -38523,7 +38523,7 @@
           "tmax": 20.1,
           "tmin": 12.1,
           "precip_mm": 0.3,
-          "precip_prob": 12,
+          "precip_prob": 14,
           "cloud": 62,
           "wind_max": 34.2
         },
@@ -38535,7 +38535,7 @@
           "tmax": 15.6,
           "tmin": 9.9,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 8,
           "cloud": 34,
           "wind_max": 32.8
         },
@@ -38711,7 +38711,7 @@
           "tmax": 15.4,
           "tmin": 7.6,
           "precip_mm": 0.1,
-          "precip_prob": 8,
+          "precip_prob": 12,
           "cloud": 74,
           "wind_max": 7.6
         },
@@ -38723,7 +38723,7 @@
           "tmax": 13.7,
           "tmin": 9.0,
           "precip_mm": 3.4,
-          "precip_prob": 77,
+          "precip_prob": 88,
           "cloud": 87,
           "wind_max": 9.9
         },
@@ -38735,7 +38735,7 @@
           "tmax": 11.0,
           "tmin": 0.8,
           "precip_mm": 2.4,
-          "precip_prob": 86,
+          "precip_prob": 89,
           "cloud": 92,
           "wind_max": 8.8
         },
@@ -38747,7 +38747,7 @@
           "tmax": 8.1,
           "tmin": -2.3,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 8,
           "wind_max": 11.2
         },
@@ -38936,7 +38936,7 @@
           "tmax": 13.9,
           "tmin": 7.7,
           "precip_mm": 2.6,
-          "precip_prob": 73,
+          "precip_prob": 78,
           "cloud": 94,
           "wind_max": 12.2
         },
@@ -38948,7 +38948,7 @@
           "tmax": 10.3,
           "tmin": 2.2,
           "precip_mm": 1.5,
-          "precip_prob": 79,
+          "precip_prob": 92,
           "cloud": 91,
           "wind_max": 13.6
         },
@@ -38960,7 +38960,7 @@
           "tmax": 8.4,
           "tmin": -2.6,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 2,
           "wind_max": 10.6
         },
@@ -39145,7 +39145,7 @@
           "tmax": 14.0,
           "tmin": 6.1,
           "precip_mm": 4.6,
-          "precip_prob": 88,
+          "precip_prob": 90,
           "cloud": 93,
           "wind_max": 10.8
         },
@@ -39157,7 +39157,7 @@
           "tmax": 8.2,
           "tmin": -0.6,
           "precip_mm": 1.5,
-          "precip_prob": 91,
+          "precip_prob": 85,
           "cloud": 88,
           "wind_max": 18.6
         },
@@ -39332,7 +39332,7 @@
           "tmax": 13.0,
           "tmin": -0.7,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 13,
           "wind_max": 8.9
         },
@@ -39344,7 +39344,7 @@
           "tmax": 14.3,
           "tmin": 7.2,
           "precip_mm": 0.1,
-          "precip_prob": 12,
+          "precip_prob": 10,
           "cloud": 78,
           "wind_max": 10.1
         },
@@ -39368,7 +39368,7 @@
           "tmax": 9.6,
           "tmin": 2.0,
           "precip_mm": 0.6,
-          "precip_prob": 78,
+          "precip_prob": 88,
           "cloud": 91,
           "wind_max": 17.5
         },
@@ -39555,7 +39555,7 @@
           "tmax": 15.3,
           "tmin": 5.5,
           "precip_mm": 0.0,
-          "precip_prob": 14,
+          "precip_prob": 12,
           "cloud": 64,
           "wind_max": 9.0
         },
@@ -39567,7 +39567,7 @@
           "tmax": 16.9,
           "tmin": 7.2,
           "precip_mm": 0.6,
-          "precip_prob": 69,
+          "precip_prob": 80,
           "cloud": 86,
           "wind_max": 9.1
         },
@@ -39579,7 +39579,7 @@
           "tmax": 8.4,
           "tmin": -1.5,
           "precip_mm": 3.9,
-          "precip_prob": 88,
+          "precip_prob": 96,
           "cloud": 88,
           "wind_max": 15.1
         },
@@ -39591,7 +39591,7 @@
           "tmax": 3.6,
           "tmin": -5.7,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 2,
           "wind_max": 14.2
         },
@@ -39764,7 +39764,7 @@
           "tmax": 12.1,
           "tmin": 2.6,
           "precip_mm": 0.0,
-          "precip_prob": 10,
+          "precip_prob": 8,
           "cloud": 85,
           "wind_max": 8.1
         },
@@ -39788,7 +39788,7 @@
           "tmax": 7.1,
           "tmin": -3.1,
           "precip_mm": 0.6,
-          "precip_prob": 91,
+          "precip_prob": 89,
           "cloud": 87,
           "wind_max": 13.1
         },
@@ -39975,7 +39975,7 @@
           "tmax": 7.6,
           "tmin": 1.4,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 4,
           "cloud": 63,
           "wind_max": 3.5
         },
@@ -39987,7 +39987,7 @@
           "tmax": 7.5,
           "tmin": 1.2,
           "precip_mm": 3.7,
-          "precip_prob": 94,
+          "precip_prob": 78,
           "cloud": 93,
           "wind_max": 4.3
         },
@@ -39999,7 +39999,7 @@
           "tmax": 4.3,
           "tmin": -6.9,
           "precip_mm": 0.3,
-          "precip_prob": 84,
+          "precip_prob": 64,
           "cloud": 51,
           "wind_max": 14.5
         },
@@ -40197,7 +40197,7 @@
           "tmax": 9.4,
           "tmin": 2.4,
           "precip_mm": 2.5,
-          "precip_prob": 63,
+          "precip_prob": 65,
           "cloud": 83,
           "wind_max": 14.5
         },
@@ -40209,7 +40209,7 @@
           "tmax": 8.2,
           "tmin": -0.1,
           "precip_mm": 1.5,
-          "precip_prob": 65,
+          "precip_prob": 62,
           "cloud": 44,
           "wind_max": 21.1
         },
@@ -40394,7 +40394,7 @@
           "tmax": 7.8,
           "tmin": 1.8,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 0,
           "cloud": 68,
           "wind_max": 8.0
         },
@@ -40406,7 +40406,7 @@
           "tmax": 8.5,
           "tmin": 0.5,
           "precip_mm": 0.4,
-          "precip_prob": 40,
+          "precip_prob": 31,
           "cloud": 70,
           "wind_max": 11.4
         },
@@ -40418,7 +40418,7 @@
           "tmax": 6.9,
           "tmin": -2.3,
           "precip_mm": 0.0,
-          "precip_prob": 28,
+          "precip_prob": 20,
           "cloud": 40,
           "wind_max": 18.1
         },
@@ -40628,7 +40628,7 @@
           "tmax": -8.3,
           "tmin": -16.8,
           "precip_mm": 0.0,
-          "precip_prob": 4,
+          "precip_prob": 0,
           "cloud": 10,
           "wind_max": 25.8
         },
@@ -40810,7 +40810,7 @@
           "tmax": 0.4,
           "tmin": -7.0,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 67,
           "wind_max": 3.1
         },
@@ -40822,7 +40822,7 @@
           "tmax": 3.3,
           "tmin": -2.6,
           "precip_mm": 0.0,
-          "precip_prob": 8,
+          "precip_prob": 16,
           "cloud": 100,
           "wind_max": 5.8
         },
@@ -40834,7 +40834,7 @@
           "tmax": -0.7,
           "tmin": -2.4,
           "precip_mm": 3.9,
-          "precip_prob": 93,
+          "precip_prob": 98,
           "cloud": 100,
           "wind_max": 9.8
         },
@@ -40846,7 +40846,7 @@
           "tmax": 1.2,
           "tmin": -5.4,
           "precip_mm": 0.0,
-          "precip_prob": 20,
+          "precip_prob": 10,
           "cloud": 83,
           "wind_max": 13.1
         },
@@ -41045,7 +41045,7 @@
           "tmax": 0.2,
           "tmin": -4.6,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 8,
           "cloud": 98,
           "wind_max": 7.8
         },
@@ -41057,7 +41057,7 @@
           "tmax": -0.5,
           "tmin": -8.7,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 28,
           "wind_max": 14.0
         },
@@ -41218,7 +41218,7 @@
           "tmax": -7.7,
           "tmin": -12.2,
           "precip_mm": 1.1,
-          "precip_prob": 86,
+          "precip_prob": 100,
           "cloud": 91,
           "wind_max": 5.0
         },
@@ -41230,7 +41230,7 @@
           "tmax": -12.3,
           "tmin": -20.4,
           "precip_mm": 2.7,
-          "precip_prob": 97,
+          "precip_prob": 91,
           "cloud": 87,
           "wind_max": 9.3
         },
@@ -41242,7 +41242,7 @@
           "tmax": -15.0,
           "tmin": -25.0,
           "precip_mm": 0.0,
-          "precip_prob": 6,
+          "precip_prob": 12,
           "cloud": 42,
           "wind_max": 10.8
         },
@@ -41254,7 +41254,7 @@
           "tmax": -10.4,
           "tmin": -21.4,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 16,
           "wind_max": 9.9
         },
@@ -41439,7 +41439,7 @@
           "tmax": 5.5,
           "tmin": -8.2,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 29,
           "wind_max": 5.4
         },
@@ -41451,7 +41451,7 @@
           "tmax": 6.8,
           "tmin": 0.6,
           "precip_mm": 0.0,
-          "precip_prob": 21,
+          "precip_prob": 24,
           "cloud": 96,
           "wind_max": 4.7
         },
@@ -41463,7 +41463,7 @@
           "tmax": 7.1,
           "tmin": 0.5,
           "precip_mm": 3.1,
-          "precip_prob": 75,
+          "precip_prob": 76,
           "cloud": 88,
           "wind_max": 4.9
         },
@@ -41475,7 +41475,7 @@
           "tmax": 1.4,
           "tmin": -6.4,
           "precip_mm": 2.7,
-          "precip_prob": 81,
+          "precip_prob": 82,
           "cloud": 91,
           "wind_max": 6.8
         },
@@ -41487,7 +41487,7 @@
           "tmax": 1.2,
           "tmin": -8.7,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 3,
           "wind_max": 5.0
         },
@@ -41659,7 +41659,7 @@
           "tmax": 8.0,
           "tmin": 0.2,
           "precip_mm": 0.3,
-          "precip_prob": 10,
+          "precip_prob": 4,
           "cloud": 67,
           "wind_max": 7.1
         },
@@ -41671,7 +41671,7 @@
           "tmax": 8.2,
           "tmin": -0.9,
           "precip_mm": 3.0,
-          "precip_prob": 80,
+          "precip_prob": 77,
           "cloud": 82,
           "wind_max": 8.1
         },
@@ -41683,7 +41683,7 @@
           "tmax": 1.4,
           "tmin": -9.4,
           "precip_mm": 2.4,
-          "precip_prob": 78,
+          "precip_prob": 73,
           "cloud": 83,
           "wind_max": 17.2
         },
@@ -41857,7 +41857,7 @@
           "tmax": 8.7,
           "tmin": -4.5,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 28,
           "wind_max": 6.3
         },
@@ -41869,7 +41869,7 @@
           "tmax": 10.4,
           "tmin": 3.5,
           "precip_mm": 0.0,
-          "precip_prob": 21,
+          "precip_prob": 24,
           "cloud": 96,
           "wind_max": 4.6
         },
@@ -41881,7 +41881,7 @@
           "tmax": 10.7,
           "tmin": 4.0,
           "precip_mm": 2.9,
-          "precip_prob": 75,
+          "precip_prob": 76,
           "cloud": 87,
           "wind_max": 5.0
         },
@@ -41893,7 +41893,7 @@
           "tmax": 5.0,
           "tmin": -2.2,
           "precip_mm": 3.3,
-          "precip_prob": 81,
+          "precip_prob": 82,
           "cloud": 88,
           "wind_max": 9.0
         },
@@ -41905,7 +41905,7 @@
           "tmax": 3.7,
           "tmin": -4.4,
           "precip_mm": 0.0,
-          "precip_prob": 1,
+          "precip_prob": 0,
           "cloud": 4,
           "wind_max": 7.6
         },
@@ -42091,7 +42091,7 @@
           "tmax": 17.6,
           "tmin": 9.0,
           "precip_mm": 1.7,
-          "precip_prob": 59,
+          "precip_prob": 75,
           "cloud": 89,
           "wind_max": 9.9
         },
@@ -42103,7 +42103,7 @@
           "tmax": 10.0,
           "tmin": 0.4,
           "precip_mm": 3.0,
-          "precip_prob": 82,
+          "precip_prob": 78,
           "cloud": 91,
           "wind_max": 17.3
         },
@@ -42115,7 +42115,7 @@
           "tmax": 4.7,
           "tmin": -3.3,
           "precip_mm": 0.0,
-          "precip_prob": 5,
+          "precip_prob": 1,
           "cloud": 2,
           "wind_max": 16.5
         },
@@ -42289,7 +42289,7 @@
           "tmax": 13.6,
           "tmin": 5.1,
           "precip_mm": 0.0,
-          "precip_prob": 31,
+          "precip_prob": 27,
           "cloud": 71,
           "wind_max": 8.7
         },
@@ -42301,7 +42301,7 @@
           "tmax": 15.0,
           "tmin": 6.6,
           "precip_mm": 2.0,
-          "precip_prob": 59,
+          "precip_prob": 68,
           "cloud": 87,
           "wind_max": 9.5
         },
@@ -42313,7 +42313,7 @@
           "tmax": 7.1,
           "tmin": -0.5,
           "precip_mm": 2.7,
-          "precip_prob": 57,
+          "precip_prob": 56,
           "cloud": 87,
           "wind_max": 8.4
         },
@@ -42325,7 +42325,7 @@
           "tmax": 4.9,
           "tmin": -3.6,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 1,
           "cloud": 7,
           "wind_max": 7.3
         },
@@ -42685,7 +42685,7 @@
           "tmax": -7.3,
           "tmin": -24.8,
           "precip_mm": 0.0,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 40,
           "wind_max": 7.0
         },
@@ -42697,7 +42697,7 @@
           "tmax": -7.3,
           "tmin": -18.4,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 66,
           "wind_max": 4.4
         },
@@ -42721,7 +42721,7 @@
           "tmax": -14.0,
           "tmin": -25.4,
           "precip_mm": 0.8,
-          "precip_prob": 60,
+          "precip_prob": 54,
           "cloud": 77,
           "wind_max": 7.7
         },
@@ -42931,7 +42931,7 @@
           "tmax": 3.9,
           "tmin": -4.5,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 6,
           "cloud": 45,
           "wind_max": 16.1
         },
@@ -43140,7 +43140,7 @@
           "tmax": 2.1,
           "tmin": -5.5,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 55,
           "wind_max": 16.6
         },
@@ -43338,7 +43338,7 @@
           "tmax": 8.9,
           "tmin": 0.4,
           "precip_mm": 0.0,
-          "precip_prob": 18,
+          "precip_prob": 10,
           "cloud": 75,
           "wind_max": 6.9
         },
@@ -43350,7 +43350,7 @@
           "tmax": 10.7,
           "tmin": 0.2,
           "precip_mm": 2.2,
-          "precip_prob": 73,
+          "precip_prob": 79,
           "cloud": 79,
           "wind_max": 18.2
         },
@@ -43362,7 +43362,7 @@
           "tmax": 7.5,
           "tmin": -3.1,
           "precip_mm": 1.2,
-          "precip_prob": 75,
+          "precip_prob": 77,
           "cloud": 53,
           "wind_max": 24.6
         },
@@ -43548,7 +43548,7 @@
           "tmax": 7.9,
           "tmin": 0.2,
           "precip_mm": 0.3,
-          "precip_prob": 10,
+          "precip_prob": 4,
           "cloud": 70,
           "wind_max": 4.7
         },
@@ -43560,7 +43560,7 @@
           "tmax": 8.8,
           "tmin": 0.2,
           "precip_mm": 2.8,
-          "precip_prob": 80,
+          "precip_prob": 77,
           "cloud": 89,
           "wind_max": 13.3
         },
@@ -43572,7 +43572,7 @@
           "tmax": 2.8,
           "tmin": -8.2,
           "precip_mm": 1.5,
-          "precip_prob": 78,
+          "precip_prob": 73,
           "cloud": 93,
           "wind_max": 17.1
         },
@@ -43746,7 +43746,7 @@
           "tmax": 5.8,
           "tmin": -5.7,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 71,
           "wind_max": 6.9
         },
@@ -43758,7 +43758,7 @@
           "tmax": 5.2,
           "tmin": -2.9,
           "precip_mm": 0.0,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 32,
           "wind_max": 6.1
         },
@@ -43956,7 +43956,7 @@
           "tmax": 7.1,
           "tmin": -9.9,
           "precip_mm": 0.3,
-          "precip_prob": 0,
+          "precip_prob": 2,
           "cloud": 76,
           "wind_max": 4.3
         },
@@ -43968,7 +43968,7 @@
           "tmax": 8.1,
           "tmin": -8.8,
           "precip_mm": 0.2,
-          "precip_prob": 4,
+          "precip_prob": 0,
           "cloud": 66,
           "wind_max": 4.0
         },
@@ -43992,7 +43992,7 @@
           "tmax": 7.9,
           "tmin": -8.3,
           "precip_mm": 0.3,
-          "precip_prob": 2,
+          "precip_prob": 0,
           "cloud": 78,
           "wind_max": 2.0
         },
@@ -44176,7 +44176,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44210,7 +44210,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44243,7 +44243,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44274,7 +44274,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "distance_km": 60.4,
       "travel_label": "约 60km · 高铁/自驾约0.3h",
       "status": "active",
@@ -44310,7 +44310,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44340,7 +44340,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "distance_km": 89.2,
       "travel_label": "约 89km · 高铁/自驾约0.5h",
       "status": "active",
@@ -44372,7 +44372,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "distance_km": 2239.2,
       "travel_label": "约 2239km · 跨省长线(飞约4.5h)",
       "status": "active",
@@ -44403,7 +44403,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "distance_km": 219.4,
       "travel_label": "约 219km · 高铁/自驾约1.2h",
       "status": "active",
@@ -44438,7 +44438,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44471,7 +44471,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44533,7 +44533,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "distance_km": 1439.9,
       "travel_label": "约 1439km · 跨省长线(飞约3.4h)",
       "status": "active",
@@ -44569,7 +44569,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "distance_km": 0.0,
       "travel_label": "约 0km · 同城/自驾1h内",
       "status": "active",
@@ -44602,7 +44602,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44636,7 +44636,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "distance_km": 0.0,
       "travel_label": "约 0km · 同城/自驾1h内",
       "status": "active",
@@ -44667,7 +44667,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "distance_km": 294.7,
       "travel_label": "约 294km · 高铁/自驾约1.6h",
       "status": "active",
@@ -44700,7 +44700,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44762,7 +44762,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44793,7 +44793,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44824,7 +44824,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44855,7 +44855,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44886,7 +44886,38 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
+      "status": "active",
+      "days_left": null
+    },
+    {
+      "id": "65f0be667d58",
+      "spot_name": "多地景区/山林管控通告",
+      "matched_spot_ids": [],
+      "title": "临时闭园！马鞍山一景区发布通知",
+      "summary": "临时闭园！马鞍山一景区发布通知 凤凰网",
+      "province": "全国/跨省",
+      "region": "全国",
+      "city": "多地",
+      "lat": null,
+      "lon": null,
+      "distance_km": null,
+      "travel_label": "距离待定位",
+      "category": "自然风光/户外",
+      "deal_type": "封山/管控",
+      "is_alert": true,
+      "audience": "出行前务必核实开放状态",
+      "valid_until": null,
+      "hiking_tip": "免票常仅含首道大门票，出发前核对景交车/索道费用、天气能见度及实名预约要求。",
+      "outdoor_friendly": true,
+      "score": 85,
+      "source": "凤凰网",
+      "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE41MlhPYVRZSW56NmRvQmFLOHVYcUF1NGtzYkp2YnJRTXBXYnNtazBZcWcya1FmNHhqZnRmTW1PNmVhYXFuMmcxMG1PQi0?oc=5",
+      "published_at": "2026-12-14",
+      "source_type": "live",
+      "parser": "rules",
+      "first_seen_at": "2026-12-21 12:45:34",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44915,7 +44946,7 @@
       "source_type": "curated",
       "parser": "curated",
       "first_seen_at": "2026-12-01 00:00:00",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "distance_km": 1531.6,
       "travel_label": "约 1531km · 跨省长线(飞约3.5h)",
       "status": "active",
@@ -44948,7 +44979,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -44979,7 +45010,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45010,7 +45041,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45041,7 +45072,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45072,7 +45103,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45103,7 +45134,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45134,7 +45165,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45165,7 +45196,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45196,7 +45227,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45227,7 +45258,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45258,7 +45289,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45289,7 +45320,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45320,7 +45351,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45351,7 +45382,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45382,7 +45413,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45413,7 +45444,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45444,7 +45475,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45475,7 +45506,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45506,7 +45537,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45537,7 +45568,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45568,7 +45599,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45599,7 +45630,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45630,7 +45661,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45661,7 +45692,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45692,7 +45723,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45723,7 +45754,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45786,7 +45817,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45817,7 +45848,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45848,7 +45879,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45879,7 +45910,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45910,7 +45941,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45941,7 +45972,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -45972,7 +46003,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46003,7 +46034,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46034,7 +46065,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46065,7 +46096,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46096,7 +46127,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46157,7 +46188,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46188,7 +46219,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46219,7 +46250,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46250,7 +46281,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46281,7 +46312,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46312,7 +46343,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46343,7 +46374,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46374,7 +46405,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46435,7 +46466,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46466,7 +46497,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46497,7 +46528,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46528,7 +46559,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46559,7 +46590,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46590,7 +46621,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46621,7 +46652,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46656,6 +46687,37 @@
       "days_left": null
     },
     {
+      "id": "34fb8ca44ea8",
+      "spot_name": "湖南自然景区/文旅优惠",
+      "matched_spot_ids": [],
+      "title": "免费、优惠！湖南多地发放“秋假福利包”",
+      "summary": "免费、优惠！湖南多地发放“秋假福利包” 华声在线",
+      "province": "湖南",
+      "region": "华中",
+      "city": "湖南",
+      "lat": 28.23,
+      "lon": 112.94,
+      "distance_km": 490.3,
+      "travel_label": "约 490km · 高铁约2.3h",
+      "category": "自然风光/户外",
+      "deal_type": "门票优惠",
+      "is_alert": false,
+      "audience": "学生/青少年",
+      "valid_until": null,
+      "hiking_tip": "免票常仅含首道大门票，出发前核对景交车/索道费用、天气能见度及实名预约要求。",
+      "outdoor_friendly": true,
+      "score": 57,
+      "source": "华声在线",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1nMVNSSjJjR3NKbjVQUHBFdF91Y0UwbmtmLUdXRlJmai16dTcwZ0NkR2pkQ1NfdUV5RktSYl9vZ1cyM0k5SzMyYmFpVUpUMUFwWllnWDJ6WXNCWDIzNzkw?oc=5",
+      "published_at": "2026-11-13",
+      "source_type": "live",
+      "parser": "rules",
+      "first_seen_at": "2026-12-21 12:45:34",
+      "last_seen_at": "2026-12-21 12:45:34",
+      "status": "active",
+      "days_left": null
+    },
+    {
       "id": "4ed3f194a2b2",
       "spot_name": "多地自然景区/文旅优惠",
       "matched_spot_ids": [],
@@ -46682,7 +46744,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-21 10:48:03",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46713,7 +46775,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46744,7 +46806,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46835,7 +46897,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46866,7 +46928,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46897,7 +46959,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46928,7 +46990,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -46989,7 +47051,7 @@
       "source_type": "live",
       "parser": "rules",
       "first_seen_at": "2026-12-20 13:40:38",
-      "last_seen_at": "2026-12-21 10:48:03",
+      "last_seen_at": "2026-12-21 12:45:34",
       "status": "active",
       "days_left": null
     },
@@ -47028,17 +47090,17 @@
   "stats": {
     "spots_total": 138,
     "trails_total": 70,
-    "high_beauty": 74,
+    "high_beauty": 73,
     "cloud_sea": 12,
-    "total": 93,
-    "active": 93,
+    "total": 95,
+    "active": 95,
     "free_deals": 26,
-    "alerts_count": 33,
+    "alerts_count": 34,
     "annual_cards_count": 3,
     "museum_deals_count": 2,
-    "live_count": 84,
+    "live_count": 86,
     "curated_count": 9,
-    "new_this_run": 37,
+    "new_this_run": 2,
     "fetch": {
       "queries_total": 16,
       "custom_feeds_total": 0,
@@ -47048,7 +47110,7 @@
       "google_fail": 0,
       "custom_ok": 0,
       "custom_fail": 0,
-      "raw_count": 215,
+      "raw_count": 210,
       "errors": []
     },
     "weather": {
